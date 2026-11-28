@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { AnimatedLightStroke } from "./animated-light-stroke";
+import { useSiteContent } from "@/components/home/site-content-provider";
 
 const CSS = `
 .im-export{width:100%;height:100vh;height:100dvh}
@@ -31,6 +32,7 @@ font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-s
 // Adapted from the HorizonX Immersive Motion component shared for this project.
 // HorizonX member license applies; Instrument Serif is licensed under SIL OFL 1.1.
 export function ImmersiveMotionCTA() {
+  const content = useSiteContent();
   const rootRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -354,8 +356,8 @@ function createImmersiveMotion(root, initial) {
 }
 
     const engine = createImmersiveMotion(query(".im-root"), {
-      images: Array.from({ length: 30 }, (_, index) => `/assets/immersive-motion/piece-${String(index + 1).padStart(2, "0")}.webp`),
-      count: 30, pieceSize: 100, spread: 100, speed: 1, breath: 15, drift: 100, parallax: 100, depthBlur: 100, dim: 70,
+      images: content.cta.artPieces,
+      count: content.cta.artPieces.length, pieceSize: 100, spread: 100, speed: 1, breath: 15, drift: 100, parallax: 100, depthBlur: 100, dim: 70,
       theme: "dark", still: false, phase: 0, preview: false, fontUrl: "/assets/immersive-motion/instrument-serif-regular.woff2", fontItalicUrl: "/assets/immersive-motion/instrument-serif-italic.woff2", persistKey: "immersive-motion-theme",
     });
     const dispose = () => { engine.destroy(); stopHeadingReveal(); window.removeEventListener("pagehide", dispose); };
@@ -370,10 +372,10 @@ function createImmersiveMotion(root, initial) {
           <ul className="im-field" aria-hidden="true" />
           <div className="im-copy">
             <div className="cta-center im-title">
-              <h2 className="cta-heading">Get a Dedicated SaaS Design &amp; Development Team Without the Cost of Hiring In House.</h2>
-              <p>We bring designers and engineers together to design, build, and launch exceptional SaaS products faster and more efficiently.</p>
-              <a className="forge-button hero-action" href="#contact"><span className="hero-action-label">See pricing &amp; availability</span><svg className="hero-action-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="white" /></svg><AnimatedLightStroke /></a>
-              <div className="social-line"><span className="social-label">We are available on socials</span><span className="social-icons">{[["61f43.svg", "Dribbble"], ["98f84.svg", "Instagram"], ["f5ae5.svg", "X"], ["ce7cf.svg", "LinkedIn"]].map(([src, label]) => <a href="#more" aria-label={label} key={label}><img src={`/assets/cta/${src}`} alt="" width="24" height="24" /></a>)}</span></div>
+              <h2 className="cta-heading">{content.cta.heading}</h2>
+              <p>{content.cta.description}</p>
+              <a className="forge-button hero-action" href="#contact"><span className="hero-action-label">{content.cta.button}</span><svg className="hero-action-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="white" /></svg><AnimatedLightStroke /></a>
+              <div className="social-line"><span className="social-label">{content.cta.socialLabel}</span><span className="social-icons">{content.cta.socials.map(({src,label,href}) => <a href={href} aria-label={label} key={label}><img src={src} alt="" width="24" height="24" /></a>)}</span></div>
             </div>
           </div>
           <button className="im-theme" type="button" aria-pressed="false" aria-label="Switch to light mode">

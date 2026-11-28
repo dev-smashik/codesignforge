@@ -1,25 +1,14 @@
 "use client";
 
 import Image from "next/image";
+import { useSiteContent } from "@/components/home/site-content-provider";
 import { useEffect, useRef } from "react";
 
-const projects = [
-  { src: "/assets/portfolio/36f20.png", alt: "Screen Skinz product website" },
-  { src: "/assets/portfolio/96212.png", alt: "OneBasket family safety product website" },
-  { src: "/assets/portfolio/68cf5.png", alt: "Artificial intelligence sports betting product website" },
-  { src: "/assets/portfolio/36f20.png", alt: "Screen Skinz product website" },
-  { src: "/assets/portfolio/96212.png", alt: "OneBasket family safety product website" },
-  { src: "/assets/portfolio/68cf5.png", alt: "Artificial intelligence sports betting product website" },
-  { src: "/assets/portfolio/36f20.png", alt: "Screen Skinz product website" },
-  { src: "/assets/portfolio/68cf5.png", alt: "Artificial intelligence sports betting product website" },
-];
-
-const orbitStep = (Math.PI * 2) / projects.length;
 const cardTiltStep = Math.PI / 6;
 const orbitRadiusX = 1_120;
 const orbitRadiusY = 693;
 
-function paintCards(stage: HTMLDivElement, position: number) {
+function paintCards(stage: HTMLDivElement, position: number, projectCount: number) {
   const cards = stage.querySelectorAll<HTMLElement>("[data-portfolio-card]");
   const stageWidth = stage.clientWidth;
   const mobile = stageWidth < 760;
@@ -34,8 +23,8 @@ function paintCards(stage: HTMLDivElement, position: number) {
   const frontCards = new Set(
     Array.from(cards, (_, index) => {
       let distance = index - position;
-      while (distance > projects.length / 2) distance -= projects.length;
-      while (distance < -projects.length / 2) distance += projects.length;
+      while (distance > projectCount / 2) distance -= projectCount;
+      while (distance < -projectCount / 2) distance += projectCount;
       return { index, distance: Math.abs(distance) };
     })
       .sort((a, b) => a.distance - b.distance || a.index - b.index)
@@ -43,10 +32,11 @@ function paintCards(stage: HTMLDivElement, position: number) {
       .map(({ index }) => index),
   );
 
+  const orbitStep = (Math.PI * 2) / projectCount;
   cards.forEach((card, index) => {
     let distance = index - position;
-    while (distance > projects.length / 2) distance -= projects.length;
-    while (distance < -projects.length / 2) distance += projects.length;
+    while (distance > projectCount / 2) distance -= projectCount;
+    while (distance < -projectCount / 2) distance += projectCount;
 
     const absoluteDistance = Math.abs(distance);
     const orbitAngle = distance * orbitStep;
@@ -81,6 +71,8 @@ function paintCards(stage: HTMLDivElement, position: number) {
 }
 
 export function PortfolioOrbit() {
+  const content = useSiteContent();
+  const projects = content.portfolio.projects;
   const stageRef = useRef<HTMLDivElement>(null);
   const position = useRef(0);
   const pointerStart = useRef<{ x: number; position: number; pointerId: number } | null>(null);
@@ -91,8 +83,8 @@ export function PortfolioOrbit() {
     const stage = stageRef.current;
     if (!stage) return;
 
-    paintCards(stage, position.current);
-    const handleResize = () => paintCards(stage, position.current);
+    paintCards(stage, position.current, projects.length);
+    const handleResize = () => paintCards(stage, position.current, projects.length);
     window.addEventListener("resize", handleResize);
     return () => {
       window.removeEventListener("resize", handleResize);
@@ -118,14 +110,14 @@ export function PortfolioOrbit() {
     }
     if (dragging.current) {
       position.current = start.position - delta / Math.max(360, stage.clientWidth * 0.62);
-      paintCards(stage, position.current);
+      paintCards(stage, position.current, projects.length);
     }
   };
 
   const finishDrag = (event: React.PointerEvent<HTMLDivElement>) => {
     if (dragging.current && stageRef.current) {
       position.current = ((Math.round(position.current) % projects.length) + projects.length) % projects.length;
-      paintCards(stageRef.current, position.current);
+      paintCards(stageRef.current, position.current, projects.length);
       event.currentTarget.classList.remove("is-dragging");
     }
     dragging.current = false;
@@ -138,8 +130,8 @@ export function PortfolioOrbit() {
   return (
     <section className="portfolio" id="projects">
       <header className="section-heading">
-        <h2>Turning Ambitious Ideas Into Digital Excellence.</h2>
-        <p>Everything between an idea and a product people<br /> trust. Designed, built, launched and branded.</p>
+        <h2>{content.portfolio.heading}</h2>
+        <p>{content.portfolio.description}</p>
       </header>
       <div
         className="portfolio-arc-stage"
@@ -163,7 +155,7 @@ export function PortfolioOrbit() {
             <article className="portfolio-arc-card" data-portfolio-card key={`${project.src}-${index}`}>
               <Image src={project.src} alt={project.alt} fill sizes="(max-width: 760px) 82vw, 600px" draggable={false} />
               <a className="portfolio-arc-link" href="#case-studies">
-                <span>View Product</span>
+                <span>{content.portfolio.cardAction}</span>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.487 16.735 10.787 21.303 10.99L21.75 11V13C16.931 13 13.75 16.416 13.75 19.5H11.75C11.75 17 13.136 14.606 15.368 13H2.25V11H15.368C13.136 9.394 11.75 7.001 11.75 4.5h2Z" fill="currentColor" /></svg>
               </a>
             </article>

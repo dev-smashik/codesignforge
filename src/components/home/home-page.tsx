@@ -9,6 +9,8 @@ import { IntroSection } from "@/components/home/intro-section";
 import { PortfolioOrbit } from "@/components/home/portfolio-orbit";
 import { ImmersiveMotionCTA } from "@/components/home/immersive-motion-cta";
 import { SignalSubmitButton } from "@/components/home/signal-submit-button";
+import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
+import type { SiteContent } from "@/lib/site-content";
 
 const services = [
   { title: "UI/UX & Product Design", description: "We transform complex ideas into intuitive, user centered digital experiences. From product strategy and UX research to interface design and design systems, we create products that users love and businesses grow with.", bullets: ["Research and discovery", "Interface design", "UX flows and prototypes", "Design systems"] },
@@ -151,16 +153,13 @@ function ArrowButton({ children, light = false }: { children: React.ReactNode; l
   return <a className={`forge-button${light ? " forge-button-light" : ""}`} href="#contact"><span>{children}</span><span className="button-arrow" aria-hidden="true">↗</span><span className="button-arrow button-arrow-copy" aria-hidden="true">↗</span><AnimatedLightStroke /></a>;
 }
 
-function AboutAction() {
-  return <a className="forge-button about-action" href="#contact"><span>Know more about us</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="currentColor" /></svg><AnimatedLightStroke /></a>;
+function AboutAction({ label }: { label: string }) {
+  return <a className="forge-button about-action" href="#contact"><span>{label}</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="currentColor" /></svg><AnimatedLightStroke /></a>;
 }
 
-function HeroAction() {
-  return <a className="forge-button hero-action" href="#contact"><span className="hero-action-label">Book a free strategy call</span><svg className="hero-action-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="white" /></svg><AnimatedLightStroke /></a>;
+function HeroAction({ label }: { label: string }) {
+  return <a className="forge-button hero-action" href="#contact"><span className="hero-action-label">{label}</span><svg className="hero-action-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="white" /></svg><AnimatedLightStroke /></a>;
 }
-
-const caseStudyHeadline = "Explore how we combine strategic thinking, thoughtful design, and intelligent engineering to turn ambitious ideas into impactful digital products.";
-const caseStudyHeadlineCharacters = Array.from(caseStudyHeadline);
 
 function caseStudyRevealColor(progress: number) {
   const from = progress < 0.45 ? [212, 212, 216] : [255, 75, 0];
@@ -170,7 +169,7 @@ function caseStudyRevealColor(progress: number) {
   return `rgb(${channels.join(" ")})`;
 }
 
-function CaseStudyHeading() {
+function CaseStudyHeading({ headline }: { headline: string }) {
   const textRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -235,9 +234,10 @@ function CaseStudyHeading() {
     };
   }, []);
 
+  const headlineCharacters = Array.from(headline);
   return (
-    <h2 ref={textRef} aria-label={caseStudyHeadline}>
-      {caseStudyHeadlineCharacters.map((character, index) => (
+    <h2 ref={textRef} aria-label={headline}>
+      {headlineCharacters.map((character, index) => (
         <span aria-hidden="true" data-case-character key={`${character}-${index}`}>
           {character}
         </span>
@@ -271,20 +271,21 @@ const caseStudies = [
 ];
 
 function CaseStudiesSection() {
+  const content = useSiteContent();
   return (
     <section className="case-studies section-wrap" id="case-studies">
       <div className="case-head">
         <div className="case-intro">
-          <div className="case-eyebrow"><span aria-hidden="true" />Featured Case studies</div>
-          <CaseStudyHeading />
+          <div className="case-eyebrow"><span aria-hidden="true" />{content.caseStudies.eyebrow}</div>
+          <CaseStudyHeading headline={content.caseStudies.headline} />
         </div>
-        <ArrowButton>Show More</ArrowButton>
+        <ArrowButton>{content.caseStudies.showMore}</ArrowButton>
       </div>
       <div className="case-project-list">
-        {caseStudies.map((project) => (
+        {content.caseStudies.items.map((project) => (
           <article className="case-card" key={project.title}>
             <div className="case-visual">
-              <Image src={`/assets/case-studies/${project.image}`} alt={`${project.category} case study`} width={584} height={384} />
+              <Image src={project.image} alt={`${project.category} case study`} width={584} height={384} />
             </div>
             <div className="case-copy">
               <div className="case-copy-top">
@@ -293,11 +294,11 @@ function CaseStudiesSection() {
                 <div className="tags">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
               </div>
               <div className="case-results">
-                <p className="results-label">Results</p>
+                <p className="results-label">{content.caseStudies.resultsLabel}</p>
                 <ul>{project.results.map((result) => <li key={result}>{result}</li>)}</ul>
               </div>
               <a className="case-explore" href="#contact">
-                <span>Explore Now</span><Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
+                <span>{content.caseStudies.action}</span><Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
                 <AnimatedLightStroke />
               </a>
             </div>
@@ -305,7 +306,7 @@ function CaseStudiesSection() {
         ))}
       </div>
       <a className="case-show-more-mobile" href="#contact">
-        <span>Show More</span>
+        <span>{content.caseStudies.showMore}</span>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="currentColor" /></svg>
       </a>
     </section>
@@ -313,6 +314,12 @@ function CaseStudiesSection() {
 }
 
 const whyCardColors = ["#BAE5FF", "#E1FFB9", "#FFCD51", "#FFB4B3", "#BEB3FF", "#FFE4B3"];
+
+function renderHeroHeadline(heading: string, emphasis: string[]) {
+  if (!emphasis.length) return heading;
+  const pattern = new RegExp(`(${emphasis.map((item) => item.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).sort((a, b) => b.length - a.length).join("|")})`, "gi");
+  return heading.split(pattern).map((part, index) => emphasis.some((item) => item.toLowerCase() === part.toLowerCase()) ? <em key={`${part}-${index}`}>{part}</em> : part);
+}
 
 function WhyIcon({ index, color }: { index: number; color: string }) {
   const common = { fill: "none", stroke: color, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, strokeWidth: 1.5 };
@@ -329,6 +336,7 @@ function WhyIcon({ index, color }: { index: number; color: string }) {
 }
 
 function WhyChooseUsSection() {
+  const content = useSiteContent();
   const stageRef = useRef<HTMLDivElement>(null);
   const cardsViewportRef = useRef<HTMLDivElement>(null);
   const cardsTrackRef = useRef<HTMLDivElement>(null);
@@ -375,18 +383,18 @@ function WhyChooseUsSection() {
         <div className="why-layout">
           <div className="why-content">
             <div className="why-copy">
-              <div className="why-label"><span aria-hidden="true" />Why Choose Us</div>
-              <h2>More Than a Service Provider. A Partner in Your Product&apos;s Success.</h2>
-              <p>Strategy, creativity, and engineering working together to build products that matter.</p>
+              <div className="why-label"><span aria-hidden="true" />{content.why.eyebrow}</div>
+              <h2>{content.why.heading}</h2>
+              <p>{content.why.description}</p>
             </div>
             <a className="why-action" href="#contact">
-              <span>Start a Project</span>
+              <span>{content.why.action}</span>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="currentColor" /></svg>
             </a>
           </div>
           <div className="why-cards" ref={cardsViewportRef} role="region" aria-label="Why choose Codesign Forge" tabIndex={0}>
             <div className="why-cards-track" ref={cardsTrackRef}>
-              {why.map(([title, description], index) => (
+              {content.why.cards.map(({ title, description }, index) => (
                 <article className="why-feature" style={{ backgroundColor: whyCardColors[index] }} key={title}>
                   <div className="why-feature-content">
                     <div className="why-feature-icon"><WhyIcon index={index} color={whyCardColors[index]} /></div>
@@ -441,6 +449,7 @@ const testimonials = [
 ];
 
 function TestimonialsSection() {
+  const content = useSiteContent();
   const stageRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -504,7 +513,7 @@ function TestimonialsSection() {
       <section className="testimonials" aria-labelledby="testimonials-heading">
         <div className="testimonials-content" ref={viewportRef}>
           <header className="testimonial-header">
-            <h2 id="testimonials-heading">Building Trust Through Every Partnership</h2>
+            <h2 id="testimonials-heading">{content.testimonials.heading}</h2>
             <div className="testimonial-controls">
               <button type="button" aria-label="Previous testimonial" onClick={() => scrollCards(-1)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 5s-5 3.68-5 5 5 5 5 5" /></svg></button>
               <button type="button" aria-label="Next testimonial" onClick={() => scrollCards(1)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5s5 3.68 5 5-5 5-5 5" /></svg></button>
@@ -514,8 +523,8 @@ function TestimonialsSection() {
             <div className="testimonial-track" ref={trackRef}>
               <article className="rating-card">
                 <div className="rating-details">
-                  <div className="rating-value"><strong>4.8</strong><span className="rating-stars" aria-label="Rated 4.8 out of 5">★★★★★</span></div>
-                  <p>Over 10+ Reviews</p>
+                  <div className="rating-value"><strong>{content.testimonials.rating}</strong><span className="rating-stars" aria-label={`Rated ${content.testimonials.rating} out of 5`}>★★★★★</span></div>
+                  <p>{content.testimonials.reviewCountLabel}</p>
                 </div>
                 <div className="rating-platforms" aria-label="Fiverr, Upwork, 99designs, and Freelancer">
                   <div className="rating-platforms-desktop">
@@ -533,14 +542,14 @@ function TestimonialsSection() {
                 </div>
               </article>
               <div className="testimonial-quotes" ref={quotesRef}>
-              {testimonials.map((testimonial) => (
+              {content.testimonials.reviews.map((testimonial) => (
                 <article className="quote-card" key={testimonial.name}>
                   <div className="testimonial-content">
                     <div className={`testimonial-company testimonial-company-${testimonial.companyClass}`} aria-label={testimonial.company}>
-                      {testimonial.companyClass === "siteassist" ? <><Image src="/assets/testimonials/babbb.svg" alt="" width={21} height={21} /><span>siteassist</span></> : null}
-                      {testimonial.companyClass === "khantrast" ? <span>Khantrast</span> : null}
-                      {testimonial.companyClass === "screenskinz" ? <Image src="/assets/trusted/a1a6d.png" alt="Screen Skinz" width={96} height={22} /> : null}
-                      {testimonial.companyClass === "spawndrop" ? <><Image src="/assets/testimonials/7355a.svg" alt="" width={15} height={16} /><span>spawndrop</span></> : null}
+                      {testimonial.companyClass === "siteassist" ? <><Image src="/assets/testimonials/babbb.svg" alt="" width={21} height={21} /><span>{testimonial.company}</span></> : null}
+                      {testimonial.companyClass === "khantrast" ? <span>{testimonial.company}</span> : null}
+                      {testimonial.companyClass === "screenskinz" ? <Image src="/assets/trusted/a1a6d.png" alt={testimonial.company} width={96} height={22} /> : null}
+                      {testimonial.companyClass === "spawndrop" ? <><Image src="/assets/testimonials/7355a.svg" alt="" width={15} height={16} /><span>{testimonial.company}</span></> : null}
                     </div>
                     <div className="testimonial-body">
                       <div className="testimonial-rating"><span aria-label="5 out of 5 stars">★★★★★</span><b>5.0 <sup>/ 5</sup></b></div>
@@ -548,7 +557,7 @@ function TestimonialsSection() {
                     </div>
                   </div>
                   <footer>
-                    <Image src={`/assets/testimonials/${testimonial.image}`} alt="" width={48} height={48} />
+                    <Image src={testimonial.image} alt="" width={48} height={48} />
                     <span><strong>{testimonial.name}</strong><small>{testimonial.role}</small></span>
                   </footer>
                 </article>
@@ -580,7 +589,7 @@ const faqImportantPhrases = [
   "ongoing support",
 ];
 
-function renderFaqAnswerLine(line: string, key: string) {
+function renderFaqAnswerLine(line: string, key: string, importantPhrases: string[]) {
   if (/^\d{2}\.\s/.test(line)) return <strong key={key}>{line}</strong>;
 
   const bulletLabel = line.match(/^(•\s*[^:]+:)(.*)$/);
@@ -588,16 +597,18 @@ function renderFaqAnswerLine(line: string, key: string) {
   const labeledLine = bulletLabel ?? categoryLabel;
   if (labeledLine) return <Fragment key={key}><strong>{labeledLine[1]}</strong>{labeledLine[2]}</Fragment>;
 
-  const pattern = new RegExp(`(${faqImportantPhrases.map((phrase) => phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).sort((a, b) => b.length - a.length).join("|")})`, "gi");
-  return line.split(pattern).map((part, index) => faqImportantPhrases.some((phrase) => phrase.toLowerCase() === part.toLowerCase())
+  if (!importantPhrases.length) return line;
+  const pattern = new RegExp(`(${importantPhrases.map((phrase) => phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).sort((a, b) => b.length - a.length).join("|")})`, "gi");
+  return line.split(pattern).map((part, index) => importantPhrases.some((phrase) => phrase.toLowerCase() === part.toLowerCase())
     ? <strong key={`${key}-${index}`}>{part}</strong>
     : <Fragment key={`${key}-${index}`}>{part}</Fragment>);
 }
 
 function Accordion() {
+  const content = useSiteContent();
   const [active, setActive] = useState(0);
   const [showAll, setShowAll] = useState(false);
-  const visibleItems = showAll ? faqItems : faqItems.slice(0, 5);
+  const visibleItems = showAll ? content.faq.items : content.faq.items.slice(0, 5);
   return <div className="faq-accordion">
     <div className="faq-list">{visibleItems.map(({ question, answer }, i) => {
     const open = i === active;
@@ -606,20 +617,21 @@ function Accordion() {
         <span>{question}</span><span className="accordion-symbol" aria-hidden="true">{open ? "−" : "+"}</span>
       </button>
       <div className="accordion-panel" id={`panel-faq-${i}`} hidden={!open}>
-        {answer.map((paragraph) => <p key={paragraph}>{paragraph.split("\n").map((line, lineIndex) => <Fragment key={`${lineIndex}-${line}`}>{lineIndex > 0 && <br />}{renderFaqAnswerLine(line, `${i}-${lineIndex}`)}</Fragment>)}</p>)}
+        {answer.map((paragraph) => <p key={paragraph}>{paragraph.split("\n").map((line, lineIndex) => <Fragment key={`${lineIndex}-${line}`}>{lineIndex > 0 && <br />}{renderFaqAnswerLine(line, `${i}-${lineIndex}`, content.faq.importantPhrases)}</Fragment>)}</p>)}
       </div>
     </div>;
     })}</div>
-    {faqItems.length > 5 && <button className="faq-more" type="button" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
-      <span>{showAll ? "Show less" : "Show more"}</span><span aria-hidden="true">{showAll ? "−" : "+"}</span>
+    {content.faq.items.length > 5 && <button className="faq-more" type="button" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+      <span>{showAll ? content.faq.showLess : content.faq.showMore}</span><span aria-hidden="true">{showAll ? "−" : "+"}</span>
     </button>}
   </div>;
 }
 
 function ServiceAccordion() {
+  const content = useSiteContent();
   const [active, setActive] = useState(0);
   return <div className="service-accordion" aria-label="Our services">
-    {services.map((service, index) => {
+    {content.services.items.map((service, index) => {
       const open = active === index;
       return <article className={`service-accordion-item${open ? " is-expanded" : ""}`} key={service.title}>
         <div className="service-accordion-row">
@@ -635,7 +647,7 @@ function ServiceAccordion() {
             <div className="service-accordion-details" id={`service-details-${index}`} aria-hidden={!open} inert={!open}>
               <p>{service.description}</p>
               <ul>{service.bullets.map((bullet) => <li key={bullet}><span aria-hidden="true" />{bullet}</li>)}</ul>
-              <a href="#contact">See the service <span aria-hidden="true">↗</span></a>
+              <a href="#contact">{content.services.itemAction} <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </div>
@@ -652,25 +664,26 @@ const projectSteps = [
 ];
 
 function ServicesOverview() {
+  const content = useSiteContent();
   return <section className="services-section" id="services">
     <div className="services-inner">
       <div className="services-feature">
         <div className="services-feature-intro">
           <div className="services-feature-copy">
-            <h2>What we do</h2>
-            <p>A glimpse into our creative journey projects that make us proud</p>
+            <h2>{content.services.heading}</h2>
+            <p>{content.services.description}</p>
           </div>
-          <div className="service-image"><Image src="/assets/services/36f20.png" alt="Screen Skinz design project" width={960} height={1110} /></div>
+          <div className="service-image"><Image src={content.services.image} alt="Screen Skinz design project" width={960} height={1110} /></div>
         </div>
         <ServiceAccordion />
       </div>
       <div className="project-process">
         <div className="project-process-header">
-          <h2>How a project runs</h2>
-          <p>Twelve weeks from kickoff to launch for most products, with a fixed quote after week two.</p>
+          <h2>{content.process.heading}</h2>
+          <p>{content.process.description}</p>
         </div>
         <div className="project-process-timeline">
-          {projectSteps.map(([timeframe, title, description]) => <article className="project-process-step" key={title}>
+          {content.process.steps.map(({ timeframe, title, description }) => <article className="project-process-step" key={title}>
             <div><span>{timeframe}</span><h3>{title}</h3></div>
             <p>{description}</p>
           </article>)}
@@ -681,27 +694,29 @@ function ServicesOverview() {
 }
 
 function ContactForm() {
+  const content = useSiteContent();
   const [ref, setRef] = useState("Google"), [budget, setBudget] = useState("Not Sure");
   const [sent, setSent] = useState(false);
   const choices = (values: string[], active: string, set: (v: string) => void) => <div className="pills">{values.map((value) => <button type="button" className={active === value ? "selected" : ""} aria-pressed={active === value} onClick={() => set(value)} key={value}>{value}</button>)}</div>;
   return <form className="contact-form" onSubmit={(event) => { event.preventDefault(); setSent(true); }}>
     <div className="contact-form-fields">
       <div className="form-pair">
-        <label>Full Name *<input required name="name" autoComplete="name" placeholder="Your name" /></label>
-        <label>Enter Email *<input required name="email" type="email" autoComplete="email" placeholder="email@company.com" /></label>
+      <label>{content.contact.form.nameLabel}<input required name="name" autoComplete="name" placeholder={content.contact.form.namePlaceholder} /></label>
+        <label>{content.contact.form.emailLabel}<input required name="email" type="email" autoComplete="email" placeholder={content.contact.form.emailPlaceholder} /></label>
       </div>
-      <fieldset><legend>Where did you find us? (Optional)</legend>{choices(["Google", "AI Search", "Bedance", "Dribbble", "Social Media", "Others"], ref, setRef)}</fieldset>
-      <label>Brief project description*<textarea required name="project" placeholder="Tell us about your project" /></label>
-      <fieldset><legend>Budget (Optional)</legend>{choices(["Not Sure", "$2K - $5K", "$5K - $10K", "$10K - $20K", "$20K - $50K", "$50K - $100K", "100K+"], budget, setBudget)}</fieldset>
+      <fieldset><legend>{content.contact.form.sourceLabel}</legend>{choices(content.contact.form.sourceOptions, ref, setRef)}</fieldset>
+      <label>{content.contact.form.projectLabel}<textarea required name="project" placeholder={content.contact.form.projectPlaceholder} /></label>
+      <fieldset><legend>{content.contact.form.budgetLabel}</legend>{choices(content.contact.form.budgetOptions, budget, setBudget)}</fieldset>
     </div>
     <div className="form-bottom">
-      <SignalSubmitButton sent={sent} />
-      <a className="contact-booking" href="mailto:hello@codesignforge.com"><span>hello@codesignforge.com</span><strong>Book a free 30-min call</strong></a>
+      <SignalSubmitButton sent={sent} label={content.contact.form.submitLabel} sentLabel={content.contact.form.sentLabel} />
+      <a className="contact-booking" href={`mailto:${content.contact.email}`}><span>{content.contact.email}</span><strong>{content.contact.booking}</strong></a>
     </div>
   </form>;
 }
 
-export function HomePage() {
+function HomePageContent() {
+  const content = useSiteContent();
   const [copyStatus, setCopyStatus] = useState("");
   const trustedLogoTrackRef = useRef<HTMLDivElement>(null);
 
@@ -742,58 +757,40 @@ export function HomePage() {
     setCopyStatus(value);
     window.setTimeout(() => setCopyStatus(""), 1800);
   };
-  const partnerLogoSet = (duplicate = false) => <div className="trusted-logo-set" aria-hidden={duplicate || undefined}>
-    <Image src="/assets/trusted/a1a6d.png" alt="Screen Skinz" width={176} height={40} />
-    <div className="partner-logo"><Image src="/assets/trusted/07dbc.svg" alt="" width={40} height={40} /><b>siteassist</b></div>
-    <div className="partner-logo partner-logo-aarsis">
-      <span className="aarsis-symbol" aria-hidden="true">
-        <Image src="/assets/trusted/729dd.svg" alt="" width={37.362} height={39.98} />
-        <svg width="26" height="25" viewBox="0 0 26 25" fill="none" aria-hidden="true"><path d="M25.166 24.556H18.68V10.612C18.68 6.666 15.305 3.455 11.156 3.455C7.00701 3.455 3.632 6.666 3.632 10.612H0C0 4.76 5.00501 0 11.157 0C17.309 0 22.313 4.761 22.313 10.612V21.101H25.167V24.556ZM14.269 13.943C14.269 15.579 12.875 16.904 11.156 16.904C9.43701 16.904 8.04301 15.578 8.04301 13.943C8.04301 12.308 9.43701 10.982 11.156 10.982C12.875 10.982 14.269 12.308 14.269 13.943Z" fill="#0B0B0B" /></svg>
-      </span>
-      <b>aarsis</b>
-    </div>
-    <b className="partner-name">Khantrast</b>
-    <Image src="/assets/trusted/ba915.png" alt="Elutropia" width={176} height={40} />
-    <div className="partner-logo partner-logo-spawndrop"><Image src="/assets/trusted/dd033.svg" alt="" width={35.4317} height={38.3502} /><Image src="/assets/trusted/4c096.svg" alt="spawndrop" width={186.608} height={32.6186} /></div>
-  </div>;
+  const partnerLogoItems = () => content.trusted.logos.map((logo) => {
+    if (logo.kind === "text") return <b className="partner-name" key={logo.name}>{logo.name}</b>;
+    if (logo.kind === "image") return <Image src={logo.src} alt={logo.alt || logo.name} width={176} height={40} key={logo.name} />;
+    if (logo.name.toLowerCase() === "aarsis") return <div className="partner-logo partner-logo-aarsis" key={logo.name}>
+      <span className="aarsis-symbol" aria-hidden="true"><Image src={logo.src} alt="" width={37.362} height={39.98} /><svg width="26" height="25" viewBox="0 0 26 25" fill="none" aria-hidden="true"><path d="M25.166 24.556H18.68V10.612C18.68 6.666 15.305 3.455 11.156 3.455C7.00701 3.455 3.632 6.666 3.632 10.612H0C0 4.76 5.00501 0 11.157 0C17.309 0 22.313 4.761 22.313 10.612V21.101H25.167V24.556ZM14.269 13.943C14.269 15.579 12.875 16.904 11.156 16.904C9.43701 16.904 8.04301 15.578 8.04301 13.943C8.04301 12.308 9.43701 10.982 11.156 10.982C12.875 10.982 14.269 12.308 14.269 13.943Z" fill="#0B0B0B" /></svg></span><b>{logo.name}</b>
+    </div>;
+    if (logo.name.toLowerCase() === "spawndrop") return <div className="partner-logo partner-logo-spawndrop" key={logo.name}>{"icon" in logo && logo.icon && <Image src={logo.icon} alt="" width={35.4317} height={38.3502} />}<Image src={logo.src} alt={logo.alt || logo.name} width={186.608} height={32.6186} /></div>;
+    return <div className="partner-logo" key={logo.name}><Image src={logo.src} alt="" width={40} height={40} /><b>{logo.name}</b></div>;
+  });
+  const partnerLogoSet = (duplicate = false) => <div className="trusted-logo-set" aria-hidden={duplicate || undefined}>{partnerLogoItems()}</div>;
   return <>
-    <HomeNavbar />
     <main className="home-page">
     <section className="home-hero" id="home">
       <div className="hero-glow" aria-hidden="true" /><div className="reeded-glass" aria-hidden="true">{Array.from({ length: 36 }, (_, index) => <div className="reeded-glass-pane" key={index} />)}</div>
       <div className="hero-copy">
         <div className="hero-content">
           <div className="hero-heading-group">
-            <div className="hero-pill"><Image src="/assets/hero/e4bce.svg" alt="" width={8} height={8} />Crafted by Humans. Accelerated by AI</div>
-            <h1>We <em>Design, Engineer</em> &amp; Scale Digital Products That Drive <em>Business Growth.</em></h1>
+            <div className="hero-pill"><Image src="/assets/hero/e4bce.svg" alt="" width={8} height={8} />{content.hero.badge}</div>
+            <h1>{renderHeroHeadline(content.hero.heading, content.hero.headingEmphasis)}</h1>
           </div>
           <div className="hero-details">
-            <p>We partner with ambitious startups, B2B SaaS companies, and enterprise teams to transform ideas into exceptional digital experiences through strategic product design, modern engineering, and AI powered solutions.</p>
-            <HeroAction />
+            <p>{content.hero.description}</p>
+            <HeroAction label={content.hero.action} />
           </div>
         </div>
       </div>
       <ProjectGallery />
-      <div className="role-badge role-left"><Image className="role-pointer" src="/assets/hero/mobile-role-developer.svg" alt="" width={39} height={42}/><div className="role-label"><b>Lead Developer</b></div></div><div className="role-badge role-right"><Image className="role-pointer" src="/assets/hero/mobile-role-designer.svg" alt="" width={30} height={32}/><b>Lead designer</b></div>
+      <div className="role-badge role-left"><Image className="role-pointer" src="/assets/hero/mobile-role-developer.svg" alt="" width={39} height={42}/><div className="role-label"><b>{content.hero.developerLabel}</b></div></div><div className="role-badge role-right"><Image className="role-pointer" src="/assets/hero/mobile-role-designer.svg" alt="" width={30} height={32}/><b>{content.hero.designerLabel}</b></div>
     </section>
 
     <section className="trusted">
       <div className="trusted-container">
-        <p>These companies trust us</p>
-        <div className="trusted-logos trusted-logos-desktop" aria-label="Trusted companies">
-          <Image src="/assets/trusted/a1a6d.png" alt="Screen Skinz" width={176} height={40} />
-          <div className="partner-logo"><Image src="/assets/trusted/07dbc.svg" alt="" width={40} height={40} /><b>siteassist</b></div>
-          <div className="partner-logo partner-logo-aarsis">
-            <span className="aarsis-symbol" aria-hidden="true">
-              <Image src="/assets/trusted/729dd.svg" alt="" width={37.362} height={39.98} />
-              <svg width="26" height="25" viewBox="0 0 26 25" fill="none" aria-hidden="true"><path d="M25.166 24.556H18.68V10.612C18.68 6.666 15.305 3.455 11.156 3.455C7.00701 3.455 3.632 6.666 3.632 10.612H0C0 4.76 5.00501 0 11.157 0C17.309 0 22.313 4.761 22.313 10.612V21.101H25.167V24.556ZM14.269 13.943C14.269 15.579 12.875 16.904 11.156 16.904C9.43701 16.904 8.043 15.578 8.043 13.943C8.043 12.308 9.437 10.982 11.156 10.982C12.875 10.982 14.269 12.308 14.269 13.943Z" fill="#0B0B0B" /></svg>
-            </span>
-            <b>aarsis</b>
-          </div>
-          <b className="partner-name">Khantrast</b>
-          <Image src="/assets/trusted/ba915.png" alt="Elutropia" width={176} height={40} />
-          <div className="partner-logo partner-logo-spawndrop"><Image src="/assets/trusted/dd033.svg" alt="" width={35.4317} height={38.3502} /><Image src="/assets/trusted/4c096.svg" alt="spawndrop" width={186.608} height={32.6186} /></div>
-        </div>
+        <p>{content.trusted.label}</p>
+        <div className="trusted-logos trusted-logos-desktop" aria-label="Trusted companies">{partnerLogoItems()}</div>
         <div className="trusted-logos trusted-logos-mobile" aria-label="Trusted companies">
           <div className="trusted-logo-track" ref={trustedLogoTrackRef}>{partnerLogoSet()} {partnerLogoSet(true)}</div>
         </div>
@@ -808,24 +805,20 @@ export function HomePage() {
 
     <ImmersiveMotionCTA />
 
-    <section className="video-section"><h2>Intro Video</h2><button aria-label="Play introduction video" className="play-button">▶</button></section>
+    <section className="video-section"><h2>{content.video.title}</h2>{content.video.src ? <video className="intro-video-player" src={content.video.src} controls playsInline preload="metadata" aria-label={content.video.playLabel} /> : <button aria-label={content.video.playLabel} className="play-button" type="button">▶</button>}</section>
 
     <section className="about-section" id="about" aria-labelledby="about-heading">
       <div className="section-wrap about-grid">
         <header className="about-heading">
-          <span className="about-category"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><rect width="12" height="12" fill="#DC532C" /></svg><span>About Us</span></span>
-          <h2 id="about-heading">We don&apos;t just build digital products. We build what moves businesses forward.</h2>
+          <span className="about-category"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><rect width="12" height="12" fill="#DC532C" /></svg><span>{content.about.eyebrow}</span></span>
+          <h2 id="about-heading">{content.about.heading}</h2>
         </header>
-        <div className="about-small"><Image src="/assets/about/7989a.png" alt="Designer at a computer" width={480} height={440} /></div>
+        <div className="about-small"><Image src={content.about.smallImage} alt={content.about.smallImageAlt} width={480} height={440} /></div>
         <div className="about-body">
-          <p>Great digital products go beyond beautiful interfaces. They solve real problems, create meaningful experiences, and help businesses grow.</p>
-          <p>At Codesign Forge, we bring strategy, creative design, and modern engineering together to turn ambitious ideas into exceptional digital products.</p>
-          <p>From SaaS platforms and web applications to AI-powered solutions, we focus on building technology that is intuitive, scalable, and designed for real world impact.</p>
-          <p>We believe great work comes from understanding the people behind every product, challenging conventional thinking, and paying attention to the details that make a difference.</p>
-          <p>Thoughtful by design. Intelligent by engineering. Built for what&apos;s next.</p>
-          <AboutAction />
+          {content.about.paragraphs.map((paragraph, index) => <p key={`${index}-${paragraph}`}>{paragraph}</p>)}
+          <AboutAction label={content.about.button} />
         </div>
-        <div className="about-large"><Image src="/assets/about/66694.png" alt="Codesign Forge team at work" width={760} height={800} /></div>
+        <div className="about-large"><Image src={content.about.largeImage} alt={content.about.largeImageAlt} width={760} height={800} /></div>
       </div>
     </section>
 
@@ -835,9 +828,9 @@ export function HomePage() {
 
     <TestimonialsSection />
 
-    <section className="faq-section" id="faq"><div className="faq-wrap"><h2>Frequently asked questions</h2><Accordion /></div></section>
+    <section className="faq-section" id="faq"><div className="faq-wrap"><h2>{content.faq.heading}</h2><Accordion /></div></section>
 
-    <section className="contact-section" id="contact"><div className="contact-grid"><div className="contact-copy"><div className="contact-intro"><h2>Unlock Your Brand’s Potential at No Cost.</h2><p>Tell us what you are building and when it needs to ship. We reply within one working day.</p></div><div className="contact-details"><button type="button" onClick={() => void copyContact("hello@codesignforge.com")}><span className="contact-detail-content"><span className="contact-email-icon"><Image src="/assets/contact/f0a1f.svg" alt="" width={10} height={10}/></span><span className="contact-detail-value">hello@codesignforge.com</span></span><Image src="/assets/contact/11f23.svg" alt="Copy email" width={16} height={16}/></button><button type="button" onClick={() => void copyContact("+880 1621 942031")}><span className="contact-detail-content"><Image src="/assets/contact/555d1.png" alt="" width={16} height={16}/><span className="contact-detail-value">+880 1621 942031</span></span><Image src="/assets/contact/11f23.svg" alt="Copy phone number" width={16} height={16}/></button></div>{copyStatus && <span className="copy-toast" role="status">Copied</span>}</div><ContactForm /></div></section>
+    <section className="contact-section" id="contact"><div className="contact-grid"><div className="contact-copy"><div className="contact-intro"><h2>{content.contact.heading}</h2><p>{content.contact.description}</p></div><div className="contact-details"><button type="button" onClick={() => void copyContact(content.contact.email)}><span className="contact-detail-content"><span className="contact-email-icon"><Image src="/assets/contact/f0a1f.svg" alt="" width={10} height={10}/></span><span className="contact-detail-value">{content.contact.email}</span></span><Image src="/assets/contact/11f23.svg" alt="Copy email" width={16} height={16}/></button><button type="button" onClick={() => void copyContact(content.contact.phone)}><span className="contact-detail-content"><Image src="/assets/contact/555d1.png" alt="" width={16} height={16}/><span className="contact-detail-value">{content.contact.phone}</span></span><Image src="/assets/contact/11f23.svg" alt="Copy phone number" width={16} height={16}/></button></div>{copyStatus && <span className="copy-toast" role="status">Copied</span>}</div><ContactForm /></div></section>
 
     <footer className="home-footer figma-footer" id="more" aria-label="Site footer">
       <div className="footer-backdrop" aria-hidden="true">
@@ -850,28 +843,30 @@ export function HomePage() {
           <div className="footer-navigation">
             <div className="footer-branding">
               <div className="footer-company">
-                <a className="footer-logo" href="#home"><Image src="/assets/footer/60ef7.svg" alt="" width={46} height={46} /><span>CoDesign Forge</span></a>
-                <p>We partner with ambitious businesses to design, build, and scale exceptional digital products through strategy, creativity, and modern engineering.</p>
+                <a className="footer-logo" href="#home"><Image src={content.footer.brandMark} alt="" width={46} height={46} /><span>{content.footer.brand}</span></a>
+                <p>{content.footer.description}</p>
               </div>
               <div className="footer-social-block">
-                <h2>Follow us on</h2>
-                <div className="footer-social">{[["91a8d.svg", "Facebook"], ["7634c.svg", "Instagram"], ["4ed93.svg", "X"], ["2000e.svg", "LinkedIn"], ["8de61.svg", "Behance"], ["046f3.svg", "Dribbble"]].map(([src, label]) => <a href="#more" aria-label={label} key={label}><Image src={`/assets/footer/${src}`} alt="" width={24} height={24} /></a>)}</div>
+                <h2>{content.footer.followLabel}</h2>
+                <div className="footer-social">{content.footer.socials.map(({ src, label, href }) => <a href={href} aria-label={label} key={label}><Image src={src} alt="" width={24} height={24} /></a>)}</div>
               </div>
             </div>
             <nav className="footer-links" aria-label="Footer navigation">
-              <div className="footer-link-group"><h2>Explore</h2><div><a href="#home">Home</a><a href="#about">About Us</a><a href="#case-studies">Projects</a><a href="#contact">Contact</a><a href="#contact">Pricing</a></div></div>
-              <div className="footer-link-group"><h2>Our Services</h2><div><a href="#services">Branding &amp; Identity</a><a href="#services">UI/UX &amp; Product Design</a><a href="#services">Web &amp; Software Development</a><a href="#services">Webflow &amp; Framer Development</a></div></div>
-              <div className="footer-link-group"><h2>Contact</h2><div><a href="#contact">Dhaka, Bangladesh</a><a href="tel:+8801621942031">+880 1621 942031</a><a href="mailto:hello@codesignforge.com">hello@codesignforge.com</a></div></div>
+              {content.footer.groups.map((group) => <div className="footer-link-group" key={group.heading}><h2>{group.heading}</h2><div>{group.links.map((link) => <a href={link.href} key={`${link.label}-${link.href}`}>{link.label}</a>)}</div></div>)}
             </nav>
           </div>
-          <div className="footer-meta"><a href="#more">Terms &amp; Conditions</a><span>© 2026 Codesign Forge. All rights reserved.</span><a href="#more">Privacy Policy</a></div>
+          <div className="footer-meta"><a href="#more">{content.footer.terms}</a><span>{content.footer.copyright}</span><a href="#more">{content.footer.privacy}</a></div>
         </div>
       </div>
       <div className="footer-wordmark" aria-hidden="true">
-        <Image className="footer-wordmark-image footer-wordmark-desktop" src="/assets/footer/footer-glass-600-2058.png" alt="" width={3840} height={432} />
-        <Image className="footer-wordmark-image footer-wordmark-mobile" src="/assets/footer/mobile-footer-image37.png" alt="" width={2560} height={232} />
+        <Image className="footer-wordmark-image footer-wordmark-desktop" src={content.footer.wordmarkDesktop} alt="" width={3840} height={432} />
+        <Image className="footer-wordmark-image footer-wordmark-mobile" src={content.footer.wordmarkMobile} alt="" width={2560} height={232} />
       </div>
     </footer>
     </main>
   </>;
+}
+
+export function HomePage({ content }: { content: SiteContent }) {
+  return <SiteContentProvider content={content}><HomeNavbar /><HomePageContent /></SiteContentProvider>;
 }

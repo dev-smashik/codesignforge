@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useSiteContent } from "@/components/home/site-content-provider";
 
-const introduction = "We are a digital product design and engineering partner helping startups, scaleups, and enterprises build meaningful digital experiences through human centered design, modern technology, and AI powered innovation.";
-const characters = Array.from(introduction);
 
 function getColor(progress: number) {
   const from = progress < 0.45 ? [212, 212, 216] : [255, 75, 0];
@@ -14,6 +13,9 @@ function getColor(progress: number) {
 }
 
 export function IntroSection() {
+  const content = useSiteContent();
+  const introduction = content.intro.text;
+  const characters = Array.from(introduction);
   const sectionRef = useRef<HTMLElement>(null);
   const textRef = useRef<HTMLParagraphElement>(null);
 
@@ -111,7 +113,7 @@ export function IntroSection() {
 
   return (
     <section className="intro" ref={sectionRef}>
-      <span className="eyebrow">The Codesign Forge</span>
+      <span className="eyebrow">{content.intro.eyebrow}</span>
       <div className="intro-content">
         <p className="intro-copy" ref={textRef} aria-label={introduction}>
           {characters.map((character, index) => (
@@ -121,12 +123,12 @@ export function IntroSection() {
           ))}
         </p>
         <div className="stats">
-          <div><strong>Since <span data-count-to="2026">2026</span></strong><span>Founded</span></div>
-          <div><strong><span data-count-to="10" data-count-suffix="+">10+</span></strong><span>Product Launched</span></div>
-          <div><strong><span data-count-to="6" data-count-suffix="+">6+</span></strong><span>Countries our clients ship from</span></div>
+          <div><strong>{content.intro.founded} <span data-count-to={content.intro.year}>{content.intro.year}</span></strong><span>{content.intro.foundedLabel}</span></div>
+          <div><strong><span data-count-to={content.intro.productsLaunched} data-count-suffix="+">{content.intro.productsLaunched}+</span></strong><span>{content.intro.productsLabel}</span></div>
+          <div><strong><span data-count-to={content.intro.countries} data-count-suffix="+">{content.intro.countries}+</span></strong><span>{content.intro.countriesLabel}</span></div>
         </div>
         <a className="text-link" href="#about">
-          About Codesign Forge
+          {content.intro.link}
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="currentColor" /></svg>
         </a>
       </div>

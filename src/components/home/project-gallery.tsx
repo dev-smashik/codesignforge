@@ -2,19 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
+import { useSiteContent } from "@/components/home/site-content-provider";
 
 const cardCount = 10;
 const step = 360 / cardCount;
-const projects = [
-  { src: "/assets/hero/f2d5e.png", alt: "Healthcare app design" },
-  { src: "/assets/hero/717a5.png", alt: "Online shopping product design" },
-  { src: "/assets/hero/f8af1.png", alt: "Robotics website design" },
-  { src: "/assets/hero/6f7bf.png", alt: "Mobile finance app design" },
-  { src: "/assets/hero/eae1d.png", alt: "Featured digital product design" },
-  { src: "/assets/hero/11c8e.png", alt: "Wellness mobile app design" },
-];
-
 export function ProjectGallery() {
+  const { hero: { gallery: projects } } = useSiteContent();
   const ringRef = useRef<HTMLDivElement>(null);
   const dragX = useRef<number | null>(null);
   const isDragging = useRef(false);
