@@ -1,0 +1,45 @@
+import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { isAdminSessionValid } from "@/lib/admin-auth";
+import { defaultSiteContent } from "@/lib/site-content";
+import { prisma } from "@/lib/prisma";
+import { Prisma } from "@/generated/prisma/client";
+
+const contentSchema = z.record(z.string(), z.unknown());
+
+export async function GET() {
+  if (!(await isAdminSessionValid())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  try {
+    const row = await prisma.websiteContent.findUnique({ where: { id: "home" } });
+    return NextResponse.json({ content: row?.content ?? defaultSiteContent, updatedAt: row?.updatedAt ?? null });
+  } catch {
+    return NextResponse.json({ error: "Database unavailable. Run the website-content migration first." }, { status: 503 });
+  }
+}
+
+export async function PUT(request: Request) {
+  if (!(await isAdminSessionValid())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const raw = await request.text();
+  if (raw.length > 1_000_000) return NextResponse.json({ error: "Content exceeds the 1 MB limit." }, { status: 413 });
+  let json: unknown;
+  try { json = JSON.parse(raw); } catch { return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 }); }
+  const parsed = contentSchema.safeParse(json);
+  if (!parsed.success) return NextResponse.json({ error: "Content must be a JSON object." }, { status: 400 });
+  const invalidHref = (value: unknown): boolean => {
+    if (!value || typeof value !== "object") return false;
+    return Object.entries(value).some(([key, child]) => key === "href" && typeof child === "string" && !/^(#|\/|https:\/\/|http:\/\/|mailto:|tel:)/i.test(child) || invalidHref(child));
+  };
+  if (invalidHref(parsed.data)) return NextResponse.json({ error: "Links must use a page path, # anchor, https, email, or phone link." }, { status: 400 });
+  try {
+    const row = await prisma.websiteContent.upsert({
+      where: { id: "home" },
+      create: { id: "home", content: parsed.data as Prisma.InputJsonValue },
+      update: { content: parsed.data as Prisma.InputJsonValue },
+    });
+    revalidatePath("/home");
+    return NextResponse.json({ ok: true, updatedAt: row.updatedAt });
+  } catch {
+    return NextResponse.json({ error: "Could not save content. Check database connection and migration." }, { status: 503 });
+  }
+}

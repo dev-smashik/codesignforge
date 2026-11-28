@@ -16,6 +16,8 @@ A responsive coming soon page for Codesign Forge with an email notification subs
    - `DATABASE_URL`: pooled connection for application requests.
    - `DIRECT_URL`: direct connection for Prisma commands and migrations.
    - `RATE_LIMIT_SECRET`: a random private value used to hash client IPs for API rate limiting.
+   - `ADMIN_PASSWORD`: the password for `/admin`.
+   - `ADMIN_SESSION_SECRET`: a private random value used to sign admin sessions. Keep it secret and use a different value from `RATE_LIMIT_SECRET`.
 3. Install dependencies and generate Prisma Client:
 
    ```bash
@@ -40,6 +42,12 @@ To create a random rate-limit secret with Node.js:
 ```bash
 node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 ```
+
+## Website content editor
+
+Open `/admin`, sign in with `ADMIN_PASSWORD`, and choose a section in the left menu. Text, links, image paths, FAQ answers, service/project/review lists, and form choices are saved to PostgreSQL and used on `/home`. Image fields accept paths to files in `public` (for example, `/assets/portfolio/example.png`). The Intro Video section accepts MP4, WebM, and Ogg uploads up to 50 MB; the video is stored in PostgreSQL and served to the homepage player. Apply pending migrations with `npm run db:migrate` before saving content or uploading video. The panel is password-protected and signs its 12-hour, HTTP-only admin session with `ADMIN_SESSION_SECRET`.
+
+Keep `.env` and production credentials private. Generate a strong password and secret before deploying the editor.
 
 ## Useful commands
 
@@ -81,6 +89,8 @@ The last command creates `cpanel-deploy/`. Upload the **contents** of that folde
    - `DATABASE_URL` — PostgreSQL connection URL reachable from the cPanel host.
    - `DIRECT_URL` — direct PostgreSQL connection URL used for migrations (may match `DATABASE_URL` if your provider does not issue a separate URL).
    - `RATE_LIMIT_SECRET` — a private random value; generate one with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`.
+   - `ADMIN_PASSWORD` — a strong password for the `/admin` content editor.
+   - `ADMIN_SESSION_SECRET` — a separate random secret for signed admin sessions.
 4. Click **Run NPM Install** in Application Manager (or run `npm ci --omit=dev` from the application root). If you use `npm ci --omit=dev`, Prisma CLI is a dev dependency; run migrations before omitting dev dependencies or install Prisma CLI separately for migrations. Prisma Client is generated during installation by `postinstall`.
 5. Before switching traffic, apply the committed database migrations from the project/build environment with `npm run db:migrate`, configured with `DIRECT_URL` and `DATABASE_URL`.
 6. Restart the application in Application Manager.

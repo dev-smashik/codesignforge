@@ -1,0 +1,189 @@
+export const services = [
+  { title: "UI/UX & Product Design", description: "We transform complex ideas into intuitive, user centered digital experiences. From product strategy and UX research to interface design and design systems, we create products that users love and businesses grow with.", bullets: ["Research and discovery", "Interface design", "UX flows and prototypes", "Design systems"] },
+  { title: "Web & App Development", description: "We design and engineer high performance websites and scalable web applications tailored to your business needs. From modern marketing websites to sophisticated SaaS platforms, we build digital experiences ready for growth.", bullets: ["SaaS Development", "Mobile App Development", "Web Application Development", "Full-Stack Development"] },
+  { title: "Branding & Identity", description: "We create distinctive brand identities that communicate your vision, connect with your audience, and set your business apart. From brand strategy and logo design to complete visual systems, we build brands with purpose.", bullets: ["Logo Design", "Creative Direction", "Brand Guidelines", "Visual Identity"] },
+  { title: "Webflow & Framer", description: "Custom Webflow Websites, Webflow Plugin, Framer Prototypes, Framer Material, Framer App, CMS Integration, Rapid Development.", bullets: ["Webflow Development", "CMS & Scalability", "Framer Development", "Customization & Code"] },
+];;
+
+export const why = [
+  ["We Understand Before We Build.", "Great products begin with the right questions. We take time to understand your business, users, and challenges before shaping solutions that deliver meaningful value."],
+  ["Strategy Comes Before Execution.", "We don't jump straight into design or development. We help clarify your product direction, identify opportunities, and establish a clear path from idea to execution."],
+  ["Built Around Your Business Goals.", "Every business has different needs. Whether you're launching a startup, scaling a SaaS product, or transforming an existing platform, we adapt our approach to your goals and stage of growth."],
+  ["Every Detail Has a Purpose.", "We combine user centered design with thoughtful engineering. Every feature, interaction, and technical decision is guided by usability, performance, scalability, and business value."],
+  ["One Team. From Idea to Launch.", "No disconnected designers, developers, or fragmented workflows. We bring UI/UX design, branding, software development, and AI engineering together under one collaborative team."],
+  ["We Build for What's Next.", "Launching is just the beginning. We prioritize maintainable architecture, scalable solutions, and continuous improvement to help your digital products evolve as your business grows."],
+];;
+
+export const faqItems = [
+  {
+    "question": "What does Codesign Forge do?",
+    "answer": [
+      "Codesign Forge is a digital product design and development agency helping startups, SaaS companies, and growing businesses create meaningful digital experiences. We bring strategy, design, branding, and engineering together to transform ideas into functional, scalable, and user-friendly digital products.",
+      "Our services cover the entire digital product lifecycle, from initial research and product strategy to UI/UX design, branding, website development, and custom software engineering.",
+      "For businesses looking to establish or improve their online presence, we design and develop high-performing websites using modern technologies, Webflow, and Framer. For product teams, we work on SaaS platforms, dashboards, web applications, and mobile app experiences.",
+      "Whether you need a new digital product, a complete website redesign, or a development partner to bring your designs to life, we help you move from concept to launch with a connected and collaborative approach."
+    ]
+  },
+  {
+    "question": "What services can I hire Codesign Forge for?",
+    "answer": [
+      "Codesign Forge offers end-to-end digital design and development services to help businesses build, improve, and scale their digital products. From creating a distinctive brand identity to designing intuitive user experiences and developing high-performance websites and software, we bring the expertise you need under one roof.",
+      "01. Branding & Identity\n• Brand Strategy & Positioning\n• Logo Design & Visual Identity\n• Brand Guidelines\n• Creative Direction\n• Brand Identity Refresh & Rebranding",
+      "02. UI/UX & Product Design\n• Product Strategy & UX Research\n• UX Audits & Usability Improvements\n• Website UI/UX Design\n• SaaS & Dashboard Design\n• Web & Mobile App Design\n• Wireframing & Interactive Prototyping\n• Design Systems",
+      "03. Web & Software Development\n• Custom Website Development\n• Web Application Development\n• SaaS Product Development\n• Frontend & Backend Development\n• Custom Software Solutions\n• Mobile App Development\n• API Development & Integration\n• Responsive & Performance Optimization",
+      "04. Webflow & Framer Development\n• Webflow Website Design & Development\n• Framer Website Design & Development\n• Custom Landing Page Development\n• Responsive Website Implementation\n• CMS Integration & Configuration\n• Website Animations & Interactions\n• Website Redesign & Optimization"
+    ]
+  },
+  {
+    "question": "Can you handle both UI/UX design and web development?",
+    "answer": [
+      "Absolutely. We bring UI/UX design and software development together under one workflow, allowing us to manage your project from the initial concept to the final implementation.",
+      "Our process begins with understanding your users, business objectives, and product requirements. We then develop the information architecture, user flows, wireframes, visual designs, and interactive prototypes before moving into development.",
+      "By keeping design and engineering connected, we can maintain visual consistency, improve usability, reduce communication gaps, and ensure the final product reflects the original design vision.",
+      "Whether you're building a marketing website, SaaS platform, dashboard, or custom web application, we can support both the design and development stages."
+    ]
+  },
+  {
+    "question": "Do you work on existing websites and digital products, or only new ones?",
+    "answer": [
+      "We work on both new projects and existing digital products.",
+      "If you're starting from scratch, we can help shape your idea, define the product experience, establish the visual direction, and develop the complete solution.",
+      "If you already have a website, SaaS platform, or application, we can evaluate its current experience, identify usability issues, improve the interface, and implement the necessary enhancements.",
+      "Our existing-product services include website redesigns, UX audits, interface improvements, design system development, performance optimization, feature development, and platform modernization.",
+      "We focus on understanding what's already working, what needs improvement, and how changes can create meaningful value without introducing unnecessary complexity."
+    ]
+  },
+  {
+    "question": "Which platforms and technologies do you work with?",
+    "answer": [
+      "We select technologies based on your project's requirements, functionality, scalability, and long-term maintenance needs. Our design and development toolkit includes:",
+      "Design & Prototyping: Figma, FigJam.",
+      "Frontend Development: React, Next.js, TypeScript, JavaScript, HTML, CSS, Tailwind CSS.",
+      "Backend Development: Node.js, Express.js, Python, Django.",
+      "Database & Integration: PostgreSQL, MySQL, MongoDB, REST APIs, GraphQL.",
+      "Website Platforms: Webflow and Framer.",
+      "Development & Deployment: Git, GitHub, Docker, Vercel, and cloud deployment platforms.",
+      "We don't believe in choosing technologies simply because they're popular. Our goal is to select the right tools and architecture for your product, balancing performance, maintainability, flexibility, and future growth."
+    ]
+  },
+  {
+    "question": "How does your UI/UX design and web development process work?",
+    "answer": [
+      "We follow a structured but flexible process that keeps every stage of your project aligned with your business objectives.",
+      "01. Discovery & Understanding\nWe learn about your business, target audience, product requirements, competitors, and project goals. This helps us establish a clear direction before design or development begins.",
+      "02. Strategy & Planning\nWe define the project scope, information architecture, user journeys, technical requirements, and delivery roadmap to create a shared understanding of the project.",
+      "03. UI/UX Design\nWe develop wireframes, visual concepts, responsive interfaces, and interactive prototypes. We refine the experience around usability, accessibility, consistency, and your brand identity.",
+      "04. Development & Implementation\nOur developers transform approved designs into functional digital experiences using the most appropriate technologies, frameworks, or website platforms.",
+      "05. Testing & Quality Assurance\nWe review functionality, responsiveness, browser compatibility, accessibility, and performance to identify and resolve issues before launch.",
+      "06. Launch & Ongoing Support\nWe help prepare your product or website for launch and can continue supporting improvements, maintenance, and future development based on your needs.",
+      "Throughout the process, we maintain clear communication and involve you in important decisions and review stages."
+    ]
+  },
+  {
+    "question": "How long does a website or UI/UX design project take?",
+    "answer": [
+      "Project timelines depend on the scope, complexity, required features, and level of customization. As a general planning estimate:",
+      "• Landing Pages: 1–2 weeks\n• Business Websites: 2–4 weeks\n• Webflow & Framer Websites: 1–4 weeks\n• UI/UX Design Projects: 2–6 weeks\n• SaaS & Web Applications: 6–12+ weeks\n• Custom Software Development: Depends on technical scope and requirements.",
+      "These are indicative estimates, not fixed delivery commitments. A project involving extensive research, complex functionality, integrations, or multiple review stages may require additional time.",
+      "Before starting, we discuss your requirements, define the scope, and establish a realistic timeline so everyone understands the expected deliverables and milestones."
+    ]
+  },
+  {
+    "question": "What do I need to provide before starting a project with Codesign Forge?",
+    "answer": [
+      "You don't need to have everything figured out before reaching out. We can help you clarify your idea, define requirements, and establish the right direction. However, having some initial information helps us understand your project more effectively. Depending on your requirements, useful materials include:",
+      "• Project Overview: A brief explanation of your business, product, or idea.\n• Business Goals: What you want to achieve through the project.\n• Target Audience: Who will use your website, application, or product.\n• Project Requirements: Desired features, functionality, and deliverables.\n• Brand Assets: Existing logos, brand guidelines, colors, and visual references, if available.\n• Design References: Websites, applications, or design examples you find inspiring.\n• Technical Information: Existing platforms, technologies, integrations, or infrastructure, if applicable.\n• Timeline & Budget: Your preferred launch date and estimated investment range.",
+      "Once we understand your needs, we'll discuss the scope, recommend an approach, and outline the next steps."
+    ]
+  },
+  {
+    "question": "Can you work with our existing in-house team?",
+    "answer": [
+      "Yes. We can collaborate with your internal designers, developers, product managers, and other stakeholders.",
+      "Depending on your needs, we can take ownership of specific design or development responsibilities, support your existing team with additional expertise, or work together across the entire product lifecycle.",
+      "We prioritize clear communication, organized workflows, and well-documented deliverables to make collaboration straightforward.",
+      "Our goal is to complement your team's capabilities and help move your project forward without disrupting your existing processes."
+    ]
+  },
+  {
+    "question": "Do you offer ongoing website maintenance and product support?",
+    "answer": [
+      "Yes. We can provide ongoing support depending on your project requirements and the technologies involved.",
+      "This may include website updates, bug fixes, performance improvements, content changes, technical maintenance, feature enhancements, and continued UI/UX improvements.",
+      "For Webflow and Framer websites, support can include CMS updates, layout adjustments, responsive refinements, and interaction improvements.",
+      "For custom software and web applications, we can help maintain functionality, improve existing features, and support future development.",
+      "We can discuss the appropriate support arrangement before project completion so you know what is covered and how future improvements can be handled."
+    ]
+  },
+  {
+    "question": "How do you approach project pricing?",
+    "answer": [
+      "Every project is different, so our pricing depends on its scope, complexity, deliverables, technical requirements, and expected timeline.",
+      "For example, a landing page requires a different level of planning and execution than a complete SaaS platform or custom web application.",
+      "We typically evaluate the project requirements, define the deliverables, and prepare a proposal outlining the scope, estimated timeline, and pricing.",
+      "We aim to provide transparent project expectations so you understand what you're investing in and what will be delivered."
+    ]
+  },
+  {
+    "question": "How do we get started with Codesign Forge?",
+    "answer": [
+      "Getting started is simple. Reach out through our contact form and tell us a little about your business, project, and what you're looking to achieve.",
+      "We'll review your requirements, arrange an initial conversation if needed, and discuss how our design and development capabilities can support your goals.",
+      "From there, we'll establish the project scope, recommend the right approach, and outline the next steps.",
+      "Have an idea worth building? Let's make it happen."
+    ]
+  }
+];;
+
+export const caseStudies = [
+  {
+    category: "Product Design",
+    title: "SiteAssist - AI Powered Agents for Smarter Business Automation.",
+    tags: ["SiteAssist", "AI / SAAS"],
+    results: ["Intelligent AI-powered assistance", "Streamlined business workflows", "Enhanced customer support", "Secure, scalable AI integration"],
+    image: "fae0a.png",
+  },
+  {
+    category: "SaaS Platform",
+    title: "Taskflow - Smarter Task & Workflow Management.",
+    tags: ["Taskflow", "Productivity"],
+    results: ["Intuitive and user-friendly interface", "Streamlined task and project management", "Smarter task prioritization and organization", "Improved workflow visibility and productivity"],
+    image: "d0e6c.png",
+  },
+  {
+    category: "AI and Robotics",
+    title: "Matrix-3 - Next Generation Humanoid Robotics & AI.",
+    tags: ["Matrix 3", "Landing Page"],
+    results: ["Biomimetic Skin & Tactile Perception", "Vision Language Model Integration", "Natural Human Robot Overview", "Autonomous Physical Intelligence"],
+    image: "37090.png",
+  },
+];;
+
+export const projectSteps = [
+  ["Weeks 1 - 2", "Discover", "Workshops, interviews and a teardown of what you have. You get a written plan and a fixed quote."],
+  ["Weeks 3 - 6", "Design", "Flows first, then the interface, in weekly reviews. Every screen comes from one shared design system."],
+  ["Weeks 6-12", "Build", "Production code from week six, on a staging link you can open every Friday."],
+  ["Weeks 12 and on", "Launch and stay", "We launch with you, watch the numbers and stay on a monthly retainer if you want us to."],
+];;
+
+export const defaultSiteContent = {
+  seo: { title: 'CoDesign Forge | Digital Product Design & Engineering', description: 'CoDesign Forge partners with ambitious businesses to design, engineer, and scale digital products that drive business growth.' },
+  navigation: { brand: 'CoDesign Forge', brandMark:'/assets/navbar-mark.svg', links: [{label:'Services',href:'#services'},{label:'Projects',href:'#projects'},{label:'Insights',href:'#case-studies'},{label:'Pricing',href:'#pricing'},{label:'More',href:'#more'}], cta: 'Let’s Talk' },
+  hero: { badge: 'Crafted by Humans. Accelerated by AI', heading: 'We Design, Engineer & Scale Digital Products That Drive Business Growth.', headingEmphasis: ['Design, Engineer','Business Growth.'], description: 'We partner with ambitious startups, B2B SaaS companies, and enterprise teams to transform ideas into exceptional digital experiences through strategic product design, modern engineering, and AI powered solutions.', action: 'Book a free strategy call', developerLabel: 'Lead Developer', designerLabel: 'Lead designer', gallery: [{src:'/assets/hero/f2d5e.png',alt:'Healthcare app design'},{src:'/assets/hero/717a5.png',alt:'Online shopping product design'},{src:'/assets/hero/f8af1.png',alt:'Robotics website design'},{src:'/assets/hero/6f7bf.png',alt:'Mobile finance app design'},{src:'/assets/hero/eae1d.png',alt:'Featured digital product design'},{src:'/assets/hero/11c8e.png',alt:'Wellness mobile app design'}] },
+  trusted: { label:'These companies trust us', logos:[{name:'Screen Skinz',kind:'image',src:'/assets/trusted/a1a6d.png',alt:'Screen Skinz'},{name:'siteassist',kind:'brand',src:'/assets/trusted/07dbc.svg',alt:'siteassist'},{name:'aarsis',kind:'brand',src:'/assets/trusted/729dd.svg',alt:'aarsis'},{name:'Khantrast',kind:'text',src:'',alt:'Khantrast'},{name:'Elutropia',kind:'image',src:'/assets/trusted/ba915.png',alt:'Elutropia'},{name:'spawndrop',kind:'brand',src:'/assets/trusted/4c096.svg',icon:'/assets/trusted/dd033.svg',alt:'spawndrop'}] },
+  intro: { eyebrow:'The Codesign Forge', text:'We are a digital product design and engineering partner helping startups, scaleups, and enterprises build meaningful digital experiences through human centered design, modern technology, and AI powered innovation.', founded:'Since', foundedLabel:'Founded', year:2026, productsLaunched:10, productsLabel:'Product Launched', countries:6, countriesLabel:'Countries our clients ship from', link:'About Codesign Forge' },
+  portfolio: { heading:'Turning Ambitious Ideas Into Digital Excellence.', description:'Everything between an idea and a product people trust. Designed, built, launched and branded.', cardAction:'View Product', projects:[{src:'/assets/portfolio/36f20.png',alt:'Screen Skinz product website'},{src:'/assets/portfolio/96212.png',alt:'OneBasket family safety product website'},{src:'/assets/portfolio/68cf5.png',alt:'Artificial intelligence sports betting product website'},{src:'/assets/portfolio/36f20.png',alt:'Screen Skinz product website'},{src:'/assets/portfolio/96212.png',alt:'OneBasket family safety product website'},{src:'/assets/portfolio/68cf5.png',alt:'Artificial intelligence sports betting product website'},{src:'/assets/portfolio/36f20.png',alt:'Screen Skinz product website'},{src:'/assets/portfolio/68cf5.png',alt:'Artificial intelligence sports betting product website'}] },
+  services: { heading:'What we do', description:'A glimpse into our creative journey projects that make us proud', image:'/assets/services/36f20.png', itemAction:'See the service', items:services },
+  process: { heading:'How a project runs', description:'Twelve weeks from kickoff to launch for most products, with a fixed quote after week two.', steps:projectSteps.map(([timeframe,title,description])=>({timeframe,title,description})) },
+  cta: { heading:'Get a Dedicated SaaS Design & Development Team Without the Cost of Hiring In House.', description:'We bring designers and engineers together to design, build, and launch exceptional SaaS products faster and more efficiently.', button:'See pricing & availability', socialLabel:'We are available on socials', socials:[{label:'Dribbble',src:'/assets/cta/61f43.svg',href:'#more'},{label:'Instagram',src:'/assets/cta/98f84.svg',href:'#more'},{label:'X',src:'/assets/cta/f5ae5.svg',href:'#more'},{label:'LinkedIn',src:'/assets/cta/ce7cf.svg',href:'#more'}], artPieces:Array.from({length:30},(_,index)=>`/assets/immersive-motion/piece-${String(index+1).padStart(2,'0')}.webp`) },
+  video: { title:'Intro Video', playLabel:'Play introduction video', src:'' },
+  about: { eyebrow:'About Us', heading:'We don’t just build digital products. We build what moves businesses forward.', paragraphs:['Great digital products go beyond beautiful interfaces. They solve real problems, create meaningful experiences, and help businesses grow.','At Codesign Forge, we bring strategy, creative design, and modern engineering together to turn ambitious ideas into exceptional digital products.','From SaaS platforms and web applications to AI-powered solutions, we focus on building technology that is intuitive, scalable, and designed for real world impact.','We believe great work comes from understanding the people behind every product, challenging conventional thinking, and paying attention to the details that make a difference.','Thoughtful by design. Intelligent by engineering. Built for what’s next.'], smallImage:'/assets/about/7989a.png', smallImageAlt:'Designer at a computer', largeImage:'/assets/about/66694.png', largeImageAlt:'Codesign Forge team at work', button:'Know more about us' },
+  caseStudies: { eyebrow:'Featured Case studies', headline:'Explore how we combine strategic thinking, thoughtful design, and intelligent engineering to turn ambitious ideas into impactful digital products.', showMore:'Show More', resultsLabel:'Results', action:'Explore Now', items:caseStudies.map((item)=>({...item,image:`/assets/case-studies/${item.image}`})) },
+  why: { eyebrow:'Why Choose Us', heading:'More Than a Service Provider. A Partner in Your Product’s Success.', description:'Strategy, creativity, and engineering working together to build products that matter.', action:'Start a Project', cards:why.map(([title,description])=>({title,description})) },
+  testimonials: { heading:'Building Trust Through Every Partnership', rating:'4.8', reviewCountLabel:'Over 10+ Reviews', reviews:[{quote:'“Working with Codesign Forge was smooth and efficient. They understood our vision and delivered exactly what we needed.”',name:'Rohidul Islam',role:'Founder',company:'siteassist',companyClass:'siteassist',image:'/assets/testimonials/c39de.png'},{quote:'“They quickly understood our requirements and turned our ideas into a practical solution. Highly recommended!”',name:'Arbaz Khan',role:'Founder',company:'Khantrast',companyClass:'khantrast',image:'/assets/testimonials/50690.png'},{quote:'“Codesign Forge delivered an excellent experience with seamless communication, thoughtful collaboration, and outstanding attention to detail.”',name:'RaShaun Brown',role:'Co-Founder',company:'Screen Skinz',companyClass:'screenskinz',image:'/assets/testimonials/510e2.png'},{quote:'“From the initial discussion to final delivery, everything was handled professionally. Looking forward to working together again.”',name:'Piotr Czernik',role:'Founder',company:'spawndrop',companyClass:'spawndrop',image:'/assets/testimonials/46a9a.png'}] },
+  faq: { heading:'Frequently asked questions', showMore:'Show more', showLess:'Show less', importantPhrases:['digital product design and development','strategy, design, branding, and engineering','entire digital product lifecycle','UI/UX design and software development','new projects and existing digital products','website redesigns','UX audits','design system development','performance optimization','Webflow and Framer','project scope','target audience','technical requirements','clear communication','ongoing support'], items:faqItems },
+  contact: { heading:'Unlock Your Brand’s Potential at No Cost.', description:'Tell us what you are building and when it needs to ship. We reply within one working day.', email:'hello@codesignforge.com',phone:'+880 1621 942031',booking:'Book a free 30-min call',form:{nameLabel:'Full Name *',namePlaceholder:'Your name',emailLabel:'Enter Email *',emailPlaceholder:'email@company.com',sourceLabel:'Where did you find us? (Optional)',sourceOptions:['Google','AI Search','Bedance','Dribbble','Social Media','Others'],projectLabel:'Brief project description*',projectPlaceholder:'Tell us about your project',budgetLabel:'Budget (Optional)',budgetOptions:['Not Sure','$2K - $5K','$5K - $10K','$10K - $20K','$20K - $50K','$50K - $100K','100K+'],submitLabel:'Send Message',sentLabel:'Message received'} },
+  footer: { brand:'CoDesign Forge',brandMark:'/assets/footer/60ef7.svg',description:'We partner with ambitious businesses to design, build, and scale exceptional digital products through strategy, creativity, and modern engineering.',followLabel:'Follow us on',groups:[{heading:'Explore',links:[{label:'Home',href:'#home'},{label:'About Us',href:'#about'},{label:'Projects',href:'#case-studies'},{label:'Contact',href:'#contact'},{label:'Pricing',href:'#contact'}]},{heading:'Our Services',links:[{label:'Branding & Identity',href:'#services'},{label:'UI/UX & Product Design',href:'#services'},{label:'Web & Software Development',href:'#services'},{label:'Webflow & Framer Development',href:'#services'}]},{heading:'Contact',links:[{label:'Dhaka, Bangladesh',href:'#contact'},{label:'+880 1621 942031',href:'tel:+8801621942031'},{label:'hello@codesignforge.com',href:'mailto:hello@codesignforge.com'}]}],socials:[{label:'Facebook',src:'/assets/footer/91a8d.svg',href:'#more'},{label:'Instagram',src:'/assets/footer/7634c.svg',href:'#more'},{label:'X',src:'/assets/footer/4ed93.svg',href:'#more'},{label:'LinkedIn',src:'/assets/footer/2000e.svg',href:'#more'},{label:'Behance',src:'/assets/footer/8de61.svg',href:'#more'},{label:'Dribbble',src:'/assets/footer/046f3.svg',href:'#more'}],terms:'Terms & Conditions',copyright:'© 2026 Codesign Forge. All rights reserved.',privacy:'Privacy Policy',wordmarkDesktop:'/assets/footer/footer-glass-600-2058.png',wordmarkMobile:'/assets/footer/mobile-footer-image37.png' }
+};
+
+export type SiteContent = typeof defaultSiteContent;

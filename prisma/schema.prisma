@@ -24,3 +24,21 @@ model NotificationRateLimit {
   @@index([expiresAt])
   @@map("notification_rate_limits")
 }
+
+model WebsiteContent {
+  id        String   @id
+  content   Json
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("website_content")
+}
+
+model VideoAsset {
+  id        String   @id @db.VarChar(36)
+  fileName  String   @db.VarChar(120)
+  mimeType  String   @db.VarChar(64)
+  data      Bytes
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@map("video_assets")
+}
