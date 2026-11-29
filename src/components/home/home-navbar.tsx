@@ -5,11 +5,12 @@ import { useEffect, useState } from "react";
 import { AnimatedLightStroke } from "@/components/home/animated-light-stroke";
 import { useSiteContent } from "@/components/home/site-content-provider";
 
-function TalkButton({ label }: { label: string }) {
+function TalkButton({ label, onClick }: { label: string; onClick?: () => void }) {
   return (
     <a
       className="nav-talk-button"
       href="#contact"
+      onClick={onClick}
     >
       <span>{label}</span>
       <AnimatedLightStroke />
@@ -61,7 +62,7 @@ export function HomeNavbar() {
               {label === "Services" && <span className="nav-chevron" aria-hidden="true"><Image src="/assets/navbar-chevron.svg" alt="" width={16} height={16} /></span>}
             </a>
           ))}
-          <div className="nav-mobile-cta"><TalkButton label={content.navigation.cta} /></div>
+          <div className="nav-mobile-cta"><TalkButton label={content.navigation.cta} onClick={() => setMenuOpen(false)} /></div>
         </nav>
         <div className="nav-desktop-cta"><TalkButton label={content.navigation.cta} /></div>
         <button
