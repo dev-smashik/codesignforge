@@ -57,7 +57,7 @@ export function HomeNavbar() {
         <nav className={menuOpen ? "is-open" : ""} aria-label="Main navigation">
           {content.navigation.links.map(({ label, href }) => (
             <a href={href} key={label} onClick={() => setMenuOpen(false)}>
-              <span>{label}</span>
+              <span>{label === "Insights" ? "Case Study" : label}</span>
               {label === "Services" && <span className="nav-chevron" aria-hidden="true"><Image src="/assets/navbar-chevron.svg" alt="" width={16} height={16} /></span>}
             </a>
           ))}
