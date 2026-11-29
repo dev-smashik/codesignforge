@@ -33,6 +33,17 @@ function paintCards(stage: HTMLDivElement, position: number, projectCount: numbe
   );
 
   const orbitStep = (Math.PI * 2) / projectCount;
+  const mobilePlacements: Array<{
+    card: HTMLElement;
+    distance: number;
+    left: number;
+    top: number;
+    depth: number;
+    angle: number;
+    scale: number;
+    width: number;
+    height: number;
+  }> = [];
   cards.forEach((card, index) => {
     let distance = index - position;
     while (distance > projectCount / 2) distance -= projectCount;
@@ -46,12 +57,13 @@ function paintCards(stage: HTMLDivElement, position: number, projectCount: numbe
     const cardAngle = Math.abs(distance) === 3 ? Math.sign(distance) * tiltStep : distance * tiltStep;
     const cardScale = absoluteDistance <= 1 ? 1 : Math.max(0.58, 1 - (absoluteDistance - 1) * 0.1);
     const isFrontCard = frontCards.has(index);
-    const width = 600 * scale;
-    const height = 800 * scale;
+    const width = mobile ? 192 : 600 * scale;
+    const height = mobile ? 256.5 : 800 * scale;
     const horizontalOrbitRadius = mobile ? 1_100 : orbitRadiusX;
-    const centerX = stageWidth / 2 + (mobile ? 3 : 0) + horizontalOrbitRadius * scale * Math.sin(orbitAngle);
-    const mobileTopOffset = 6.2 + 12.39 * Math.max(0, 1 - absoluteDistance);
-    const centerY = (400 + orbitRadiusY * (1 - Math.cos(orbitAngle))) * scale + (mobile ? mobileTopOffset : 0);
+    const orbitOffsetX = horizontalOrbitRadius * scale * Math.sin(orbitAngle);
+    const centerX = stageWidth / 2 + (mobile ? 3 : 0) + orbitOffsetX;
+    const mobileTopOffset = absoluteDistance === 0 ? 27.89 : absoluteDistance === 1 ? 30.7 : 6.2;
+    const centerY = (mobile ? height / 2 : 400 * scale) + orbitRadiusY * scale * (1 - Math.cos(orbitAngle)) + (mobile ? mobileTopOffset : 0);
     const cardCenterX = ((width / 2) * Math.cos(cardAngle) - (height / 2) * Math.sin(cardAngle)) * cardScale;
     const cardCenterY = ((width / 2) * Math.sin(cardAngle) + (height / 2) * Math.cos(cardAngle)) * cardScale;
     const left = centerX - cardCenterX;
@@ -67,7 +79,36 @@ function paintCards(stage: HTMLDivElement, position: number, projectCount: numbe
     card.style.pointerEvents = isFrontCard ? "auto" : "none";
     card.setAttribute("aria-hidden", isFrontCard ? "false" : "true");
     card.inert = !isFrontCard;
+
+    if (mobile && isFrontCard) {
+      mobilePlacements.push({ card, distance, left, top, depth, angle: cardAngle, scale: cardScale, width, height });
+    }
   });
+
+  if (mobilePlacements.length > 1) {
+    const centerPlacement = mobilePlacements.reduce((closest, placement) =>
+      Math.abs(placement.distance) < Math.abs(closest.distance) ? placement : closest,
+    );
+    const bounds = (placement: (typeof mobilePlacements)[number]) => {
+      const cos = Math.cos(placement.angle);
+      const sin = Math.sin(placement.angle);
+      const corners = [0, placement.width * cos, -placement.height * sin, placement.width * cos - placement.height * sin]
+        .map((x) => x * placement.scale);
+      return { left: placement.left + Math.min(...corners), right: placement.left + Math.max(...corners) };
+    };
+    const centerBounds = bounds(centerPlacement);
+
+    mobilePlacements.forEach((placement) => {
+      if (placement === centerPlacement) return;
+      const placementBounds = bounds(placement);
+      const adjustment = placement.distance < centerPlacement.distance
+        ? Math.min(0, centerBounds.left - 16 - placementBounds.right)
+        : Math.max(0, centerBounds.right + 16 - placementBounds.left);
+      if (adjustment !== 0) {
+        placement.card.style.transform = `translate3d(${placement.left + adjustment}px, ${placement.top}px, ${placement.depth}px) rotate(${placement.angle}rad) scale(${placement.scale})`;
+      }
+    });
+  }
 }
 
 export function PortfolioOrbit() {
