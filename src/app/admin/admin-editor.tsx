@@ -1,15 +1,43 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SiteContent } from "@/lib/site-content";
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
-const sectionNames: Record<string, string> = {
-  seo: "SEO & page settings", navigation: "Navigation", hero: "Hero", trusted: "Trusted by", intro: "Introduction",
-  portfolio: "Portfolio gallery", services: "Services", servicePage: "Services page", process: "Project process", cta: "CTA & socials", video: "Intro video",
-  about: "About us", caseStudies: "Case studies", why: "Why choose us", testimonials: "Testimonials", faq: "FAQ",
-  contact: "Contact & form", footer: "Footer",
-};
+type EditorSection = { id: string; label: string; path: string[]; group: string; allowImageUpload?: boolean };
+const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] = [
+  { id: "home", label: "Home", sections: [
+    { id: "hero", label: "Hero", path: ["hero"], group: "home" },
+    { id: "trusted", label: "Trusted by", path: ["trusted"], group: "home" },
+    { id: "intro", label: "Introduction", path: ["intro"], group: "home" },
+    { id: "portfolio", label: "Portfolio gallery", path: ["portfolio"], group: "home" },
+    { id: "services", label: "Services", path: ["services"], group: "home" },
+    { id: "process", label: "Project process", path: ["process"], group: "home" },
+    { id: "cta", label: "CTA & socials", path: ["cta"], group: "home" },
+    { id: "video", label: "Intro video", path: ["video"], group: "home" },
+    { id: "about", label: "About us", path: ["about"], group: "home" },
+    { id: "caseStudies", label: "Case studies", path: ["caseStudies"], group: "home" },
+    { id: "why", label: "Why choose us", path: ["why"], group: "home" },
+    { id: "testimonials", label: "Testimonials", path: ["testimonials"], group: "home" },
+    { id: "faq", label: "FAQ", path: ["faq"], group: "home" },
+    { id: "contact", label: "Contact & form", path: ["contact"], group: "home" },
+    { id: "footer", label: "Footer", path: ["footer"], group: "home" },
+  ] },
+  { id: "servicesPage", label: "Services", sections: [
+    { id: "servicePage.overview", label: "Overview", path: ["servicePage", "overview"], group: "servicesPage", allowImageUpload: true },
+    { id: "servicePage.services", label: "Service list", path: ["servicePage", "services"], group: "servicesPage", allowImageUpload: true },
+    { id: "servicePage.process", label: "Project process", path: ["servicePage", "process"], group: "servicesPage" },
+    { id: "servicePage.cta", label: "CTA & socials", path: ["servicePage", "cta"], group: "servicesPage", allowImageUpload: true },
+    { id: "servicePage.faq", label: "FAQ", path: ["servicePage", "faq"], group: "servicesPage" },
+    { id: "servicePage.contact", label: "Contact & form", path: ["servicePage", "contact"], group: "servicesPage" },
+    { id: "servicePage.footer", label: "Footer", path: ["servicePage", "footer"], group: "servicesPage", allowImageUpload: true },
+  ] },
+  { id: "other", label: "Other", sections: [
+    { id: "navigation", label: "Navigation", path: ["navigation"], group: "other" },
+    { id: "seo", label: "SEO & page settings", path: ["seo"], group: "other" },
+  ] },
+];
+const editorSections = sectionGroups.flatMap((group) => group.sections);
 const inputClass = "mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
 const cardClass = "rounded-xl border border-border bg-card text-card-foreground shadow-sm";
 
@@ -113,7 +141,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<string | null>(null);
-  const keys = useMemo(() => Object.keys(content as object).filter((key) => sectionNames[key]), [content]);
+  const activeSection = editorSections.find((section) => section.id === active) ?? editorSections[0];
 
   useEffect(() => {
     fetch("/api/admin/content", { cache: "no-store" }).then(async (response) => {
@@ -156,25 +184,34 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
   };
 
   const logout = async () => { await fetch("/api/admin/logout", { method: "POST" }); window.location.assign("/admin"); };
-  const filteredKeys = keys.filter((key) => `${sectionNames[key]} ${key}`.toLowerCase().includes(query.toLowerCase()));
+  const filteredGroups = sectionGroups.map((group) => ({
+    ...group,
+    sections: group.sections.filter((section) => `${group.label} ${section.label}`.toLowerCase().includes(query.toLowerCase())),
+  })).filter((group) => group.sections.length > 0);
+  const activeValue = activeSection.path.reduce<JsonValue | undefined>((value, part) => isObject(value as JsonValue) ? (value as { [key: string]: JsonValue })[part] : undefined, content);
 
   return <div className="min-h-screen bg-background text-foreground">
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur md:px-8">
       <div className="flex items-center gap-3"><div className="grid size-9 place-items-center rounded-lg bg-primary font-bold text-primary-foreground">CF</div><div><p className="text-sm font-semibold">CoDesign Forge</p><p className="text-xs text-muted-foreground">Website content</p></div></div>
-      <div className="flex items-center gap-2"><a className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" href={active === "servicePage" ? "/services" : "/home"} target="_blank" rel="noreferrer">Preview site ↗</a><button className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" onClick={logout}>Sign out</button></div>
+      <div className="flex items-center gap-2"><a className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" href={activeSection.group === "servicesPage" ? "/services" : "/home"} target="_blank" rel="noreferrer">Preview site ↗</a><button className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" onClick={logout}>Sign out</button></div>
     </header>
     <div className="mx-auto grid max-w-[1440px] gap-6 p-4 md:grid-cols-[240px_minmax(0,1fr)] md:p-8">
       <aside className="space-y-4 md:sticky md:top-24 md:h-[calc(100vh-7rem)] md:overflow-auto">
         <input className={inputClass} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a section…" aria-label="Find a section" />
-        <nav className="flex gap-1 overflow-x-auto pb-2 md:flex-col md:overflow-visible">{filteredKeys.map((key) => <button type="button" onClick={() => setActive(key)} key={key} className={`shrink-0 rounded-md px-3 py-2 text-left text-sm font-medium transition ${active === key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}>{sectionNames[key]}</button>)}</nav>
+        <nav aria-label="Website pages" className="space-y-2">
+          {filteredGroups.map((group) => <details key={group.id} open={group.id === activeSection.group} className="rounded-lg border border-border bg-card">
+            <summary className="cursor-pointer list-none px-3 py-2.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">{group.label}<span className="float-right text-muted-foreground">{group.sections.length}</span></summary>
+            <div className="space-y-1 border-t border-border p-2">{group.sections.map((section) => <button type="button" onClick={() => setActive(section.id)} key={section.id} className={`w-full rounded-md px-3 py-2 text-left text-sm font-medium transition ${active === section.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}>{section.label}</button>)}</div>
+          </details>)}
+        </nav>
         <div className={`${cardClass} hidden p-4 text-xs leading-5 text-muted-foreground md:block`}>Edit copy, links, image paths, labels and list items for the entire site. Layout and animation stay in the site components.</div>
       </aside>
       <main className="min-w-0">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm text-muted-foreground">Website content / Content editor</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">{sectionNames[active] ?? titleFor(active)}</h1></div><button type="button" disabled={saving} onClick={save} className="rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:cursor-wait disabled:opacity-60">{saving ? "Saving…" : "Save changes"}</button></div>
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm text-muted-foreground">{sectionGroups.find((group) => group.id === activeSection.group)?.label} page / Content editor</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">{activeSection.label}</h1></div><button type="button" disabled={saving} onClick={save} className="rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:cursor-wait disabled:opacity-60">{saving ? "Saving…" : "Save changes"}</button></div>
         {status && <div role="status" className={`mb-4 rounded-lg border px-4 py-3 text-sm ${status.includes("saved") ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700" : status.includes("Unsaved") ? "border-amber-500/30 bg-amber-500/10 text-amber-700" : "border-destructive/30 bg-destructive/10 text-destructive"}`}>{status}</div>}
-        <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 flex items-center justify-between border-b border-border pb-4"><div><h2 className="text-base font-semibold">{sectionNames[active]}</h2><p className="mt-1 text-sm text-muted-foreground">Update this section’s published content.</p></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">Live content</span></div>
-          {active === "video" && isObject(content) && <VideoUpload src={String((content.video as Record<string, JsonValue>)?.src ?? "")} onUploaded={(src) => updateAtPath(["video", "src"], src)} onDeleted={() => updateAtPath(["video", "src"], "")} />}
-          <div className="space-y-5">{isObject(content) && <FieldEditor value={content[active] as JsonValue} path={[active]} onChange={updateAtPath} allowImageUpload={active === "servicePage"} />}</div>
+        <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 flex items-center justify-between border-b border-border pb-4"><div><h2 className="text-base font-semibold">{activeSection.label}</h2><p className="mt-1 text-sm text-muted-foreground">Update this section’s published content.</p></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">Live content</span></div>
+          {activeSection.id === "video" && isObject(content) && <VideoUpload src={String((content.video as Record<string, JsonValue>)?.src ?? "")} onUploaded={(src) => updateAtPath(["video", "src"], src)} onDeleted={() => updateAtPath(["video", "src"], "")} />}
+          <div className="space-y-5">{activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload={Boolean(activeSection.allowImageUpload)} />}</div>
         </section>
         <p className="mt-4 text-xs text-muted-foreground">{savedAt ? `Last saved ${new Date(savedAt).toLocaleString()}` : "Content will be saved to the website database."}</p>
       </main>
