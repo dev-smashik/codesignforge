@@ -90,8 +90,9 @@ function VideoUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: 
   </section>;
 }
 
-function ImageUpload({ src, onUploaded }: { src: string; onUploaded: (src: string) => void }) {
+function ImageUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: (src: string) => void; onDeleted: (src: string, deleted: boolean) => void }) {
   const [uploading, setUploading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState("");
   const upload = async (file?: File) => {
     if (!file) return;
@@ -106,22 +107,41 @@ function ImageUpload({ src, onUploaded }: { src: string; onUploaded: (src: strin
     } catch (error) { setMessage(error instanceof Error ? error.message : "Image upload failed."); }
     finally { setUploading(false); }
   };
+  const remove = async () => {
+    const match = /^\/api\/media\/images\/([0-9a-f-]{36})$/i.exec(src);
+    if (!match) {
+      onDeleted(src, false);
+      setMessage("Image removed from this field. Save changes to publish.");
+      return;
+    }
+    if (!window.confirm("Delete this uploaded image and remove it anywhere it is used on the site? This cannot be undone.")) return;
+    setDeleting(true); setMessage("");
+    try {
+      const response = await fetch(`/api/admin/image/${match[1]}`, { method: "DELETE" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Could not delete the image.");
+      onDeleted(src, true);
+      setMessage("Uploaded image deleted and removed from saved content.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not delete the image."); }
+    finally { setDeleting(false); }
+  };
   return <div className="mt-2 flex flex-wrap items-center gap-3">
     {src && <img src={src} alt="Current image preview" className="max-h-32 max-w-56 rounded-md border border-border object-contain" />}
-    <label className="inline-flex cursor-pointer items-center rounded-md border border-border px-3 py-2 text-xs font-medium hover:bg-accent has-[input:disabled]:cursor-wait has-[input:disabled]:opacity-60">{uploading ? "Uploading…" : "Upload image"}<input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={uploading} onChange={(event) => { void upload(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} /></label>
-    {message && <span role="status" className={`text-xs ${message.includes("uploaded") ? "text-emerald-600" : "text-destructive"}`}>{message}</span>}
+    <label className="inline-flex cursor-pointer items-center rounded-md border border-border px-3 py-2 text-xs font-medium hover:bg-accent has-[input:disabled]:cursor-wait has-[input:disabled]:opacity-60">{uploading ? "Uploading…" : "Upload image"}<input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={uploading || deleting} onChange={(event) => { void upload(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} /></label>
+    {src && <button type="button" disabled={uploading || deleting} onClick={remove} className="inline-flex items-center rounded-md border border-destructive/40 px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10 disabled:cursor-wait disabled:opacity-60">{deleting ? "Deleting…" : /^\/api\/media\/images\//i.test(src) ? "Delete image" : "Remove image"}</button>}
+    {message && <span role="status" className={`text-xs ${message.includes("uploaded") || message.includes("deleted") || message.includes("removed") ? "text-emerald-600" : "text-destructive"}`}>{message}</span>}
   </div>;
 }
 
-function FieldEditor({ value, path, onChange, onRemove, allowImageUpload = false }: { value: JsonValue; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; onRemove?: () => void; allowImageUpload?: boolean }) {
+function FieldEditor({ value, path, onChange, onRemove, allowImageUpload = false, onImageDeleted }: { value: JsonValue; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; onRemove?: () => void; allowImageUpload?: boolean; onImageDeleted?: (src: string) => void }) {
   const key = String(path[path.length - 1] ?? "Content");
   if (Array.isArray(value)) {
     return <div className="space-y-3 rounded-lg border border-border/70 p-3">
       <div className="flex items-center justify-between gap-2"><span className="text-sm font-medium">{titleFor(key)} <span className="text-xs text-muted-foreground">({value.length})</span></span><button type="button" className="rounded-md border border-border px-2.5 py-1.5 text-xs font-medium hover:bg-accent" onClick={() => onChange(path, [...value, value.length ? structuredClone(value[value.length - 1]) : ""])}>Add item</button></div>
-      {value.map((item, index) => <div className="relative rounded-lg bg-muted/35 p-3 pr-10" key={index}><FieldEditor value={item} path={[...path, index]} onChange={onChange} onRemove={() => onChange(path, value.filter((_, i) => i !== index))} allowImageUpload={allowImageUpload} /><button type="button" disabled={value.length === 1} aria-label={`Remove ${titleFor(key)} item ${index + 1}`} className="absolute right-2 top-2 rounded-md px-2 py-1 text-xs text-destructive hover:bg-destructive/10 disabled:opacity-30" onClick={() => onChange(path, value.filter((_, i) => i !== index))}>Remove</button></div>)}
+      {value.map((item, index) => <div className="relative rounded-lg bg-muted/35 p-3 pr-10" key={index}><FieldEditor value={item} path={[...path, index]} onChange={onChange} onRemove={() => onChange(path, value.filter((_, i) => i !== index))} allowImageUpload={allowImageUpload} onImageDeleted={onImageDeleted} /><button type="button" disabled={value.length === 1} aria-label={`Remove ${titleFor(key)} item ${index + 1}`} className="absolute right-2 top-2 rounded-md px-2 py-1 text-xs text-destructive hover:bg-destructive/10 disabled:opacity-30" onClick={() => onChange(path, value.filter((_, i) => i !== index))}>Remove</button></div>)}
     </div>;
   }
-  if (isObject(value)) return <fieldset className="space-y-3"><legend className="mb-2 text-sm font-semibold">{titleFor(key)}</legend><div className="space-y-3">{Object.entries(value).map(([childKey, childValue]) => <FieldEditor key={childKey} value={childValue} path={[...path, childKey]} onChange={onChange} allowImageUpload={allowImageUpload} />)}</div></fieldset>;
+  if (isObject(value)) return <fieldset className="space-y-3"><legend className="mb-2 text-sm font-semibold">{titleFor(key)}</legend><div className="space-y-3">{Object.entries(value).map(([childKey, childValue]) => <FieldEditor key={childKey} value={childValue} path={[...path, childKey]} onChange={onChange} allowImageUpload={allowImageUpload} onImageDeleted={onImageDeleted} />)}</div></fieldset>;
   const id = path.join("-");
   if (typeof value === "boolean") return <label htmlFor={id} className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-2.5 text-sm"><span>{titleFor(key)}</span><input id={id} type="checkbox" checked={value} onChange={(event) => onChange(path, event.target.checked)} className="size-4 accent-primary" /></label>;
   const imageField = allowImageUpload && typeof value === "string" && (/(?:imageSrc|brandMark|wordmark|^src$)/i.test(key) || path.includes("artPieces"));
@@ -129,7 +149,10 @@ function FieldEditor({ value, path, onChange, onRemove, allowImageUpload = false
     {typeof value === "number" ? <input id={id} className={inputClass} type="number" value={value} onChange={(event) => onChange(path, Number(event.target.value))} /> :
       key === "description" || key === "quote" || key === "heading" || key === "headline" || key === "text" || key === "answer" || (typeof value === "string" && (value.length > 160 || value.includes("\n"))) ? <textarea id={id} className={`${inputClass} min-h-24 resize-y`} value={value ?? ""} onChange={(event) => onChange(path, event.target.value)} /> :
         <input id={id} className={inputClass} type="text" value={value ?? ""} onChange={(event) => onChange(path, event.target.value)} />}
-    {imageField && <ImageUpload src={value} onUploaded={(src) => onChange(path, src)} />}
+    {imageField && <ImageUpload src={value} onUploaded={(src) => onChange(path, src)} onDeleted={(src, deleted) => {
+      if (deleted && onImageDeleted) onImageDeleted(src);
+      else onChange(path, "");
+    }} />}
   </div>;
 }
 
@@ -163,6 +186,18 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
       return root;
     });
     setStatus("Unsaved changes");
+  };
+
+  const clearDeletedImageReferences = (src: string) => {
+    const clear = (value: JsonValue): JsonValue => {
+      if (value === src) return "";
+      if (Array.isArray(value)) return value.map(clear);
+      if (isObject(value)) return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, clear(child)]));
+      return value;
+    };
+    setContent((current) => clear(current));
+    savedContent.current = clear(savedContent.current);
+    setStatus("Image deleted. Save any remaining edits when ready.");
   };
 
   const save = async () => {
@@ -208,10 +243,10 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
       </aside>
       <main className="min-w-0">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm text-muted-foreground">{sectionGroups.find((group) => group.id === activeSection.group)?.label} page / Content editor</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">{activeSection.label}</h1></div><button type="button" disabled={saving} onClick={save} className="rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:cursor-wait disabled:opacity-60">{saving ? "Saving…" : "Save changes"}</button></div>
-        {status && <div role="status" className={`mb-4 rounded-lg border px-4 py-3 text-sm ${status.includes("saved") ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700" : status.includes("Unsaved") ? "border-amber-500/30 bg-amber-500/10 text-amber-700" : "border-destructive/30 bg-destructive/10 text-destructive"}`}>{status}</div>}
+        {status && <div role="status" className={`mb-4 rounded-lg border px-4 py-3 text-sm ${status.includes("saved") || status.includes("deleted") ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700" : status.includes("Unsaved") ? "border-amber-500/30 bg-amber-500/10 text-amber-700" : "border-destructive/30 bg-destructive/10 text-destructive"}`}>{status}</div>}
         <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 flex items-center justify-between border-b border-border pb-4"><div><h2 className="text-base font-semibold">{activeSection.label}</h2><p className="mt-1 text-sm text-muted-foreground">Update this section’s published content.</p></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">Live content</span></div>
           {activeSection.id === "video" && isObject(content) && <VideoUpload src={String((content.video as Record<string, JsonValue>)?.src ?? "")} onUploaded={(src) => updateAtPath(["video", "src"], src)} onDeleted={() => updateAtPath(["video", "src"], "")} />}
-          <div className="space-y-5">{activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload={Boolean(activeSection.allowImageUpload)} />}</div>
+          <div className="space-y-5">{activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload={Boolean(activeSection.allowImageUpload)} onImageDeleted={clearDeletedImageReferences} />}</div>
         </section>
         <p className="mt-4 text-xs text-muted-foreground">{savedAt ? `Last saved ${new Date(savedAt).toLocaleString()}` : "Content will be saved to the website database."}</p>
       </main>
