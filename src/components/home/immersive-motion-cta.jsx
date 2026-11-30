@@ -31,8 +31,9 @@ font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-s
 
 // Adapted from the HorizonX Immersive Motion component shared for this project.
 // HorizonX member license applies; Instrument Serif is licensed under SIL OFL 1.1.
-export function ImmersiveMotionCTA() {
+export function ImmersiveMotionCTA({ contentOverride }) {
   const content = useSiteContent();
+  const ctaContent = contentOverride || content.cta;
   const rootRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -356,8 +357,8 @@ function createImmersiveMotion(root, initial) {
 }
 
     const engine = createImmersiveMotion(query(".im-root"), {
-      images: content.cta.artPieces,
-      count: content.cta.artPieces.length, pieceSize: 100, spread: 100, speed: 1, breath: 15, drift: 100, parallax: 100, depthBlur: 100, dim: 70,
+      images: ctaContent.artPieces,
+      count: ctaContent.artPieces.length, pieceSize: 100, spread: 100, speed: 1, breath: 15, drift: 100, parallax: 100, depthBlur: 100, dim: 70,
       theme: "dark", still: false, phase: 0, preview: false, fontUrl: "/assets/immersive-motion/instrument-serif-regular.woff2", fontItalicUrl: "/assets/immersive-motion/instrument-serif-italic.woff2", persistKey: "immersive-motion-theme",
     });
     const dispose = () => { engine.destroy(); stopHeadingReveal(); window.removeEventListener("pagehide", dispose); };
@@ -372,10 +373,10 @@ function createImmersiveMotion(root, initial) {
           <ul className="im-field" aria-hidden="true" />
           <div className="im-copy">
             <div className="cta-center im-title">
-              <h2 className="cta-heading">{content.cta.heading}</h2>
-              <p>{content.cta.description}</p>
-              <a className="forge-button hero-action" href="#contact"><span className="hero-action-label">{content.cta.button}</span><svg className="hero-action-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="white" /></svg><AnimatedLightStroke /></a>
-              <div className="social-line"><span className="social-label">{content.cta.socialLabel}</span><span className="social-icons">{content.cta.socials.map(({src,label,href}) => <a href={href} aria-label={label} key={label}><img src={src} alt="" width="24" height="24" /></a>)}</span></div>
+              <h2 className="cta-heading">{ctaContent.heading}</h2>
+              <p>{ctaContent.description}</p>
+              <a className="forge-button hero-action" href="#contact"><span className="hero-action-label">{ctaContent.button}</span><svg className="hero-action-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="white" /></svg><AnimatedLightStroke /></a>
+              <div className="social-line"><span className="social-label">{ctaContent.socialLabel}</span><span className="social-icons">{ctaContent.socials.map(({src,label,href}) => <a href={href} aria-label={label} key={label}><img src={src} alt="" width="24" height="24" /></a>)}</span></div>
             </div>
           </div>
           <button className="im-theme" type="button" aria-pressed="false" aria-label="Switch to light mode">

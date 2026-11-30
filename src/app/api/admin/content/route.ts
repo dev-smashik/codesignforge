@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { isAdminSessionValid } from "@/lib/admin-auth";
-import { defaultSiteContent } from "@/lib/site-content";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
+import { getWebsiteContent } from "@/lib/website-content";
 
 const contentSchema = z.record(z.string(), z.unknown());
 
@@ -12,7 +12,7 @@ export async function GET() {
   if (!(await isAdminSessionValid())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
     const row = await prisma.websiteContent.findUnique({ where: { id: "home" } });
-    return NextResponse.json({ content: row?.content ?? defaultSiteContent, updatedAt: row?.updatedAt ?? null });
+    return NextResponse.json({ content: await getWebsiteContent(), updatedAt: row?.updatedAt ?? null });
   } catch {
     return NextResponse.json({ error: "Database unavailable. Run the website-content migration first." }, { status: 503 });
   }
@@ -38,6 +38,7 @@ export async function PUT(request: Request) {
       update: { content: parsed.data as Prisma.InputJsonValue },
     });
     revalidatePath("/home");
+    revalidatePath("/services");
     return NextResponse.json({ ok: true, updatedAt: row.updatedAt });
   } catch {
     return NextResponse.json({ error: "Could not save content. Check database connection and migration." }, { status: 503 });

@@ -42,3 +42,13 @@ model VideoAsset {
 
   @@map("video_assets")
 }
+
+model ImageAsset {
+  id        String   @id @db.VarChar(36)
+  fileName  String   @db.VarChar(120)
+  mimeType  String   @db.VarChar(32)
+  data      Bytes
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@map("image_assets")
+}

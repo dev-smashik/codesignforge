@@ -693,24 +693,25 @@ function ServicesOverview() {
   </section>;
 }
 
-export function ContactForm() {
+export function ContactForm({ contentOverride }: { contentOverride?: SiteContent["contact"] } = {}) {
   const content = useSiteContent();
+  const contactContent = contentOverride || content.contact;
   const [ref, setRef] = useState("Google"), [budget, setBudget] = useState("Not Sure");
   const [sent, setSent] = useState(false);
   const choices = (values: string[], active: string, set: (v: string) => void) => <div className="pills">{values.map((value) => <button type="button" className={active === value ? "selected" : ""} aria-pressed={active === value} onClick={() => set(value)} key={value}>{value}</button>)}</div>;
   return <form className="contact-form" onSubmit={(event) => { event.preventDefault(); setSent(true); }}>
     <div className="contact-form-fields">
       <div className="form-pair">
-      <label>{content.contact.form.nameLabel}<input required name="name" autoComplete="name" placeholder={content.contact.form.namePlaceholder} /></label>
-        <label>{content.contact.form.emailLabel}<input required name="email" type="email" autoComplete="email" placeholder={content.contact.form.emailPlaceholder} /></label>
+      <label>{contactContent.form.nameLabel}<input required name="name" autoComplete="name" placeholder={contactContent.form.namePlaceholder} /></label>
+        <label>{contactContent.form.emailLabel}<input required name="email" type="email" autoComplete="email" placeholder={contactContent.form.emailPlaceholder} /></label>
       </div>
-      <fieldset><legend>{content.contact.form.sourceLabel}</legend>{choices(content.contact.form.sourceOptions, ref, setRef)}</fieldset>
-      <label>{content.contact.form.projectLabel}<textarea required name="project" placeholder={content.contact.form.projectPlaceholder} /></label>
-      <fieldset><legend>{content.contact.form.budgetLabel}</legend>{choices(content.contact.form.budgetOptions, budget, setBudget)}</fieldset>
+      <fieldset><legend>{contactContent.form.sourceLabel}</legend>{choices(contactContent.form.sourceOptions, ref, setRef)}</fieldset>
+      <label>{contactContent.form.projectLabel}<textarea required name="project" placeholder={contactContent.form.projectPlaceholder} /></label>
+      <fieldset><legend>{contactContent.form.budgetLabel}</legend>{choices(contactContent.form.budgetOptions, budget, setBudget)}</fieldset>
     </div>
     <div className="form-bottom">
-      <SignalSubmitButton sent={sent} label={content.contact.form.submitLabel} sentLabel={content.contact.form.sentLabel} />
-      <a className="contact-booking" href={`mailto:${content.contact.email}`}><span>{content.contact.email}</span><strong>{content.contact.booking}</strong></a>
+      <SignalSubmitButton sent={sent} label={contactContent.form.submitLabel} sentLabel={contactContent.form.sentLabel} />
+      <a className="contact-booking" href={`mailto:${contactContent.email}`}><span>{contactContent.email}</span><strong>{contactContent.booking}</strong></a>
     </div>
   </form>;
 }
