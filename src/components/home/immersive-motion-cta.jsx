@@ -31,7 +31,8 @@ font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-s
 
 // Adapted from the HorizonX Immersive Motion component shared for this project.
 // HorizonX member license applies; Instrument Serif is licensed under SIL OFL 1.1.
-export function ImmersiveMotionCTA({ contentOverride }) {
+/** @param {{ contentOverride?: import("@/lib/site-content").SiteContent["cta"] }} [props] */
+export function ImmersiveMotionCTA({ contentOverride } = {}) {
   const content = useSiteContent();
   const ctaContent = contentOverride || content.cta;
   const rootRef = useRef(null);
