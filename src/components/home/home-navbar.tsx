@@ -19,7 +19,7 @@ function TalkButton({ label, onClick }: { label: string; onClick?: () => void })
   );
 }
 
-export function HomeNavbar() {
+export function HomeNavbar({ page = "home" }: { page?: "home" | "services" } = {}) {
   const content = useSiteContent();
   const [compact, setCompact] = useState(false);
   const [mobileHidden, setMobileHidden] = useState(false);
@@ -51,13 +51,15 @@ export function HomeNavbar() {
   return (
     <header className={`home-nav-shell${mobileHidden ? " is-hidden-mobile" : ""}`}>
       <div className={`home-nav${compact ? " is-compact" : ""}`}>
-        <a className="wordmark" href="#home" aria-label="CoDesign Forge home">
+        <a className="wordmark" href={page === "services" ? "/home" : "#home"} aria-label="CoDesign Forge home">
           <Image src={content.navigation.brandMark} alt="" width={32} height={32} />
           <span>{content.navigation.brand}</span>
         </a>
         <nav className={menuOpen ? "is-open" : ""} aria-label="Main navigation">
           {content.navigation.links.map(({ label, href }) => (
-            <a href={label === "Insights" || label === "Case Study" ? "#about" : href} key={label} onClick={() => setMenuOpen(false)}>
+            <a href={page === "services"
+              ? ({ Services: "/services", Projects: "/home#case-studies", "About Us": "/home#about", Insights: "/home#about", "Case Study": "/home#about", Pricing: "/home#contact", More: "/home#more" } as Record<string, string>)[label] ?? href
+              : label === "Services" ? "/services" : label === "Insights" || label === "Case Study" ? "#about" : href} key={label} onClick={() => setMenuOpen(false)}>
               <span>{label === "Insights" || label === "Case Study" ? "About Us" : label}</span>
             </a>
           ))}

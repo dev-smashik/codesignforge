@@ -569,6 +569,105 @@ input {
 }
 @media(prefers-reduced-motion:reduce) { .service-accordion-item,.service-accordion-details>a span { transition:none; } }
 
+/* Services landing page — Figma frame 696-1436. Scoped to /services only. */
+.service-page { background:#f8fafc;color:#0b0b0b; }
+.service-page-overview { padding:124px 24px 0; }
+.service-page-wrap { width:min(1280px,100%);margin:0 auto; }
+.service-page-eyebrow { display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid #e5e7eb;color:#0b0b0b;font:400 18px/26px var(--font-inter-tight),sans-serif; }
+.service-page-eyebrow>span:first-child { display:flex;align-items:center;gap:8px; }
+.service-page-eyebrow i { width:8px;height:8px;background:#dc532c; }
+.service-page-intro { display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-top:48px; }
+.service-page-headings { width:min(956px,calc(100% - 314px)); }
+.service-page-headings h1,.service-page-headings h2 { margin:0;color:#1a1a1a;font:600 72px/1.2 var(--font-bricolage),sans-serif;letter-spacing:-3.6px;white-space:nowrap; }
+.service-page-headings>div { display:flex;align-items:center;gap:32px; }
+.service-page-headings>div>p { width:351px;flex:none;margin:0;color:#666;font:400 18px/1.44 var(--font-inter-tight),sans-serif; }
+.service-page-proof { width:290px;flex:none;margin:0 0 0 auto;color:#1a1a1a;font:500 18px/1.44 var(--font-inter-tight),sans-serif; }
+.service-page-hero-image { width:100%;height:360px;margin-top:64px;border-radius:16px;background:#d9d9d9; }
+.service-page-list { margin-top:64px;padding-bottom:100px; }
+.service-page-list>h2 { margin:0 0 32px;color:#0b0b0b;font:500 64px/1.72 var(--font-bricolage),sans-serif;letter-spacing:-3.2px; }
+.service-page-accordion { width:100%;border-bottom:1px solid #505159; }
+.service-page-item { border-top:1px solid #505159; }
+.service-page-row { display:grid;grid-template-columns:24px minmax(0,1fr);align-items:start;gap:35px;padding:32px 0; }
+.service-page-index { padding-top:9px;color:#0b0b0b;font:500 16px/24px var(--font-inter-tight),sans-serif; }
+.service-page-item-content { min-width:0; }
+.service-page-toggle { display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;gap:20px;padding:0;border:0;background:transparent;color:#0b0b0b;text-align:left;cursor:pointer;font:500 40px/1.2 var(--font-bricolage),sans-serif;letter-spacing:-.8px; }
+.service-page-expand { width:32px;height:32px;flex:none;fill:none;stroke:#0b0b0b;stroke-width:1.33;stroke-linecap:round;stroke-linejoin:round; }
+.service-page-details { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;padding-top:16px; }
+.service-page-card-image { grid-column:1/-1;width:100%;height:480px;border-radius:12px;background:#d9d9d9; }
+.service-page-description { grid-column:1/-1;margin:16px 0 0;color:#404040;font:400 18px/1.44 var(--font-inter),sans-serif; }
+.service-page-details ul { display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:0;padding:16px 0 0;list-style:none; }
+.service-page-details li { display:flex;align-items:center;gap:8px;color:#404040;font:400 16px/24px var(--font-inter-tight),sans-serif; }
+.service-page-details li i { width:12px;height:12px;flex:none;background:#dc532c; }
+.service-page-link { grid-column:1/-1;display:inline-flex;width:max-content;align-items:center;gap:8px;margin-top:24px;padding:12px 0;border-bottom:1px solid #404040;color:#404040;text-decoration:none;font:500 20px/28px var(--font-inter-tight),sans-serif; }
+.service-page-link span { font-size:24px; }
+.service-page-process { padding:100px 24px;background:#f1f5f9; }
+.service-page-process header { display:flex;align-items:center;justify-content:space-between;gap:40px;margin-bottom:24px; }
+.service-page-process header h2 { margin:0;color:#0b0b0b;font:500 40px/1.2 var(--font-bricolage),sans-serif;letter-spacing:-.8px; }
+.service-page-process header p { width:525px;margin:0;color:#777980;font:400 18px/1.44 var(--font-inter-tight),sans-serif; }
+.service-page-steps { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #aeb5bd; }
+.service-page-steps article { min-height:197px;padding:16px;border-right:1px solid #d4dae1; }
+.service-page-steps article:first-child { padding-left:16px; }
+.service-page-steps article:last-child { border-right:0; }
+.service-page-steps article>div>span { color:#0b0b0b;font:400 14px/25px var(--font-inter-tight),sans-serif; }
+.service-page-steps h3 { margin:8px 0 16px;color:#0b0b0b;font:500 24px/36px var(--font-inter-tight),sans-serif; }
+.service-page-steps article>p { margin:0;color:#777980;font:400 16px/1.48 var(--font-inter-tight),sans-serif; }
+.service-page-faq { padding:100px 24px;background:#f1f5f9;border-top:1px solid #e5e7eb; }
+.service-page-faq-inner { width:min(848px,100%);margin:0 auto; }
+.service-page-faq h2 { margin:0 0 32px;color:#0b0b0b;text-align:center;font:500 40px/1.2 var(--font-bricolage),sans-serif; }
+.service-page-faq-list article { border-bottom:1px dashed #e5e7eb; }
+.service-page-faq-list article>button { display:flex;width:100%;min-height:76px;align-items:center;justify-content:space-between;gap:24px;padding:24px 0;border:0;background:transparent;color:#0b0b0b;text-align:left;cursor:pointer;font:500 20px/1.4 var(--font-inter-tight),sans-serif; }
+.service-page-faq-icon { flex:none;font:300 26px/20px var(--font-inter-tight),sans-serif; }
+.service-page-faq-list article>p { margin:0;padding:0 0 24px;color:#4a4c56;font:400 16px/1.48 var(--font-inter-tight),sans-serif; }
+.service-page-contact { padding-top:100px;padding-bottom:100px; }
+.service-page-contact .contact-details { background:none; }
+.service-page-contact .contact-details>a { min-width:0;flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-radius:8px;background:#171717;color:#fff;text-decoration:none;font:500 16px/24px var(--font-inter-tight),sans-serif; }
+.service-page-footer { display:block; }
+@media(max-width:1100px) {
+  .service-page-headings { width:calc(100% - 260px); }
+  .service-page-headings h1,.service-page-headings h2 { font-size:clamp(46px,6vw,72px); }
+  .service-page-headings>div { gap:20px; }
+  .service-page-headings>div>p { width:30%; }
+  .service-page-proof { width:240px; }
+}
+@media(max-width:760px) {
+  .service-page-overview { padding:112px 16px 0; }
+  .service-page-eyebrow { font-size:14px;line-height:20px; }
+  .service-page-intro { display:block;margin-top:32px; }
+  .service-page-headings { width:100%; }
+  .service-page-headings h1,.service-page-headings h2 { font-size:clamp(38px,11vw,56px);line-height:1.04;letter-spacing:-2.5px;white-space:normal; }
+  .service-page-headings>div { display:block; }
+  .service-page-headings>div>p { width:auto;max-width:360px;margin-top:14px;font-size:16px; }
+  .service-page-headings h2 { margin-top:12px; }
+  .service-page-proof { width:auto;margin:22px 0 0;font-size:15px; }
+  .service-page-hero-image { height:220px;margin-top:32px;border-radius:12px; }
+  .service-page-list { margin-top:40px;padding-bottom:56px; }
+  .service-page-list>h2 { margin-bottom:16px;font-size:42px;line-height:1.2;letter-spacing:-1.6px; }
+  .service-page-row { grid-template-columns:24px minmax(0,1fr);gap:12px;padding:22px 0; }
+  .service-page-index { padding-top:5px;font-size:14px; }
+  .service-page-toggle { min-height:44px;font-size:clamp(21px,6vw,28px);letter-spacing:-.4px; }
+  .service-page-expand { width:28px;height:28px; }
+  .service-page-details { display:flex;flex-direction:column;gap:0;padding-top:12px; }
+  .service-page-card-image { height:240px;border-radius:10px; }
+  .service-page-description { margin-top:14px;font-size:15px;line-height:1.5; }
+  .service-page-details ul { grid-template-columns:1fr;gap:12px;padding-top:18px; }
+  .service-page-link { margin-top:16px;font-size:17px; }
+  .service-page-process { padding:56px 16px; }
+  .service-page-process header { display:block;margin-bottom:24px; }
+  .service-page-process header h2 { font-size:32px;letter-spacing:-.5px; }
+  .service-page-process header p { width:auto;margin-top:12px;font-size:15px; }
+  .service-page-steps { grid-template-columns:1fr 1fr; }
+  .service-page-steps article { min-height:180px;padding:16px 12px;border-bottom:1px solid #d4dae1; }
+  .service-page-steps article:nth-child(2) { border-right:0; }
+  .service-page-steps article:nth-child(3),.service-page-steps article:nth-child(4) { border-bottom:0; }
+  .service-page-steps h3 { font-size:20px;line-height:28px; }
+  .service-page-steps article>p { font-size:14px; }
+  .service-page-faq { padding:64px 18px; }
+  .service-page-faq h2 { margin-bottom:20px;font-size:32px; }
+  .service-page-faq-list article>button { min-height:68px;padding:20px 0;font-size:17px; }
+  .service-page-faq-list article>p { font-size:15px; }
+  .service-page-contact { padding-top:72px;padding-bottom:72px; }
+}
+
 /* Immersive Motion CTA stage */
 .cta-immersive { height:min(1080px,100svh); min-height:800px; background:#000; color:#fff; }
 .cta-immersive .im-frame { width:100%; height:100%; }

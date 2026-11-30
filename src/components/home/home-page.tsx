@@ -693,7 +693,7 @@ function ServicesOverview() {
   </section>;
 }
 
-function ContactForm() {
+export function ContactForm() {
   const content = useSiteContent();
   const [ref, setRef] = useState("Google"), [budget, setBudget] = useState("Not Sure");
   const [sent, setSent] = useState(false);
