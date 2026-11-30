@@ -49,10 +49,13 @@ export function HomeNavbar({ page = "home" }: { page?: "home" | "services" } = {
   }, [menuOpen]);
 
   return (
-    <header className={`home-nav-shell${mobileHidden ? " is-hidden-mobile" : ""}`}>
-      <div className={`home-nav${compact ? " is-compact" : ""}`}>
+    <header className={`home-nav-shell${page === "services" ? " service-nav-shell" : ""}${mobileHidden ? " is-hidden-mobile" : ""}`}>
+      <div className={`home-nav${page === "services" ? " service-nav" : ""}${compact ? " is-compact" : ""}`}>
         <a className="wordmark" href={page === "services" ? "/home" : "#home"} aria-label="CoDesign Forge home">
-          <Image src={content.navigation.brandMark} alt="" width={32} height={32} />
+          {page === "services" ? <span className="service-nav-mark" aria-hidden="true">
+            <Image className="service-nav-mark-light" src={content.navigation.brandMark} alt="" width={32} height={32} />
+            <Image className="service-nav-mark-dark" src="/assets/navbar-mark-dark.svg" alt="" width={32} height={32} />
+          </span> : <Image src={content.navigation.brandMark} alt="" width={32} height={32} />}
           <span>{content.navigation.brand}</span>
         </a>
         <nav className={menuOpen ? "is-open" : ""} aria-label="Main navigation">
