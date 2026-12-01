@@ -7,6 +7,7 @@ import { ImmersiveMotionCTA } from "@/components/home/immersive-motion-cta";
 import { ContactForm } from "@/components/home/home-page";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
 import type { SiteContent } from "@/lib/site-content";
+import { serviceSlug } from "@/lib/service-detail-content";
 
 function ExpandMark({ expanded }: { expanded: boolean }) {
   return <svg className="service-page-expand" viewBox="0 0 32 32" aria-hidden="true">
@@ -56,7 +57,7 @@ function ServiceOverview() {
                     <div className="service-page-card-image" role="img" aria-label={service.imageAlt} style={service.imageSrc ? { backgroundImage: `url("${service.imageSrc}")` } : undefined} />
                     <p className="service-page-description">{service.description}</p>
                     <ul>{service.bullets.slice(0, 4).map((bullet) => <li key={bullet}><i aria-hidden="true" />{bullet}</li>)}</ul>
-                    <a className="service-page-link" href="/home#contact">{page.services.itemAction} <span aria-hidden="true">↗</span></a>
+                    <a className="service-page-link" href={`/services/${serviceSlug(service.title)}`}>{page.services.itemAction} <span aria-hidden="true">↗</span></a>
                   </div>}
                 </div>
               </div>
@@ -87,7 +88,7 @@ function ProjectProcess() {
   </section>;
 }
 
-function ServiceFaq() {
+export function ServiceFaq() {
   const content = useSiteContent();
   const faq = content.servicePage.faq;
   const [active, setActive] = useState(0);

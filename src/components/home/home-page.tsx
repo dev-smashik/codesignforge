@@ -11,6 +11,7 @@ import { ImmersiveMotionCTA } from "@/components/home/immersive-motion-cta";
 import { SignalSubmitButton } from "@/components/home/signal-submit-button";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
 import type { SiteContent } from "@/lib/site-content";
+import { serviceSlug } from "@/lib/service-detail-content";
 
 const services = [
   { title: "UI/UX & Product Design", description: "We transform complex ideas into intuitive, user centered digital experiences. From product strategy and UX research to interface design and design systems, we create products that users love and businesses grow with.", bullets: ["Research and discovery", "Interface design", "UX flows and prototypes", "Design systems"] },
@@ -647,7 +648,7 @@ function ServiceAccordion() {
             <div className="service-accordion-details" id={`service-details-${index}`} aria-hidden={!open} inert={!open}>
               <p>{service.description}</p>
               <ul>{service.bullets.map((bullet) => <li key={bullet}><span aria-hidden="true" />{bullet}</li>)}</ul>
-              <a href="#contact">{content.services.itemAction} <span aria-hidden="true">↗</span></a>
+              <a href={`/services/${serviceSlug(service.title)}`}>{content.services.itemAction} <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </div>
