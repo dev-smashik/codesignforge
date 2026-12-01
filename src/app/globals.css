@@ -649,7 +649,9 @@ input {
 .service-detail-design { padding:100px 24px;background:#f1f5f9; }
 .service-detail-design-inner { width:min(1280px,100%);margin:0 auto; }
 .service-detail-design h2 { max-width:632px;margin:0 auto 64px;color:#0b0b0b;text-align:center;font:500 40px/1.2 var(--font-bricolage),sans-serif;letter-spacing:-2px; }
-.service-detail-design-track { display:flex;gap:16px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scroll-snap-type:x mandatory; }
+.service-detail-design-track { display:flex;gap:16px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none;scroll-snap-type:x mandatory;cursor:grab;user-select:none;-webkit-user-select:none; }
+.service-detail-design-track::-webkit-scrollbar { display:none; }
+.service-detail-design-track.is-dragging { cursor:grabbing;scroll-snap-type:none; }
 .service-detail-design-card { position:relative;display:flex;width:calc((100% - 48px)/4);height:432px;flex:0 0 calc((100% - 48px)/4);overflow:hidden;scroll-snap-align:start;border-radius:16px;background:#f9fafb; }
 .service-detail-design-copy { position:absolute;right:16px;bottom:16px;left:16px; }
 .service-detail-design-copy h3 { margin:0;color:#0b0b0b;font:400 32px/1 var(--font-bricolage),sans-serif;letter-spacing:-1.6px; }

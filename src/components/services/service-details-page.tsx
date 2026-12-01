@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { ImmersiveMotionCTA } from "@/components/home/immersive-motion-cta";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
@@ -10,13 +10,85 @@ import { getServiceDetailCopy, type ServiceRecord } from "@/lib/service-detail-c
 import { ServiceContact, ServiceFaq, ServiceFooter } from "@/components/services/service-page";
 
 function ServiceDesignCards({ heading, cards }: { heading: string; cards: { title: string; description?: string }[] }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ pointerId: number; startX: number; startScrollLeft: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    if (!track || !cards.length) return;
+
+    let setWidth = 0;
+    let adjusting = false;
+    const measure = () => {
+      const first = track.children.item(0) as HTMLElement | null;
+      const secondSet = track.children.item(cards.length) as HTMLElement | null;
+      if (!first || !secondSet) return;
+      setWidth = secondSet.offsetLeft - first.offsetLeft;
+      if (setWidth > 0) track.scrollLeft = setWidth;
+    };
+    const recenter = () => {
+      if (adjusting || setWidth <= 0) return;
+      if (track.scrollLeft < setWidth * 0.5) {
+        adjusting = true;
+        if (dragRef.current) dragRef.current.startScrollLeft += setWidth;
+        track.scrollLeft += setWidth;
+      } else if (track.scrollLeft > setWidth * 1.5) {
+        adjusting = true;
+        if (dragRef.current) dragRef.current.startScrollLeft -= setWidth;
+        track.scrollLeft -= setWidth;
+      }
+      if (adjusting) window.requestAnimationFrame(() => { adjusting = false; });
+    };
+
+    measure();
+    track.addEventListener("scroll", recenter, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      track.removeEventListener("scroll", recenter);
+      window.removeEventListener("resize", measure);
+    };
+  }, [cards.length]);
+
   return <section className="service-detail-design" aria-labelledby="service-design-heading">
     <div className="service-detail-design-inner">
       <h2 id="service-design-heading">{heading}</h2>
-      <div className="service-detail-design-track" aria-label="Service design process cards" tabIndex={0}>
-        {cards.map((card, index) => <article className={`service-detail-design-card${card.description ? " is-featured" : ""}`} key={`${card.title}-${index}`}>
+      <div
+        ref={trackRef}
+        className="service-detail-design-track"
+        aria-label="Service design process cards"
+        tabIndex={0}
+        onPointerDown={(event) => {
+          const track = trackRef.current;
+          if (!track || event.pointerType !== "mouse" || event.button !== 0) return;
+          dragRef.current = { pointerId: event.pointerId, startX: event.clientX, startScrollLeft: track.scrollLeft };
+          track.setPointerCapture(event.pointerId);
+          track.classList.add("is-dragging");
+          event.preventDefault();
+        }}
+        onPointerMove={(event) => {
+          const drag = dragRef.current;
+          const track = trackRef.current;
+          if (!drag || !track || drag.pointerId !== event.pointerId) return;
+          event.preventDefault();
+          track.scrollLeft = drag.startScrollLeft - (event.clientX - drag.startX);
+        }}
+        onPointerUp={(event) => {
+          if (dragRef.current?.pointerId !== event.pointerId) return;
+          dragRef.current = null;
+          trackRef.current?.classList.remove("is-dragging");
+        }}
+        onPointerCancel={() => {
+          dragRef.current = null;
+          trackRef.current?.classList.remove("is-dragging");
+        }}
+        onLostPointerCapture={() => {
+          dragRef.current = null;
+          trackRef.current?.classList.remove("is-dragging");
+        }}
+      >
+        {[0, 1, 2].map((copyIndex) => cards.map((card, index) => <article className={`service-detail-design-card${card.description ? " is-featured" : ""}`} key={`${copyIndex}-${card.title}-${index}`} aria-hidden={copyIndex !== 1}>
           <div className="service-detail-design-copy"><h3>{card.title}</h3>{card.description && <p>{card.description}</p>}</div>
-        </article>)}
+        </article>))}
       </div>
     </div>
   </section>;
