@@ -626,8 +626,9 @@ input {
 /* Service details — adapted from Figma 696-1438, 784-1373, and 710-2994. */
 .service-detail-page { overflow:clip;background:#fff;color:#0b0b0b; }
 .service-detail-hero { position:relative;isolation:isolate;padding:148px 24px 0;background:#f9fafb; }
-.service-detail-hero::before { position:absolute;z-index:-1;inset:0 0 auto;height:549px;background:radial-gradient(ellipse 900px 620px at 24% 5%,#8d341a 0%,transparent 66%),radial-gradient(ellipse 950px 720px at 82% 18%,#422016 0%,transparent 68%),repeating-linear-gradient(90deg,transparent 0 53px,#ffffff0b 53px 55px),linear-gradient(180deg,#0b0b0b 0%,#090909 100%);content:""; }
-.service-detail-hero-content { width:min(1280px,100%);margin:0 auto; }
+.service-detail-hero::before { position:absolute;z-index:-1;inset:0 0 auto;height:549px;background-color:#0b0b0b;background-image:url("/assets/service-details/service-hero-gradient.svg"),repeating-linear-gradient(90deg,transparent 0 53px,#ffffff0b 53px 55px),linear-gradient(180deg,#0b0b0b 0%,#090909 100%);background-position:calc(50% - 27.5px) calc(50% - 407.5px),center,center;background-repeat:no-repeat,repeat,no-repeat;background-size:2653px 3372.4px,auto,auto;content:""; }
+.service-detail-hero::after { position:absolute;z-index:0;inset:0 0 auto;height:549px;pointer-events:none;-webkit-backdrop-filter:blur(4px) saturate(1.1) contrast(1.01);backdrop-filter:blur(4px) saturate(1.1) contrast(1.01);background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.003) 0%,rgba(255,255,255,.003) 68%,rgba(255,255,255,.009) 88%,rgba(255,255,255,.024) 96%,rgba(0,0,0,.09) 100%),linear-gradient(180deg,rgba(255,255,255,.007),transparent 32%,rgba(255,255,255,.004) 70%,transparent);background-size:calc(100% / 35) 100%,100% 100%;content:""; }
+.service-detail-hero-content { position:relative;z-index:1;width:min(1280px,100%);margin:0 auto; }
 .service-detail-eyebrow { height:35px;padding-bottom:8px;border-bottom:1px solid #ffffff38;color:#fff;font:400 18px/26px var(--font-inter),sans-serif; }
 .service-detail-eyebrow span { display:flex;align-items:center;gap:8px; }
 .service-detail-eyebrow i { width:8px;height:8px;background:#dc532c; }
@@ -689,7 +690,8 @@ input {
 }
 @media(max-width:760px) {
   .service-detail-hero { padding:112px 16px 0; }
-  .service-detail-hero::before { height:500px;background:radial-gradient(ellipse 520px 480px at 22% 2%,#8d341a 0%,transparent 68%),radial-gradient(ellipse 500px 480px at 86% 10%,#422016 0%,transparent 66%),repeating-linear-gradient(90deg,transparent 0 39px,#ffffff0b 39px 41px),linear-gradient(180deg,#0b0b0b,#090909); }
+  .service-detail-hero::before { height:500px;background-image:url("/assets/service-details/service-hero-gradient.svg"),repeating-linear-gradient(90deg,transparent 0 39px,#ffffff0b 39px 41px),linear-gradient(180deg,#0b0b0b,#090909);background-position:center calc(50% - 75px),center,center;background-repeat:no-repeat,repeat,no-repeat;background-size:138.2vw 175.65vw,auto,auto; }
+  .service-detail-hero::after { height:500px;-webkit-backdrop-filter:blur(2px) saturate(1.08) contrast(1.01);backdrop-filter:blur(2px) saturate(1.08) contrast(1.01); }
   .service-detail-eyebrow { height:29px;font-size:14px;line-height:20px; }
   .service-detail-hero-copy { grid-template-columns:1fr;gap:20px;margin-top:32px; }
   .service-detail-hero-copy h1 { max-width:620px;font-size:clamp(38px,10vw,48px);line-height:1.04;letter-spacing:-2px; }
