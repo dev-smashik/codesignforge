@@ -114,10 +114,9 @@ const designCopies: Record<string, ServiceDetailCopy> = {
   },
 };
 
-export function getServiceDetailCopy(service: ServiceRecord): ServiceDetailCopy {
+export function getServiceDetailCopy(service: ServiceRecord, override?: Partial<ServiceDetailCopy>): ServiceDetailCopy {
   const preset = designCopies[serviceSlug(service.title)];
-  if (preset) return preset;
-  return {
+  const base = preset ?? {
     heroTitle: `${service.title} That Moves Your Business Forward`,
     heroDescription: service.description,
     heroAction: "Book a consultation!",
@@ -130,6 +129,7 @@ export function getServiceDetailCopy(service: ServiceRecord): ServiceDetailCopy 
     timelineDescription: "A connected team keeps every decision moving toward a useful, polished result.",
     timelineSteps: ["Discovery", "Strategy", "Planning", "Design", "Build", "Launch"].map((title) => ({ title, description: `${title} focused on your audience, priorities, and the outcome your team needs.` })),
   };
+  return { ...base, ...override };
 }
 
 export function findServiceBySlug(content: SiteContent, slug: string): ServiceRecord | undefined {

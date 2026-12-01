@@ -7,7 +7,7 @@ import { ImmersiveMotionCTA } from "@/components/home/immersive-motion-cta";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
 import { StepStack, type Step } from "@/components/ui/step-stack";
 import type { SiteContent } from "@/lib/site-content";
-import { getServiceDetailCopy, type ServiceRecord } from "@/lib/service-detail-content";
+import { getServiceDetailCopy, serviceSlug, type ServiceRecord } from "@/lib/service-detail-content";
 import { ServiceContact, ServiceFaq, ServiceFooter } from "@/components/services/service-page";
 
 function ServiceDesignCards({ heading, cards }: { heading: string; cards: { title: string; description?: string }[] }) {
@@ -130,11 +130,8 @@ function ServiceTimeline({ heading, description, steps }: { heading: string; des
 }
 
 function ServiceCaseStudies() {
-  const { caseStudies } = useSiteContent();
-  const project = caseStudies.items[0];
+  const { servicePage: { caseStudies } } = useSiteContent();
   const splitAt = caseStudies.headline.indexOf("design,");
-
-  if (!project) return null;
 
   return <section className="case-studies section-wrap service-detail-case-studies" aria-labelledby="service-case-studies-title">
     <div className="case-head">
@@ -144,32 +141,32 @@ function ServiceCaseStudies() {
           {splitAt >= 0 ? <>{caseStudies.headline.slice(0, splitAt)}<span>{caseStudies.headline.slice(splitAt)}</span></> : caseStudies.headline}
         </h2>
       </div>
-      <a className="forge-button service-case-show-more" href="/projects">
+      <a className="forge-button service-case-show-more" href={caseStudies.showMoreHref}>
         <span>{caseStudies.showMore}</span><Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
       </a>
     </div>
     <div className="case-project-list">
-      <article className="case-card">
-        <div className="case-visual">
-          <Image src={project.image} alt={`${project.category} case study`} width={584} height={450} />
-        </div>
-        <div className="case-copy">
-          <div className="case-copy-top">
-            <div className="case-category"><span aria-hidden="true" />{project.category}</div>
-            <h3>{project.title}</h3>
-            <div className="tags">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+      {caseStudies.items.map((project) => <article className="case-card" key={project.id || project.title}>
+          <div className="case-visual">
+            {project.imageSrc && <Image src={project.imageSrc} alt={project.imageAlt || `${project.category} case study`} width={584} height={450} />}
           </div>
-          <div className="case-results">
-            <p className="results-label">{caseStudies.resultsLabel}</p>
-            <ul>{project.results.map((result) => <li key={result}>{result}</li>)}</ul>
+          <div className="case-copy">
+            <div className="case-copy-top">
+              <div className="case-category"><span aria-hidden="true" />{project.category}</div>
+              <h3>{project.title}</h3>
+              <div className="tags">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+            </div>
+            <div className="case-results">
+              <p className="results-label">{caseStudies.resultsLabel}</p>
+              <ul>{project.results.map((result) => <li key={result}>{result}</li>)}</ul>
+            </div>
+            <a className="case-explore" href={caseStudies.actionHref}>
+              <span>{caseStudies.action}</span><Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
+            </a>
           </div>
-          <a className="case-explore" href="/projects">
-            <span>{caseStudies.action}</span><Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
-          </a>
-        </div>
-      </article>
+        </article>)}
     </div>
-    <a className="service-case-show-more-mobile" href="/projects">
+    <a className="service-case-show-more-mobile" href={caseStudies.showMoreHref}>
       <span>{caseStudies.showMore}</span>
       <Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
     </a>
@@ -178,7 +175,7 @@ function ServiceCaseStudies() {
 
 function ServiceDetailContent({ service }: { service: ServiceRecord }) {
   const content = useSiteContent();
-  const copy = getServiceDetailCopy(service);
+  const copy = getServiceDetailCopy(service, content.serviceDetails.overrides[serviceSlug(service.title)]);
   const media = service.imageSrc || "";
 
   return <>

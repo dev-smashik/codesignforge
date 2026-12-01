@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ServiceDetailsPage } from "@/components/services/service-details-page";
-import { findServiceBySlug, getServiceDetailCopy } from "@/lib/service-detail-content";
+import { findServiceBySlug, getServiceDetailCopy, serviceSlug } from "@/lib/service-detail-content";
 import { getWebsiteContent } from "@/lib/website-content";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const [{ slug }, content] = await Promise.all([params, getWebsiteContent()]);
   const service = findServiceBySlug(content, slug);
   if (!service) return { title: "Service Not Found | CoDesign Forge" };
-  const details = getServiceDetailCopy(service);
+  const details = getServiceDetailCopy(service, content.serviceDetails.overrides[serviceSlug(service.title)]);
   return { title: `${service.title} | CoDesign Forge`, description: details.heroDescription };
 }
 

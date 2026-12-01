@@ -39,6 +39,7 @@ export async function PUT(request: Request) {
     });
     revalidatePath("/home");
     revalidatePath("/services");
+    revalidatePath("/services/[slug]", "page");
     return NextResponse.json({ ok: true, updatedAt: row.updatedAt });
   } catch {
     return NextResponse.json({ error: "Could not save content. Check database connection and migration." }, { status: 503 });

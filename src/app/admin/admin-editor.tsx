@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import type { SiteContent } from "@/lib/site-content";
+import { getServiceDetailCopy, serviceSlug, type ServiceDetailCopy, type ServiceRecord } from "@/lib/service-detail-content";
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 type EditorSection = { id: string; label: string; path: string[]; group: string; allowImageUpload?: boolean };
@@ -27,6 +29,8 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
     { id: "servicePage.overview", label: "Overview", path: ["servicePage", "overview"], group: "servicesPage", allowImageUpload: true },
     { id: "servicePage.services", label: "Service list", path: ["servicePage", "services"], group: "servicesPage", allowImageUpload: true },
     { id: "servicePage.process", label: "Project process", path: ["servicePage", "process"], group: "servicesPage" },
+    { id: "servicePage.details", label: "Service detail pages", path: ["serviceDetails"], group: "servicesPage" },
+    { id: "servicePage.caseStudies", label: "Featured case study", path: ["servicePage", "caseStudies"], group: "servicesPage", allowImageUpload: true },
     { id: "servicePage.cta", label: "CTA & socials", path: ["servicePage", "cta"], group: "servicesPage", allowImageUpload: true },
     { id: "servicePage.faq", label: "FAQ", path: ["servicePage", "faq"], group: "servicesPage" },
     { id: "servicePage.contact", label: "Contact & form", path: ["servicePage", "contact"], group: "servicesPage" },
@@ -129,7 +133,7 @@ function ImageUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: 
     finally { setDeleting(false); }
   };
   return <div className="mt-2 flex flex-wrap items-center gap-3">
-    {src && <img src={src} alt="Current image preview" className="max-h-32 max-w-56 rounded-md border border-border object-contain" />}
+    {src && <Image src={src} alt="Current image preview" width={224} height={128} className="max-h-32 max-w-56 rounded-md border border-border object-contain" />}
     <label className="inline-flex cursor-pointer items-center rounded-md border border-border px-3 py-2 text-xs font-medium hover:bg-accent has-[input:disabled]:cursor-wait has-[input:disabled]:opacity-60">{uploading ? "Uploading…" : "Upload image"}<input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={uploading || deleting} onChange={(event) => { void upload(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} /></label>
     {src && <button type="button" disabled={uploading || deleting} onClick={remove} className="inline-flex items-center rounded-md border border-destructive/40 px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10 disabled:cursor-wait disabled:opacity-60">{deleting ? "Deleting…" : /^\/api\/media\/images\//i.test(src) ? "Delete image" : "Remove image"}</button>}
     {message && <span role="status" className={`text-xs ${message.includes("uploaded") || message.includes("deleted") || message.includes("removed") ? "text-emerald-600" : "text-destructive"}`}>{message}</span>}
@@ -171,6 +175,7 @@ function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: J
   const filters = Array.isArray(data.filters) ? data.filters.filter((item): item is string => typeof item === "string") : [];
   const projects = Array.isArray(data.items) ? data.items.filter(isObject) : [];
   const [newFilter, setNewFilter] = useState("");
+  const [nextProjectId, setNextProjectId] = useState(1);
 
   const update = (key: string, nextValue: JsonValue) => onChange([...path, key], nextValue);
   const addFilter = (filter: string) => {
@@ -179,15 +184,18 @@ function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: J
     update("filters", [filters[0] ?? "All Projects", ...filters.slice(1), clean]);
     setNewFilter("");
   };
-  const addProject = () => update("items", [...projects, {
-    id: globalThis.crypto?.randomUUID?.() ?? `project-${Date.now()}`,
-    title: "New project",
-    description: "<p>Write a project description. Select text and use the toolbar to format it.</p>",
-    category: "UI/UX Design",
-    tags: ["UI/UX Design"],
-    image: "",
-    imageAlt: "New project preview",
-  }]);
+  const addProject = () => {
+    update("items", [...projects, {
+      id: `new-project-${nextProjectId}`,
+      title: "New project",
+      description: "<p>Write a project description. Select text and use the toolbar to format it.</p>",
+      category: "UI/UX Design",
+      tags: ["UI/UX Design"],
+      image: "",
+      imageAlt: "New project preview",
+    }]);
+    setNextProjectId((current) => current + 1);
+  };
   const moveProject = (index: number, delta: number) => {
     const nextIndex = index + delta;
     if (nextIndex < 0 || nextIndex >= projects.length) return;
@@ -259,12 +267,12 @@ function CustomTagInput({ onAdd }: { onAdd: (tag: string) => void }) {
   return <div className="flex gap-2"><input className="min-w-0 rounded-md border border-input bg-background px-3 py-2 text-sm" aria-label="Custom tag" placeholder="Custom tag" value={tag} onChange={(event) => setTag(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); submit(); } }} /><button type="button" onClick={submit} className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Add tag</button></div>;
 }
 
-function FieldEditor({ value, path, onChange, onRemove, allowImageUpload = false, onImageDeleted }: { value: JsonValue; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; onRemove?: () => void; allowImageUpload?: boolean; onImageDeleted?: (src: string) => void }) {
+function FieldEditor({ value, path, onChange, allowImageUpload = false, onImageDeleted }: { value: JsonValue; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; allowImageUpload?: boolean; onImageDeleted?: (src: string) => void }) {
   const key = String(path[path.length - 1] ?? "Content");
   if (Array.isArray(value)) {
     return <div className="space-y-3 rounded-lg border border-border/70 p-3">
       <div className="flex items-center justify-between gap-2"><span className="text-sm font-medium">{titleFor(key)} <span className="text-xs text-muted-foreground">({value.length})</span></span><button type="button" className="rounded-md border border-border px-2.5 py-1.5 text-xs font-medium hover:bg-accent" onClick={() => onChange(path, [...value, value.length ? structuredClone(value[value.length - 1]) : ""])}>Add item</button></div>
-      {value.map((item, index) => <div className="relative rounded-lg bg-muted/35 p-3 pr-10" key={index}><FieldEditor value={item} path={[...path, index]} onChange={onChange} onRemove={() => onChange(path, value.filter((_, i) => i !== index))} allowImageUpload={allowImageUpload} onImageDeleted={onImageDeleted} /><button type="button" disabled={value.length === 1} aria-label={`Remove ${titleFor(key)} item ${index + 1}`} className="absolute right-2 top-2 rounded-md px-2 py-1 text-xs text-destructive hover:bg-destructive/10 disabled:opacity-30" onClick={() => onChange(path, value.filter((_, i) => i !== index))}>Remove</button></div>)}
+      {value.map((item, index) => <div className="relative rounded-lg bg-muted/35 p-3 pr-10" key={index}><FieldEditor value={item} path={[...path, index]} onChange={onChange} allowImageUpload={allowImageUpload} onImageDeleted={onImageDeleted} /><button type="button" disabled={value.length === 1} aria-label={`Remove ${titleFor(key)} item ${index + 1}`} className="absolute right-2 top-2 rounded-md px-2 py-1 text-xs text-destructive hover:bg-destructive/10 disabled:opacity-30" onClick={() => onChange(path, value.filter((_, i) => i !== index))}>Remove</button></div>)}
     </div>;
   }
   if (isObject(value)) return <fieldset className="space-y-3"><legend className="mb-2 text-sm font-semibold">{titleFor(key)}</legend><div className="space-y-3">{Object.entries(value).map(([childKey, childValue]) => <FieldEditor key={childKey} value={childValue} path={[...path, childKey]} onChange={onChange} allowImageUpload={allowImageUpload} onImageDeleted={onImageDeleted} />)}</div></fieldset>;
@@ -279,6 +287,27 @@ function FieldEditor({ value, path, onChange, onRemove, allowImageUpload = false
       if (deleted && onImageDeleted) onImageDeleted(src);
       else onChange(path, "");
     }} />}
+  </div>;
+}
+
+function ServiceDetailsEditor({ value, services, path, onChange }: { value: JsonValue; services: ServiceRecord[]; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void }) {
+  const options = services.filter((service, index) => services.findIndex((candidate) => serviceSlug(candidate.title) === serviceSlug(service.title)) === index);
+  const [selectedSlug, setSelectedSlug] = useState(() => serviceSlug(options[0]?.title ?? ""));
+  const service = options.find((item) => serviceSlug(item.title) === selectedSlug) ?? options[0];
+  if (!service) return <p className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">Add a service in Services → Service list to create its detail page content.</p>;
+
+  const overrides = isObject(value) && isObject(value.overrides) ? value.overrides : {};
+  const storedOverride = isObject(overrides[selectedSlug]) ? overrides[selectedSlug] : {};
+  const copy = getServiceDetailCopy(service, storedOverride as Partial<ServiceDetailCopy>);
+  const detailPath = [...path, "overrides", selectedSlug];
+
+  return <div className="space-y-5">
+    <section className="space-y-4 rounded-lg border border-border p-4 md:p-5">
+      <div><h3 className="font-semibold">Individual service detail pages</h3><p className="mt-1 text-xs leading-5 text-muted-foreground">Choose a service, then edit its hero, about content, design offerings, and process timeline. Unedited fields keep their built-in copy.</p></div>
+      <label className="block max-w-xl text-sm font-medium">Service<select className={inputClass} value={serviceSlug(service.title)} onChange={(event) => setSelectedSlug(event.target.value)}>{options.map((item) => <option value={serviceSlug(item.title)} key={serviceSlug(item.title)}>{item.title}</option>)}</select></label>
+      <button type="button" onClick={() => onChange(detailPath, {})} className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Reset this service to default copy</button>
+    </section>
+    <FieldEditor value={copy as unknown as JsonValue} path={detailPath} onChange={onChange} />
   </div>;
 }
 
@@ -306,9 +335,14 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
   const updateAtPath = (path: (string | number)[], nextValue: JsonValue) => {
     setContent((current) => {
       const root = structuredClone(current) as JsonValue;
-      let node = root;
-      for (const part of path.slice(0, -1)) node = (node as Record<string | number, JsonValue>)[part];
-      (node as Record<string | number, JsonValue>)[path[path.length - 1]] = nextValue;
+      let node = root as Record<string | number, JsonValue>;
+      for (let index = 0; index < path.length - 1; index += 1) {
+        const part = path[index];
+        const nextPart = path[index + 1];
+        if (node[part] === undefined || node[part] === null) node[part] = typeof nextPart === "number" ? [] : {};
+        node = node[part] as Record<string | number, JsonValue>;
+      }
+      node[path[path.length - 1]] = nextValue;
       return root;
     });
     setStatus("Unsaved changes");
@@ -350,11 +384,16 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
     sections: group.sections.filter((section) => `${group.label} ${section.label}`.toLowerCase().includes(query.toLowerCase())),
   })).filter((group) => group.sections.length > 0);
   const activeValue = activeSection.path.reduce<JsonValue | undefined>((value, part) => isObject(value as JsonValue) ? (value as { [key: string]: JsonValue })[part] : undefined, content);
+  const serviceItems = isObject(content) && isObject(content.servicePage) && isObject(content.servicePage.services) && Array.isArray(content.servicePage.services.items)
+    ? content.servicePage.services.items.filter(isObject).map((item) => ({ title: String(item.title ?? ""), description: String(item.description ?? ""), bullets: Array.isArray(item.bullets) ? item.bullets.filter((bullet): bullet is string => typeof bullet === "string") : [], imageSrc: String(item.imageSrc ?? ""), imageAlt: String(item.imageAlt ?? "") }))
+    : [];
+  const servicePreviewSlug = serviceItems[0] ? serviceSlug(serviceItems[0].title) : "";
+  const previewHref = activeSection.id === "servicePage.details" && servicePreviewSlug ? `/services/${servicePreviewSlug}` : activeSection.group === "servicesPage" ? "/services" : activeSection.group === "projectsPage" ? "/projects" : "/home";
 
   return <div className="min-h-screen bg-background text-foreground">
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur md:px-8">
       <div className="flex items-center gap-3"><div className="grid size-9 place-items-center rounded-lg bg-primary font-bold text-primary-foreground">CF</div><div><p className="text-sm font-semibold">CoDesign Forge</p><p className="text-xs text-muted-foreground">Website content</p></div></div>
-      <div className="flex items-center gap-2"><a className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" href={activeSection.group === "servicesPage" ? "/services" : activeSection.group === "projectsPage" ? "/projects" : "/home"} target="_blank" rel="noreferrer">Preview site ↗</a><button className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" onClick={logout}>Sign out</button></div>
+      <div className="flex items-center gap-2"><a className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" href={previewHref} target="_blank" rel="noreferrer">Preview site ↗</a><button className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" onClick={logout}>Sign out</button></div>
     </header>
     <div className="mx-auto grid max-w-[1440px] gap-6 p-4 md:grid-cols-[240px_minmax(0,1fr)] md:p-8">
       <aside className="space-y-4 md:sticky md:top-24 md:h-[calc(100vh-7rem)] md:overflow-auto">
@@ -374,7 +413,9 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
           {activeSection.id === "video" && isObject(content) && <VideoUpload src={String((content.video as Record<string, JsonValue>)?.src ?? "")} onUploaded={(src) => updateAtPath(["video", "src"], src)} onDeleted={() => updateAtPath(["video", "src"], "")} />}
           <div className="space-y-5">{activeSection.id === "projectsPage.gallery"
             ? <ProjectPageEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
-            : activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload={Boolean(activeSection.allowImageUpload)} onImageDeleted={clearDeletedImageReferences} />}</div>
+            : activeSection.id === "servicePage.details"
+              ? <ServiceDetailsEditor value={activeValue ?? {}} services={serviceItems} path={activeSection.path} onChange={updateAtPath} />
+              : activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload={Boolean(activeSection.allowImageUpload)} onImageDeleted={clearDeletedImageReferences} />}</div>
         </section>
         <p className="mt-4 text-xs text-muted-foreground">{savedAt ? `Last saved ${new Date(savedAt).toLocaleString()}` : "Content will be saved to the website database."}</p>
       </main>
