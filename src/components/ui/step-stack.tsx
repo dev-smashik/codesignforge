@@ -45,8 +45,8 @@ function Face({ step }: { step: Step }) {
     >
       {step.content}
     </div>
-    <span className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(0deg, transparent 35%, #040a26)", opacity: "var(--sh)" }} />
-    <span className="pointer-events-none absolute inset-0 bg-[#040a26]" style={{ opacity: "var(--dim)" }} />
+    <span className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(0deg, transparent 35%, #0b0b0b)", opacity: "var(--sh)" }} />
+    <span className="pointer-events-none absolute inset-0 bg-[#0b0b0b]" style={{ opacity: "var(--dim)" }} />
   </>;
 }
 
@@ -206,7 +206,9 @@ export function StepStack({
       });
 
       if (band) {
-        const offset = -(((progress * viewportWidth * 2.4 + elapsed * 24) % marqueeWidth) + marqueeWidth);
+        // Keep the marquee locked to document scroll, rather than letting a separate clock
+        // make it drift ahead of or behind the user's scroll position.
+        const offset = -((target * viewportWidth * 2.4) % marqueeWidth) - marqueeWidth;
         band.style.transform = `translate3d(${offset.toFixed(1)}px, 0, 0)`;
       }
 
@@ -249,7 +251,7 @@ export function StepStack({
       {children}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden">
         <div data-band className={`flex w-max whitespace-nowrap will-change-transform ${marqueeClassName}`}>
-          {[0, 1, 2, 3, 4].map((index) => <span key={index} data-unit={index === 0 ? "" : undefined} className="flex items-center">{marquee}<span className="mx-[0.35em] inline-block h-[0.16em] w-[0.16em] rounded-full bg-[var(--tint)]" /></span>)}
+          {[0, 1, 2, 3, 4, 5, 6].map((index) => <span key={index} data-unit={index === 0 ? "" : undefined} className="flex items-center">{marquee}<span className="mx-[0.35em] inline-block h-[0.16em] w-[0.16em] rounded-full bg-[var(--tint)]" /></span>)}
         </div>
       </div>
       <div data-deck className="pointer-events-none absolute top-1/2 left-1/2 h-0 w-0" style={{ perspectiveOrigin: "0 0" }} aria-hidden="true">

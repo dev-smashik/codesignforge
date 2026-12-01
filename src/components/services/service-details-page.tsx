@@ -103,7 +103,7 @@ function ServiceTimeline({ heading, description, steps }: { heading: string; des
       <span className="service-process-step-title">{step.title}</span>
       <span className="service-process-step-description">{step.description}</span>
       <span className="service-process-step-progress">
-        {steps.map((_, progressIndex) => <span key={progressIndex} style={{ background: progressIndex <= index ? "var(--step-accent, #0a45ff)" : "var(--step-track, rgba(10,10,11,.12))" }} />)}
+        {steps.map((_, progressIndex) => <span key={progressIndex} style={{ background: progressIndex <= index ? "var(--step-accent, #DC532C)" : "var(--step-track, rgba(10,10,11,.12))" }} />)}
       </span>
     </div>,
   }));
@@ -114,15 +114,17 @@ function ServiceTimeline({ heading, description, steps }: { heading: string; des
     length={Math.max(6, steps.length)}
     aspect={1.12}
     radius={16}
-    tint="#0a45ff"
+    tint="#DC532C"
     tintInk="#ffffff"
     curl={110}
     bounce={0.5}
     className="service-process-stack"
     marqueeClassName="service-process-marquee"
   >
-    <div className="service-process-stack-backdrop" aria-hidden="true" />
-    <div className="service-process-stack-glow" aria-hidden="true" />
+    <div className="service-process-stack-backdrop" aria-hidden="true">
+      <div className="service-process-gradient" />
+      <div className="service-process-reeded-glass">{Array.from({ length: 34 }, (_, index) => <span key={index} />)}</div>
+    </div>
     <div className="sr-only"><h2>{heading}</h2><p>{description}</p></div>
   </StepStack>;
 }
