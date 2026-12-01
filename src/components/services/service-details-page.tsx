@@ -86,7 +86,7 @@ function ServiceDetailContent({ service }: { service: ServiceRecord }) {
   const media = service.imageSrc || "";
 
   return <>
-    <HomeNavbar page="services" />
+    <HomeNavbar page="service-detail" />
     <main className="service-detail-page">
       <section className="service-detail-hero" aria-labelledby="service-detail-title">
         <div className="service-detail-hero-content">

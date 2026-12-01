@@ -1225,6 +1225,14 @@ input {
   .service-nav.is-compact .nav-desktop-cta { width:133px;min-width:133px;margin-left:0;flex:0 0 133px; }
 }
 
+/* Service detail pages begin on a dark hero, so keep their expanded nav in light ink. */
+@media(min-width:761px) {
+  .service-detail-nav,.service-detail-nav .wordmark,.service-detail-nav nav a { color:#fff; }
+  .service-detail-nav nav a:hover { color:#fff; }
+  .service-detail-nav .wordmark .service-nav-mark-dark { opacity:0; }
+  .service-detail-nav .wordmark .service-nav-mark-light { opacity:1; }
+}
+
 /* Projects page based on Figma frame 723:1524. */
 .projects-page { box-sizing:border-box;overflow:clip;background:#f8fafc;color:#0b0b0b;font-family:var(--font-inter-tight),sans-serif; }
 .projects-page a { color:inherit;text-decoration:none; }
