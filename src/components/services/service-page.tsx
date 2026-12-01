@@ -109,7 +109,7 @@ function ServiceFaq() {
   </section>;
 }
 
-function ServiceContact() {
+export function ServiceContact() {
   const content = useSiteContent();
   const contact = content.servicePage.contact;
   return <section className="contact-section service-page-contact" id="contact">
@@ -126,7 +126,7 @@ function ServiceContact() {
   </section>;
 }
 
-function ServiceFooter() {
+export function ServiceFooter() {
   const footer = useSiteContent().servicePage.footer;
   return <footer className="home-footer figma-footer service-page-footer" id="more" aria-label="Site footer">
     <div className="footer-backdrop" aria-hidden="true"><div className="footer-gradient-frame"><Image className="footer-gradient-asset" src="/assets/footer/322cd.svg" alt="" width={3375} height={4494} /></div></div>

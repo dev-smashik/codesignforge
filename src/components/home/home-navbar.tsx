@@ -19,7 +19,7 @@ function TalkButton({ label, onClick }: { label: string; onClick?: () => void })
   );
 }
 
-export function HomeNavbar({ page = "home" }: { page?: "home" | "services" } = {}) {
+export function HomeNavbar({ page = "home" }: { page?: "home" | "services" | "projects" } = {}) {
   const content = useSiteContent();
   const [compact, setCompact] = useState(false);
   const [mobileHidden, setMobileHidden] = useState(false);
@@ -49,10 +49,10 @@ export function HomeNavbar({ page = "home" }: { page?: "home" | "services" } = {
   }, [menuOpen]);
 
   return (
-    <header className={`home-nav-shell${page === "services" ? " service-nav-shell" : ""}${mobileHidden ? " is-hidden-mobile" : ""}`}>
-      <div className={`home-nav${page === "services" ? " service-nav" : ""}${compact ? " is-compact" : ""}`}>
-        <a className="wordmark" href={page === "services" ? "/home" : "#home"} aria-label="CoDesign Forge home">
-          {page === "services" ? <span className="service-nav-mark" aria-hidden="true">
+    <header className={`home-nav-shell${page !== "home" ? " service-nav-shell" : ""}${mobileHidden ? " is-hidden-mobile" : ""}`}>
+      <div className={`home-nav${page !== "home" ? " service-nav" : ""}${page === "projects" ? " project-nav" : ""}${compact ? " is-compact" : ""}`}>
+        <a className="wordmark" href={page === "home" ? "#home" : "/home"} aria-label="CoDesign Forge home">
+          {page !== "home" ? <span className="service-nav-mark" aria-hidden="true">
             <Image className="service-nav-mark-light" src={content.navigation.brandMark} alt="" width={32} height={32} />
             <Image className="service-nav-mark-dark" src="/assets/navbar-mark-dark.svg" alt="" width={32} height={32} />
           </span> : <Image src={content.navigation.brandMark} alt="" width={32} height={32} />}
@@ -60,9 +60,9 @@ export function HomeNavbar({ page = "home" }: { page?: "home" | "services" } = {
         </a>
         <nav className={menuOpen ? "is-open" : ""} aria-label="Main navigation">
           {content.navigation.links.map(({ label, href }) => (
-            <a href={page === "services"
-              ? ({ Services: "/services", Projects: "/home#case-studies", "About Us": "/home#about", Insights: "/home#about", "Case Study": "/home#about", Pricing: "/home#contact", More: "/home#more" } as Record<string, string>)[label] ?? href
-              : label === "Services" ? "/services" : label === "Insights" || label === "Case Study" ? "#about" : href} key={label} onClick={() => setMenuOpen(false)}>
+            <a className={page === "projects" && label === "Projects" ? "is-active" : undefined} href={page !== "home"
+              ? ({ Services: "/services", Projects: "/projects", "About Us": "/home#about", Insights: "/home#about", "Case Study": "/home#about", Pricing: "/home#contact", More: "/home#more" } as Record<string, string>)[label] ?? href
+              : label === "Services" ? "/services" : label === "Projects" ? "/projects" : label === "Insights" || label === "Case Study" ? "#about" : href} key={label} onClick={() => setMenuOpen(false)}>
               <span>{label === "Insights" || label === "Case Study" ? "About Us" : label}</span>
             </a>
           ))}
