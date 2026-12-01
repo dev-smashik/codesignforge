@@ -129,6 +129,53 @@ function ServiceTimeline({ heading, description, steps }: { heading: string; des
   </StepStack>;
 }
 
+function ServiceCaseStudies() {
+  const { caseStudies } = useSiteContent();
+  const project = caseStudies.items[0];
+  const splitAt = caseStudies.headline.indexOf("design,");
+
+  if (!project) return null;
+
+  return <section className="case-studies section-wrap service-detail-case-studies" aria-labelledby="service-case-studies-title">
+    <div className="case-head">
+      <div className="case-intro">
+        <div className="case-eyebrow"><span aria-hidden="true" />{caseStudies.eyebrow}</div>
+        <h2 id="service-case-studies-title">
+          {splitAt >= 0 ? <>{caseStudies.headline.slice(0, splitAt)}<span>{caseStudies.headline.slice(splitAt)}</span></> : caseStudies.headline}
+        </h2>
+      </div>
+      <a className="forge-button service-case-show-more" href="/projects">
+        <span>{caseStudies.showMore}</span><Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
+      </a>
+    </div>
+    <div className="case-project-list">
+      <article className="case-card">
+        <div className="case-visual">
+          <Image src={project.image} alt={`${project.category} case study`} width={584} height={450} />
+        </div>
+        <div className="case-copy">
+          <div className="case-copy-top">
+            <div className="case-category"><span aria-hidden="true" />{project.category}</div>
+            <h3>{project.title}</h3>
+            <div className="tags">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+          </div>
+          <div className="case-results">
+            <p className="results-label">{caseStudies.resultsLabel}</p>
+            <ul>{project.results.map((result) => <li key={result}>{result}</li>)}</ul>
+          </div>
+          <a className="case-explore" href="/projects">
+            <span>{caseStudies.action}</span><Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
+          </a>
+        </div>
+      </article>
+    </div>
+    <a className="service-case-show-more-mobile" href="/projects">
+      <span>{caseStudies.showMore}</span>
+      <Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
+    </a>
+  </section>;
+}
+
 function ServiceDetailContent({ service }: { service: ServiceRecord }) {
   const content = useSiteContent();
   const copy = getServiceDetailCopy(service);
@@ -162,6 +209,7 @@ function ServiceDetailContent({ service }: { service: ServiceRecord }) {
 
       <ServiceDesignCards heading={copy.designHeading} cards={copy.designCards} />
       <ServiceTimeline heading={copy.timelineHeading} description={copy.timelineDescription} steps={copy.timelineSteps} />
+      <ServiceCaseStudies />
       <ImmersiveMotionCTA contentOverride={content.servicePage.cta} />
       <ServiceFaq />
       <ServiceContact />
