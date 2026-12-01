@@ -5,9 +5,10 @@ import { getWebsiteContent } from "@/lib/website-content";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const content = await getWebsiteContent();
   return {
-    title: "Services | CoDesign Forge",
-    description: "Explore CoDesign Forge's product design, software development, branding, Webflow, and Framer services.",
+    title: content.servicePage.seo.title,
+    description: content.servicePage.seo.description,
   };
 }
 

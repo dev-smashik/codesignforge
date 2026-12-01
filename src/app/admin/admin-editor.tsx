@@ -25,16 +25,19 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
     { id: "contact", label: "Contact & form", path: ["contact"], group: "home" },
     { id: "footer", label: "Footer", path: ["footer"], group: "home" },
   ] },
-  { id: "servicesPage", label: "Services", sections: [
+  { id: "servicesPage", label: "Services page", sections: [
+    { id: "servicePage.seo", label: "SEO & metadata", path: ["servicePage", "seo"], group: "servicesPage" },
     { id: "servicePage.overview", label: "Overview", path: ["servicePage", "overview"], group: "servicesPage", allowImageUpload: true },
     { id: "servicePage.services", label: "Service list", path: ["servicePage", "services"], group: "servicesPage", allowImageUpload: true },
     { id: "servicePage.process", label: "Project process", path: ["servicePage", "process"], group: "servicesPage" },
-    { id: "servicePage.details", label: "Service detail pages", path: ["serviceDetails"], group: "servicesPage" },
-    { id: "servicePage.caseStudies", label: "Featured case study", path: ["servicePage", "caseStudies"], group: "servicesPage", allowImageUpload: true },
     { id: "servicePage.cta", label: "CTA & socials", path: ["servicePage", "cta"], group: "servicesPage", allowImageUpload: true },
     { id: "servicePage.faq", label: "FAQ", path: ["servicePage", "faq"], group: "servicesPage" },
     { id: "servicePage.contact", label: "Contact & form", path: ["servicePage", "contact"], group: "servicesPage" },
     { id: "servicePage.footer", label: "Footer", path: ["servicePage", "footer"], group: "servicesPage", allowImageUpload: true },
+  ] },
+  { id: "serviceDetails", label: "Service detail pages", sections: [
+    { id: "servicePage.details", label: "Service content", path: ["serviceDetails"], group: "serviceDetails" },
+    { id: "servicePage.caseStudies", label: "Featured case study", path: ["servicePage", "caseStudies"], group: "serviceDetails", allowImageUpload: true },
   ] },
   { id: "projectsPage", label: "Projects", sections: [
     { id: "projectsPage.gallery", label: "Project gallery", path: ["projectsPage"], group: "projectsPage" },
@@ -388,7 +391,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
     ? content.servicePage.services.items.filter(isObject).map((item) => ({ title: String(item.title ?? ""), description: String(item.description ?? ""), bullets: Array.isArray(item.bullets) ? item.bullets.filter((bullet): bullet is string => typeof bullet === "string") : [], imageSrc: String(item.imageSrc ?? ""), imageAlt: String(item.imageAlt ?? "") }))
     : [];
   const servicePreviewSlug = serviceItems[0] ? serviceSlug(serviceItems[0].title) : "";
-  const previewHref = activeSection.id === "servicePage.details" && servicePreviewSlug ? `/services/${servicePreviewSlug}` : activeSection.group === "servicesPage" ? "/services" : activeSection.group === "projectsPage" ? "/projects" : "/home";
+  const previewHref = activeSection.group === "serviceDetails" && servicePreviewSlug ? `/services/${servicePreviewSlug}` : activeSection.group === "servicesPage" ? "/services" : activeSection.group === "projectsPage" ? "/projects" : "/home";
 
   return <div className="min-h-screen bg-background text-foreground">
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur md:px-8">
