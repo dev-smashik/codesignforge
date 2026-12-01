@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { ImmersiveMotionCTA } from "@/components/home/immersive-motion-cta";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
+import { StepStack, type Step } from "@/components/ui/step-stack";
 import type { SiteContent } from "@/lib/site-content";
 import { getServiceDetailCopy, type ServiceRecord } from "@/lib/service-detail-content";
 import { ServiceContact, ServiceFaq, ServiceFooter } from "@/components/services/service-page";
@@ -95,61 +96,35 @@ function ServiceDesignCards({ heading, cards }: { heading: string; cards: { titl
 }
 
 function ServiceTimeline({ heading, description, steps }: { heading: string; description: string; steps: { title: string; description: string }[] }) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [activeStep, setActiveStep] = useState(0);
+  const stackSteps: Step[] = steps.map((step, index) => ({
+    label: `Step ${index + 1} of ${steps.length}: ${step.title}. ${step.description}`,
+    content: <div className="service-process-step-card">
+      <span className="service-process-step-number">{String(index + 1).padStart(2, "0")}</span>
+      <span className="service-process-step-title">{step.title}</span>
+      <span className="service-process-step-description">{step.description}</span>
+      <span className="service-process-step-progress">
+        {steps.map((_, progressIndex) => <span key={progressIndex} style={{ background: progressIndex <= index ? "var(--step-accent, #0a45ff)" : "var(--step-track, rgba(10,10,11,.12))" }} />)}
+      </span>
+    </div>,
+  }));
 
-  useEffect(() => {
-    let scheduled = false;
-    const updateActiveStep = () => {
-      if (scheduled) return;
-      scheduled = true;
-      window.requestAnimationFrame(() => {
-        scheduled = false;
-        const section = sectionRef.current;
-        if (!section || !steps.length) return;
-        const travel = Math.max(1, section.offsetHeight - window.innerHeight);
-        const progress = Math.min(1, Math.max(0, -section.getBoundingClientRect().top / travel));
-        const nextStep = Math.min(steps.length - 1, Math.floor(progress * steps.length));
-        setActiveStep((current) => current === nextStep ? current : nextStep);
-      });
-    };
-
-    updateActiveStep();
-    window.addEventListener("scroll", updateActiveStep, { passive: true });
-    window.addEventListener("resize", updateActiveStep);
-    return () => {
-      window.removeEventListener("scroll", updateActiveStep);
-      window.removeEventListener("resize", updateActiveStep);
-    };
-  }, [steps.length]);
-
-  const markerPoints = [[31, 6], [46, 19], [58, 35], [61, 51], [70, 68], [78, 84]];
-  const marker = markerPoints[Math.min(activeStep, markerPoints.length - 1)];
-
-  return <section ref={sectionRef} className="service-detail-timeline" aria-labelledby="service-timeline-heading">
-    <div className="service-detail-timeline-sticky">
-      <div className="service-detail-timeline-layout">
-        <div className="service-detail-timeline-art" aria-hidden="true">
-          <Image className="service-detail-timeline-base" src="/assets/service-details/timeline-right-ribbon.svg" alt="" width={1323} height={1024} />
-          <Image className="service-detail-timeline-outer" src="/assets/service-details/timeline-mask.svg" alt="" width={1324} height={1296} priority />
-          <Image className="service-detail-timeline-inner" src="/assets/service-details/timeline-gradient.svg" alt="" width={852} height={835} />
-          <Image className="service-detail-timeline-stroke" src="/assets/service-details/timeline-star.svg" alt="" width={1324} height={1297} />
-        </div>
-        <div className="service-detail-timeline-steps">
-          {steps.map((step, index) => <article className={`service-detail-timeline-step step-${index + 1}${activeStep === index ? " is-active" : ""}`} key={step.title} aria-current={activeStep === index ? "step" : undefined}>
-            <Image src="/assets/service-details/timeline-left-ribbon.svg" alt="" width={24} height={24} />
-            <div><h3>{step.title}</h3><p>{step.description}</p></div>
-          </article>)}
-        </div>
-        <div className="service-detail-timeline-intro">
-          <h2 id="service-timeline-heading">{heading}</h2>
-          <p>{description}</p>
-          <a href="/home#contact">Booking a Call <span aria-hidden="true">↗</span></a>
-        </div>
-        <Image className="service-detail-timeline-marker" src="/assets/service-details/timeline-dot.svg" alt="" width={24} height={24} style={{ left: `${marker[0]}%`, top: `${marker[1]}%` }} aria-hidden="true" />
-      </div>
-    </div>
-  </section>;
+  return <StepStack
+    steps={stackSteps}
+    marquee={heading}
+    length={Math.max(6, steps.length)}
+    aspect={1.12}
+    radius={16}
+    tint="#0a45ff"
+    tintInk="#ffffff"
+    curl={110}
+    bounce={0.5}
+    className="service-process-stack"
+    marqueeClassName="service-process-marquee"
+  >
+    <div className="service-process-stack-backdrop" aria-hidden="true" />
+    <div className="service-process-stack-glow" aria-hidden="true" />
+    <div className="sr-only"><h2>{heading}</h2><p>{description}</p></div>
+  </StepStack>;
 }
 
 function ServiceDetailContent({ service }: { service: ServiceRecord }) {

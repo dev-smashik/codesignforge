@@ -683,6 +683,18 @@ input {
 .service-detail-timeline-intro p { display:-webkit-box;overflow:hidden;margin:0 0 20px;color:#e9e9ea;font:400 16px/1.6 var(--font-inter-tight),sans-serif;-webkit-box-orient:vertical;-webkit-line-clamp:3; }
 .service-detail-timeline-intro a { display:inline-flex;min-height:48px;align-items:center;justify-content:center;padding:12px 32px;border-radius:999px;background:#fff;color:#070707;text-decoration:none;font:500 16px/1.8 var(--font-inter-tight),sans-serif; }
 .service-detail-timeline-marker { position:absolute;z-index:2;width:24px;height:24px;transform:translate(-50%,-50%);transition:left .35s ease,top .35s ease; }
+.service-process-stack { position:relative;isolation:isolate;overflow:clip;background:#040a26;color:#fff; }
+.service-process-stack-backdrop { position:absolute;inset:0;background:#040a26; }
+.service-process-stack-glow { position:absolute;inset:-18% -20% -8%;background:radial-gradient(ellipse 58% 42% at 50% 100%,rgba(10,69,255,.4),rgba(10,69,255,.12) 50%,transparent 80%);pointer-events:none; }
+.service-process-stack [data-band] { opacity:.9; }
+.service-process-marquee { color:rgba(255,255,255,.9);font:300 clamp(5rem,13vw,13rem)/.95 var(--font-inter-tight),sans-serif;letter-spacing:-.045em; }
+.service-process-stack [data-deck] { z-index:2; }
+.service-process-step-card { position:relative;display:flex;width:100%;height:100%;flex-direction:column;padding:clamp(18px,4vw,32px);border:1px solid rgba(10,10,11,.08);border-radius:var(--radius);background:var(--step-bg,#fff);color:var(--step-ink,#0a0a0b); }
+.service-process-step-number { color:var(--step-accent,#0a45ff);font:300 clamp(64px,9vw,100px)/.78 var(--font-inter-tight),sans-serif;letter-spacing:-.07em; }
+.service-process-step-title { margin-top:auto;font:500 clamp(17px,2vw,22px)/1.02 var(--font-inter-tight),sans-serif;letter-spacing:-.035em; }
+.service-process-step-description { margin-top:8px;color:var(--step-mute,#777980);font:400 clamp(12px,1.25vw,14px)/1.35 var(--font-inter-tight),sans-serif; }
+.service-process-step-progress { display:flex;gap:6px;margin-top:22px; }
+.service-process-step-progress>span { height:3px;flex:1;border-radius:999px; }
 @media(max-width:1100px) {
   .service-detail-hero-copy { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); }
   .service-detail-hero-copy h1 { font-size:clamp(42px,5vw,56px); }
