@@ -6,73 +6,31 @@ import { HomeNavbar } from "@/components/home/home-navbar";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
 import { ServiceContact, ServiceFooter } from "@/components/services/service-page";
 import type { SiteContent } from "@/lib/site-content";
-
-const filters = [
-  "All Projects",
-  "Branding",
-  "Mobile Apps",
-  "SaaS",
-  "UI/UX Design",
-  "Web Development",
-  "Webflow",
-  "Framer",
-  "Custom Software Development",
-];
-
-const featuredProjects = [
-  {
-    title: "Sellora | SaaS Sales Dashboard UI/UX Design",
-    description: "Sellora is a modern SaaS sales dashboard UI concept designed to help businesses track sales performance, manage orders, and make clearer decisions.",
-    category: "UI/UX Design",
-  },
-  {
-    title: "Employee Management Web App UI Design",
-    description: "Designed a clean and modern HRMS (Human Resource Management System) dashboard for System.erp, an all-in-one employee management platform.",
-    category: "Web Development",
-  },
-  {
-    title: "Sellora | SaaS Sales Dashboard UI/UX Design",
-    description: "Sellora is a modern SaaS sales dashboard UI concept designed to help businesses track sales performance, manage orders, and make clearer decisions.",
-    category: "UI/UX Design",
-  },
-  {
-    title: "Employee Management Web App UI Design",
-    description: "Designed a clean and modern HRMS (Human Resource Management System) dashboard for System.erp, an all-in-one employee management platform.",
-    category: "Web Development",
-  },
-];
+import { sanitizeRichTextHtml } from "@/lib/rich-text";
 
 type ProjectCard = {
+  id: string;
   title: string;
   description: string;
   category: string;
+  tags: string[];
   image?: string;
+  imageAlt: string;
 };
 
 function ProjectsPageContent() {
   const content = useSiteContent();
-  const [activeFilter, setActiveFilter] = useState("All Projects");
-  const [showMore, setShowMore] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const page = content.projectsPage;
+  const allProjectsFilter = page.filters[0] ?? "All Projects";
+  const selectedFilter = activeFilter ?? allProjectsFilter;
 
   const projects = useMemo<ProjectCard[]>(() => {
-    const extraProjects = showMore
-      ? content.caseStudies.items.map((project) => ({
-          title: project.title,
-          description: project.results.join(" · "),
-          category: project.category,
-          image: project.image,
-        }))
-      : [];
-    const allProjects = [...featuredProjects, ...extraProjects];
-    if (activeFilter === "All Projects") return allProjects;
-    return allProjects.filter((project) => {
-      const searchable = `${project.title} ${project.description} ${project.category}`.toLowerCase();
-      if (activeFilter === "SaaS") return searchable.includes("saas") || searchable.includes("sales dashboard");
-      if (activeFilter === "Mobile Apps") return searchable.includes("mobile app");
-      if (activeFilter === "Custom Software Development") return searchable.includes("software") || searchable.includes("automation");
-      return searchable.includes(activeFilter.toLowerCase());
-    });
-  }, [activeFilter, content.caseStudies.items, showMore]);
+    if (selectedFilter === allProjectsFilter) return page.items;
+    return page.items.filter((project) => [project.title, project.category, project.description.replace(/<[^>]*>/g, " "), ...project.tags].join(" ").toLowerCase().includes(selectedFilter.toLowerCase()));
+  }, [allProjectsFilter, page.items, selectedFilter]);
+  const visibleProjects = showAll ? projects : projects.slice(0, 4);
 
   return (
     <>
@@ -83,16 +41,16 @@ function ProjectsPageContent() {
             <div className="projects-intro">
               <div className="projects-intro-copy">
                 <div>
-                  <h1 id="projects-title">Our Work Speaks for Itself.</h1>
-                  <p>Explore a selection of digital products, brands, and experiences we&apos;ve brought to life through thoughtful design, strategic thinking, and modern engineering.</p>
+                  <h1 id="projects-title">{page.heading}</h1>
+                  <p>{page.description}</p>
                 </div>
                 <div className="projects-hero-actions">
-                  <a className="projects-primary-action" href="/home#contact">
-                    <span>Book a free strategy call</span>
+                  <a className="projects-primary-action" href={page.actionHref}>
+                    <span>{page.action}</span>
                     <Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
                   </a>
                   <span className="projects-action-divider" aria-hidden="true" />
-                  <div className="projects-stat"><strong>10+</strong><span>Product Launched</span></div>
+                  <div className="projects-stat"><strong>{page.statValue}</strong><span>{page.statLabel}</span></div>
                 </div>
               </div>
               {content.video.src ? (
@@ -105,12 +63,12 @@ function ProjectsPageContent() {
 
           <section className="projects-listing" aria-label="Project gallery">
             <div className="projects-filter-list" role="group" aria-label="Filter projects">
-              {filters.map((filter) => (
+              {page.filters.map((filter) => (
                 <button
-                  aria-pressed={activeFilter === filter}
-                  className={activeFilter === filter ? "is-active" : ""}
+                  aria-pressed={selectedFilter === filter}
+                  className={selectedFilter === filter ? "is-active" : ""}
                   key={filter}
-                  onClick={() => setActiveFilter(filter)}
+                  onClick={() => { setActiveFilter(filter); setShowAll(false); }}
                   type="button"
                 >
                   {filter}
@@ -120,28 +78,28 @@ function ProjectsPageContent() {
 
             {projects.length ? (
               <div className="projects-grid">
-                {projects.map((project, index) => (
-                  <article className="projects-card" key={`${project.title}-${project.category}-${index}`}>
+                {visibleProjects.map((project: ProjectCard) => (
+                  <article className="projects-card" key={project.id}>
                     {project.image ? (
-                      <div className="projects-card-image"><Image src={project.image} alt={project.title} width={632} height={312} /></div>
+                      <div className="projects-card-image"><Image src={project.image} alt={project.imageAlt || project.title} width={632} height={312} /></div>
                     ) : (
-                      <div className="projects-card-image" role="img" aria-label={`${project.title} preview`} />
+                      <div className="projects-card-image" role="img" aria-label={project.imageAlt || `${project.title} preview`} />
                     )}
                     <div className="projects-card-copy">
                       <h2>{project.title}</h2>
-                      <p>{project.description}</p>
-                      <span className="projects-card-category">{project.category}</span>
+                      <div className="projects-card-description" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
+                      <div className="projects-card-tags">{(project.tags.length ? project.tags : [project.category]).map((tag) => <span className="projects-card-category" key={tag}>{tag}</span>)}</div>
                     </div>
                   </article>
                 ))}
               </div>
             ) : (
-              <p className="projects-empty">More projects in this category are coming soon.</p>
+              <p className="projects-empty">{page.emptyMessage}</p>
             )}
 
-            {!showMore && activeFilter === "All Projects" && (
-              <button className="projects-show-more" onClick={() => setShowMore(true)} type="button">
-                <span>Show More</span>
+            {!showAll && projects.length > visibleProjects.length && (
+              <button className="projects-show-more" onClick={() => setShowAll(true)} type="button">
+                <span>{page.showMore}</span>
                 <Image src="/assets/case-studies/1e04d.svg" alt="" width={16} height={16} />
               </button>
             )}

@@ -32,6 +32,9 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
     { id: "servicePage.contact", label: "Contact & form", path: ["servicePage", "contact"], group: "servicesPage" },
     { id: "servicePage.footer", label: "Footer", path: ["servicePage", "footer"], group: "servicesPage", allowImageUpload: true },
   ] },
+  { id: "projectsPage", label: "Projects", sections: [
+    { id: "projectsPage.gallery", label: "Project gallery", path: ["projectsPage"], group: "projectsPage" },
+  ] },
   { id: "other", label: "Other", sections: [
     { id: "navigation", label: "Navigation", path: ["navigation"], group: "other" },
     { id: "seo", label: "SEO & page settings", path: ["seo"], group: "other" },
@@ -133,6 +136,129 @@ function ImageUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: 
   </div>;
 }
 
+const projectTagPresets = ["Branding", "Mobile Apps", "SaaS", "UI/UX Design", "Web Development", "Webflow", "Framer", "Custom Software Development"];
+
+function RichTextEditor({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const editorRef = useRef<HTMLDivElement>(null);
+  const format = (command: string, commandValue?: string) => {
+    editorRef.current?.focus();
+    document.execCommand(command, false, commandValue);
+  };
+  const toolbarButton = (label: string, command: string, commandValue?: string) => <button key={label} type="button" title={label} aria-label={label} onMouseDown={(event) => event.preventDefault()} onClick={() => format(command, commandValue)} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">{label}</button>;
+
+  return <div className="overflow-hidden rounded-lg border border-input bg-background shadow-sm focus-within:ring-2 focus-within:ring-ring">
+    <div role="toolbar" aria-label="Description formatting" className="flex flex-wrap gap-1.5 border-b border-border bg-muted/30 p-2">
+      {toolbarButton("B", "bold")}{toolbarButton("I", "italic")}{toolbarButton("U", "underline")}{toolbarButton("S̶", "strikeThrough")}
+      {toolbarButton("Paragraph", "formatBlock", "<p>")}{toolbarButton("H2", "formatBlock", "<h2>")}{toolbarButton("H3", "formatBlock", "<h3>")}
+      {toolbarButton("• List", "insertUnorderedList")}{toolbarButton("1. List", "insertOrderedList")}{toolbarButton("Quote", "formatBlock", "<blockquote>")}
+      {toolbarButton("Undo", "undo")}{toolbarButton("Redo", "redo")}{toolbarButton("Clear format", "removeFormat")}
+      <button type="button" title="Add link" aria-label="Add link" onMouseDown={(event) => event.preventDefault()} onClick={() => { const href = window.prompt("Link URL"); if (href) format("createLink", href); }} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Link</button>
+    </div>
+    <div
+      ref={editorRef}
+      className="admin-rich-editor min-h-48 px-4 py-3 text-sm leading-6 outline-none"
+      contentEditable
+      suppressContentEditableWarning
+      dangerouslySetInnerHTML={{ __html: value }}
+      onBlur={(event) => onChange(event.currentTarget.innerHTML)}
+      aria-label="Project description rich text editor"
+    />
+  </div>;
+}
+
+function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: JsonValue; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; onImageDeleted: (src: string) => void }) {
+  const data = isObject(value) ? value : {};
+  const filters = Array.isArray(data.filters) ? data.filters.filter((item): item is string => typeof item === "string") : [];
+  const projects = Array.isArray(data.items) ? data.items.filter(isObject) : [];
+  const [newFilter, setNewFilter] = useState("");
+
+  const update = (key: string, nextValue: JsonValue) => onChange([...path, key], nextValue);
+  const addFilter = (filter: string) => {
+    const clean = filter.trim();
+    if (!clean || filters.some((item) => item.toLowerCase() === clean.toLowerCase())) return;
+    update("filters", [filters[0] ?? "All Projects", ...filters.slice(1), clean]);
+    setNewFilter("");
+  };
+  const addProject = () => update("items", [...projects, {
+    id: globalThis.crypto?.randomUUID?.() ?? `project-${Date.now()}`,
+    title: "New project",
+    description: "<p>Write a project description. Select text and use the toolbar to format it.</p>",
+    category: "UI/UX Design",
+    tags: ["UI/UX Design"],
+    image: "",
+    imageAlt: "New project preview",
+  }]);
+  const moveProject = (index: number, delta: number) => {
+    const nextIndex = index + delta;
+    if (nextIndex < 0 || nextIndex >= projects.length) return;
+    const nextProjects = [...projects];
+    [nextProjects[index], nextProjects[nextIndex]] = [nextProjects[nextIndex], nextProjects[index]];
+    update("items", nextProjects);
+  };
+
+  return <div className="space-y-8">
+    <section className="space-y-4 rounded-lg border border-border p-4 md:p-5">
+      <div><h3 className="font-semibold">Page intro and controls</h3><p className="mt-1 text-xs text-muted-foreground">Edit the projects page heading, CTA, filters, and empty state.</p></div>
+      <div className="grid gap-4 sm:grid-cols-2"><label className="block text-sm font-medium">SEO title<input className={inputClass} value={String(data.metaTitle ?? "")} onChange={(event) => update("metaTitle", event.target.value)} /></label><label className="block text-sm font-medium">SEO description<input className={inputClass} value={String(data.metaDescription ?? "")} onChange={(event) => update("metaDescription", event.target.value)} /></label></div>
+      <label className="block text-sm font-medium">Heading<input className={inputClass} value={String(data.heading ?? "")} onChange={(event) => update("heading", event.target.value)} /></label>
+      <label className="block text-sm font-medium">Intro description<textarea className={`${inputClass} min-h-24 resize-y`} value={String(data.description ?? "")} onChange={(event) => update("description", event.target.value)} /></label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block text-sm font-medium">Primary action label<input className={inputClass} value={String(data.action ?? "")} onChange={(event) => update("action", event.target.value)} /></label>
+          <label className="block text-sm font-medium">Primary action link<input className={inputClass} value={String(data.actionHref ?? "")} onChange={(event) => update("actionHref", event.target.value)} placeholder="/home#contact" /></label>
+        <label className="block text-sm font-medium">Show more label<input className={inputClass} value={String(data.showMore ?? "")} onChange={(event) => update("showMore", event.target.value)} /></label>
+        <label className="block text-sm font-medium">Statistic value<input className={inputClass} value={String(data.statValue ?? "")} onChange={(event) => update("statValue", event.target.value)} /></label>
+        <label className="block text-sm font-medium">Statistic label<input className={inputClass} value={String(data.statLabel ?? "")} onChange={(event) => update("statLabel", event.target.value)} /></label>
+      </div>
+      <label className="block text-sm font-medium">Empty-filter message<input className={inputClass} value={String(data.emptyMessage ?? "")} onChange={(event) => update("emptyMessage", event.target.value)} /></label>
+      <div className="space-y-3">
+        <div><h4 className="text-sm font-semibold">Project filters</h4><p className="mt-1 text-xs text-muted-foreground">These are shown on the public page and filter cards by their tags, category, or text.</p></div>
+        <label className="block text-sm font-medium">All projects filter label<input className={inputClass} value={filters[0] ?? "All Projects"} onChange={(event) => update("filters", [event.target.value, ...filters.slice(1)])} /></label>
+        <div className="flex flex-wrap gap-2">{filters.slice(1).map((filter, index) => { const filterIndex = index + 1; return <div key={`${filter}-${filterIndex}`} className="flex items-center gap-2 rounded-full border border-border bg-muted/25 py-1 pl-3 pr-1.5"><input aria-label={`Filter ${filterIndex + 1}`} className="w-36 bg-transparent text-sm outline-none" value={filter} onChange={(event) => update("filters", filters.map((item, i) => i === filterIndex ? event.target.value : item))} /><button type="button" className="rounded-full px-2 py-0.5 text-sm text-destructive hover:bg-destructive/10" aria-label={`Remove ${filter} filter`} onClick={() => update("filters", filters.filter((_, i) => i !== filterIndex))}>×</button></div>; })}</div>
+        <div className="flex max-w-lg gap-2"><input className={inputClass} value={newFilter} onChange={(event) => setNewFilter(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addFilter(newFilter); } }} placeholder="Add a filter" /><button type="button" onClick={() => addFilter(newFilter)} className="mt-1.5 shrink-0 rounded-md border border-border px-3 text-sm font-medium hover:bg-accent">Add filter</button></div>
+      </div>
+    </section>
+
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3"><div><h3 className="font-semibold">Projects ({projects.length})</h3><p className="mt-1 text-xs text-muted-foreground">Create, edit, reorder, and delete the cards shown on the public Projects page.</p></div><button type="button" onClick={addProject} className="rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">Add project</button></div>
+      {projects.map((project, index) => {
+        const projectPath = [...path, "items", index];
+        const tags = Array.isArray(project.tags) ? project.tags.filter((tag): tag is string => typeof tag === "string") : [];
+        const setProject = (key: string, nextValue: JsonValue) => onChange([...projectPath, key], nextValue);
+        const addTag = (tag: string) => { const clean = tag.trim(); if (clean && !tags.some((item) => item.toLowerCase() === clean.toLowerCase())) setProject("tags", [...tags, clean]); };
+        const deleteProject = () => {
+          if (!window.confirm(`Delete “${String(project.title ?? "this project")}”? Save changes to publish the deletion.`)) return;
+          onChange([...path, "items"], projects.filter((_, projectIndex) => projectIndex !== index));
+        };
+        return <article key={String(project.id ?? index)} className="space-y-5 rounded-xl border border-border bg-card p-4 shadow-sm md:p-5">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3"><div className="flex items-center gap-3"><span className="grid size-8 place-items-center rounded-full bg-muted text-xs font-semibold">{String(index + 1).padStart(2, "0")}</span><div><h4 className="font-semibold">{String(project.title ?? "Untitled project")}</h4><p className="text-xs text-muted-foreground">Project card content · use arrows to change its display order</p></div></div><div className="flex items-center gap-2"><button type="button" aria-label={`Move ${String(project.title ?? "project")} up`} disabled={index === 0} onClick={() => moveProject(index, -1)} className="rounded-md border border-border px-2.5 py-1.5 text-sm hover:bg-accent disabled:opacity-40">↑</button><button type="button" aria-label={`Move ${String(project.title ?? "project")} down`} disabled={index === projects.length - 1} onClick={() => moveProject(index, 1)} className="rounded-md border border-border px-2.5 py-1.5 text-sm hover:bg-accent disabled:opacity-40">↓</button><button type="button" onClick={deleteProject} className="rounded-md border border-destructive/40 px-3 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10">Delete project</button></div></header>
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className="block text-sm font-medium">Project title<input className={inputClass} value={String(project.title ?? "")} onChange={(event) => setProject("title", event.target.value)} /></label>
+            <label className="block text-sm font-medium">Category<input className={inputClass} value={String(project.category ?? "")} onChange={(event) => setProject("category", event.target.value)} placeholder="e.g. UI/UX Design" /></label>
+          </div>
+          <label className="block text-sm font-medium">Project image alt text<input className={inputClass} value={String(project.imageAlt ?? "")} onChange={(event) => setProject("imageAlt", event.target.value)} /></label>
+          <div><p className="text-sm font-medium">Project image</p><ImageUpload src={String(project.image ?? "")} onUploaded={(src) => setProject("image", src)} onDeleted={(src, deleted) => { if (deleted) onImageDeleted(src); else setProject("image", ""); }} /></div>
+          <div className="space-y-2"><div><p className="text-sm font-medium">Description</p><p className="mt-1 text-xs text-muted-foreground">Select any text to format it. Formatting is saved when you leave the editor, then click Save changes.</p></div><RichTextEditor key={String(project.id ?? index)} value={String(project.description ?? "")} onChange={(html) => setProject("description", html)} /></div>
+          <div className="space-y-3 rounded-lg border border-border/70 p-3">
+            <div><p className="text-sm font-medium">Tags</p><p className="mt-1 text-xs text-muted-foreground">Add preset tags or create your own. Tags also control which filter categories find this project.</p></div>
+            <div className="flex flex-wrap gap-2">{tags.map((tag) => <span key={tag} className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-medium">{tag}<button type="button" onClick={() => setProject("tags", tags.filter((item) => item !== tag))} className="rounded-full px-1 text-base leading-none text-muted-foreground hover:text-destructive" aria-label={`Remove ${tag} tag`}>×</button></span>)}{!tags.length && <span className="text-xs text-muted-foreground">No tags added.</span>}</div>
+            <div className="flex flex-wrap gap-2">
+              <select aria-label="Choose a preset tag" defaultValue="" className="rounded-md border border-input bg-background px-3 py-2 text-sm" onChange={(event) => { if (event.target.value) addTag(event.target.value); event.target.value = ""; }}><option value="">Add preset tag…</option>{projectTagPresets.filter((tag) => !tags.some((current) => current.toLowerCase() === tag.toLowerCase())).map((tag) => <option value={tag} key={tag}>{tag}</option>)}</select>
+              <CustomTagInput onAdd={addTag} />
+            </div>
+          </div>
+        </article>;
+      })}
+      {!projects.length && <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No project cards yet. Add a project to start building the gallery.</div>}
+    </section>
+  </div>;
+}
+
+function CustomTagInput({ onAdd }: { onAdd: (tag: string) => void }) {
+  const [tag, setTag] = useState("");
+  const submit = () => { if (!tag.trim()) return; onAdd(tag); setTag(""); };
+  return <div className="flex gap-2"><input className="min-w-0 rounded-md border border-input bg-background px-3 py-2 text-sm" aria-label="Custom tag" placeholder="Custom tag" value={tag} onChange={(event) => setTag(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); submit(); } }} /><button type="button" onClick={submit} className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Add tag</button></div>;
+}
+
 function FieldEditor({ value, path, onChange, onRemove, allowImageUpload = false, onImageDeleted }: { value: JsonValue; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; onRemove?: () => void; allowImageUpload?: boolean; onImageDeleted?: (src: string) => void }) {
   const key = String(path[path.length - 1] ?? "Content");
   if (Array.isArray(value)) {
@@ -228,7 +354,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
   return <div className="min-h-screen bg-background text-foreground">
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur md:px-8">
       <div className="flex items-center gap-3"><div className="grid size-9 place-items-center rounded-lg bg-primary font-bold text-primary-foreground">CF</div><div><p className="text-sm font-semibold">CoDesign Forge</p><p className="text-xs text-muted-foreground">Website content</p></div></div>
-      <div className="flex items-center gap-2"><a className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" href={activeSection.group === "servicesPage" ? "/services" : "/home"} target="_blank" rel="noreferrer">Preview site ↗</a><button className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" onClick={logout}>Sign out</button></div>
+      <div className="flex items-center gap-2"><a className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" href={activeSection.group === "servicesPage" ? "/services" : activeSection.group === "projectsPage" ? "/projects" : "/home"} target="_blank" rel="noreferrer">Preview site ↗</a><button className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" onClick={logout}>Sign out</button></div>
     </header>
     <div className="mx-auto grid max-w-[1440px] gap-6 p-4 md:grid-cols-[240px_minmax(0,1fr)] md:p-8">
       <aside className="space-y-4 md:sticky md:top-24 md:h-[calc(100vh-7rem)] md:overflow-auto">
@@ -246,7 +372,9 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
         {status && <div role="status" className={`mb-4 rounded-lg border px-4 py-3 text-sm ${status.includes("saved") || status.includes("deleted") ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700" : status.includes("Unsaved") ? "border-amber-500/30 bg-amber-500/10 text-amber-700" : "border-destructive/30 bg-destructive/10 text-destructive"}`}>{status}</div>}
         <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 flex items-center justify-between border-b border-border pb-4"><div><h2 className="text-base font-semibold">{activeSection.label}</h2><p className="mt-1 text-sm text-muted-foreground">Update this section’s published content.</p></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">Live content</span></div>
           {activeSection.id === "video" && isObject(content) && <VideoUpload src={String((content.video as Record<string, JsonValue>)?.src ?? "")} onUploaded={(src) => updateAtPath(["video", "src"], src)} onDeleted={() => updateAtPath(["video", "src"], "")} />}
-          <div className="space-y-5">{activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload={Boolean(activeSection.allowImageUpload)} onImageDeleted={clearDeletedImageReferences} />}</div>
+          <div className="space-y-5">{activeSection.id === "projectsPage.gallery"
+            ? <ProjectPageEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
+            : activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload={Boolean(activeSection.allowImageUpload)} onImageDeleted={clearDeletedImageReferences} />}</div>
         </section>
         <p className="mt-4 text-xs text-muted-foreground">{savedAt ? `Last saved ${new Date(savedAt).toLocaleString()}` : "Content will be saved to the website database."}</p>
       </main>
