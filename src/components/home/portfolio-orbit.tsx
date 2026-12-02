@@ -195,7 +195,7 @@ export function PortfolioOrbit() {
           {projects.map((project, index) => (
             <article className="portfolio-arc-card" data-portfolio-card key={`${project.src}-${index}`}>
               <Image src={project.src} alt={project.alt} fill sizes="(max-width: 760px) 82vw, 600px" draggable={false} />
-              <a className="portfolio-arc-link" href="#case-studies">
+              <a className="portfolio-arc-link" href="/projects">
                 <span>{content.portfolio.cardAction}</span>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.487 16.735 10.787 21.303 10.99L21.75 11V13C16.931 13 13.75 16.416 13.75 19.5H11.75C11.75 17 13.136 14.606 15.368 13H2.25V11H15.368C13.136 9.394 11.75 7.001 11.75 4.5h2Z" fill="currentColor" /></svg>
               </a>

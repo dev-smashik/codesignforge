@@ -151,7 +151,7 @@ const faqItems = [
 ];
 
 function ArrowButton({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
-  return <a className={`forge-button${light ? " forge-button-light" : ""}`} href="#contact"><span>{children}</span><span className="button-arrow" aria-hidden="true">↗</span><span className="button-arrow button-arrow-copy" aria-hidden="true">↗</span><AnimatedLightStroke /></a>;
+  return <a className={`forge-button${light ? " forge-button-light" : ""}`} href="/projects"><span>{children}</span><span className="button-arrow" aria-hidden="true">↗</span><span className="button-arrow button-arrow-copy" aria-hidden="true">↗</span><AnimatedLightStroke /></a>;
 }
 
 function AboutAction({ label }: { label: string }) {
@@ -306,7 +306,7 @@ function CaseStudiesSection() {
           </article>
         ))}
       </div>
-      <a className="case-show-more-mobile" href="#contact">
+      <a className="case-show-more-mobile" href="/projects">
         <span>{content.caseStudies.showMore}</span>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="currentColor" /></svg>
       </a>
