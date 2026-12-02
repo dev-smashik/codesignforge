@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { SiteContent } from "@/lib/site-content";
+import { defaultProjectOverview, projectOverviewFontOptions } from "@/lib/project-overview";
 import { getServiceDetailCopy, serviceSlug, type ServiceDetailCopy, type ServiceRecord } from "@/lib/service-detail-content";
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
@@ -40,7 +41,7 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
     { id: "servicePage.caseStudies", label: "Featured case study", path: ["servicePage", "caseStudies"], group: "serviceDetails", allowImageUpload: true },
   ] },
   { id: "projectsPage", label: "Projects", sections: [
-    { id: "projectsPage.gallery", label: "Project gallery", path: ["projectsPage"], group: "projectsPage" },
+    { id: "projectsPage.gallery", label: "Project overview & gallery", path: ["projectsPage"], group: "projectsPage", allowImageUpload: true },
   ] },
   { id: "other", label: "Other", sections: [
     { id: "navigation", label: "Navigation", path: ["navigation"], group: "other" },
@@ -147,20 +148,59 @@ const projectTagPresets = ["Branding", "Mobile Apps", "SaaS", "UI/UX Design", "W
 
 function RichTextEditor({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const editorRef = useRef<HTMLDivElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const savedRange = useRef<Range | null>(null);
+  const [imageStatus, setImageStatus] = useState("");
   const format = (command: string, commandValue?: string) => {
     editorRef.current?.focus();
     document.execCommand(command, false, commandValue);
   };
   const toolbarButton = (label: string, command: string, commandValue?: string) => <button key={label} type="button" title={label} aria-label={label} onMouseDown={(event) => event.preventDefault()} onClick={() => format(command, commandValue)} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">{label}</button>;
+  const uploadAndInsertImage = async (file?: File) => {
+    if (!file) return;
+    setImageStatus("Uploading image…");
+    const form = new FormData(); form.set("image", file);
+    try {
+      const response = await fetch("/api/admin/image", { method: "POST", body: form });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Image upload failed.");
+      const editor = editorRef.current;
+      if (!editor) throw new Error("The text editor is no longer available.");
+      editor.focus();
+      const selection = window.getSelection();
+      if (savedRange.current && selection) {
+        selection.removeAllRanges();
+        selection.addRange(savedRange.current);
+      }
+      const safeSrc = String(result.src).replaceAll("&", "&amp;").replaceAll('"', "&quot;");
+      document.execCommand("insertHTML", false, `<img src="${safeSrc}" alt="${file.name.replace(/[<>"&]/g, " ")}" style="max-width:100%;height:auto">`);
+      onChange(editor.innerHTML);
+      setImageStatus(`${result.fileName} inserted. Save changes to publish it.`);
+    } catch (error) {
+      setImageStatus(error instanceof Error ? error.message : "Image upload failed.");
+    }
+  };
+  const openImagePicker = () => {
+    editorRef.current?.focus();
+    const selection = window.getSelection();
+    savedRange.current = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+    imageInputRef.current?.click();
+  };
 
   return <div className="overflow-hidden rounded-lg border border-input bg-background shadow-sm focus-within:ring-2 focus-within:ring-ring">
     <div role="toolbar" aria-label="Description formatting" className="flex flex-wrap gap-1.5 border-b border-border bg-muted/30 p-2">
       {toolbarButton("B", "bold")}{toolbarButton("I", "italic")}{toolbarButton("U", "underline")}{toolbarButton("S̶", "strikeThrough")}
       {toolbarButton("Paragraph", "formatBlock", "<p>")}{toolbarButton("H2", "formatBlock", "<h2>")}{toolbarButton("H3", "formatBlock", "<h3>")}
       {toolbarButton("• List", "insertUnorderedList")}{toolbarButton("1. List", "insertOrderedList")}{toolbarButton("Quote", "formatBlock", "<blockquote>")}
+      {toolbarButton("Align left", "justifyLeft")}{toolbarButton("Center", "justifyCenter")}{toolbarButton("Align right", "justifyRight")}
       {toolbarButton("Undo", "undo")}{toolbarButton("Redo", "redo")}{toolbarButton("Clear format", "removeFormat")}
       <button type="button" title="Add link" aria-label="Add link" onMouseDown={(event) => event.preventDefault()} onClick={() => { const href = window.prompt("Link URL"); if (href) format("createLink", href); }} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Link</button>
+      <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent" title="Text color">Text color<input aria-label="Text color" type="color" className="size-4 cursor-pointer border-0 bg-transparent p-0" onMouseDown={(event) => event.preventDefault()} onChange={(event) => format("foreColor", event.target.value)} /></label>
+      <select aria-label="Text size" title="Text size" defaultValue="4" onMouseDown={(event) => event.preventDefault()} onChange={(event) => format("fontSize", event.target.value)} className="rounded-md border border-border bg-background px-2 py-1 text-xs"><option value="2">Small</option><option value="3">Normal</option><option value="4">Large</option><option value="5">X-Large</option><option value="6">Huge</option></select>
+      <button type="button" title="Insert image" onMouseDown={(event) => event.preventDefault()} onClick={openImagePicker} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Insert image</button>
+      <input ref={imageInputRef} className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => { void uploadAndInsertImage(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} />
     </div>
+    {imageStatus && <p role="status" className={`border-b border-border px-3 py-2 text-xs ${imageStatus.includes("inserted") ? "text-emerald-600" : imageStatus.includes("Uploading") ? "text-muted-foreground" : "text-destructive"}`}>{imageStatus}</p>}
     <div
       ref={editorRef}
       className="admin-rich-editor min-h-48 px-4 py-3 text-sm leading-6 outline-none"
@@ -173,12 +213,58 @@ function RichTextEditor({ value, onChange }: { value: string; onChange: (value: 
   </div>;
 }
 
+function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted }: { project: { [key: string]: JsonValue }; projectPath: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; onImageDeleted: (src: string) => void }) {
+  const baseOverview = defaultProjectOverview as unknown as { [key: string]: JsonValue };
+  const overview = { ...baseOverview, ...(isObject(project.overview) ? project.overview : {}) };
+  const blocks = Array.isArray(overview.blocks) ? overview.blocks.filter(isObject) : [];
+  const setOverview = (key: string, nextValue: JsonValue) => onChange([...projectPath, "overview"], { ...overview, [key]: nextValue });
+  const updateBlock = (index: number, key: string, nextValue: JsonValue) => setOverview("blocks", blocks.map((block, blockIndex) => blockIndex === index ? { ...block, [key]: nextValue } : block));
+  const moveBlock = (index: number, delta: number) => {
+    const target = index + delta;
+    if (target < 0 || target >= blocks.length) return;
+    const next = [...blocks]; [next[index], next[target]] = [next[target], next[index]];
+    setOverview("blocks", next);
+  };
+  const addBlock = () => setOverview("blocks", [...blocks, { id: `block-${crypto.randomUUID()}`, heading: "New section", body: "<p>Write your project story here.</p>", image: "", imageAlt: "", layout: "image" }]);
+
+  return <section className="space-y-5 rounded-xl border-2 border-primary/20 bg-primary/[0.025] p-4 md:p-5">
+    <div><h4 className="text-base font-semibold">Project Overview page</h4><p className="mt-1 text-xs leading-5 text-muted-foreground">Edit the case-study details shown when visitors open this project. Upload screenshots, build rich text sections, and add a Behance link.</p></div>
+    <div className="grid gap-4 sm:grid-cols-2">
+      <label className="block text-sm font-medium">Page URL slug<input className={inputClass} value={String(project.slug ?? project.id ?? "")} onChange={(event) => onChange([...projectPath, "slug"], event.target.value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, ""))} placeholder="my-project-case-study" /></label>
+      <label className="block text-sm font-medium">Behance or live project URL<input className={inputClass} type="url" value={String(overview.behanceUrl ?? "")} onChange={(event) => setOverview("behanceUrl", event.target.value)} placeholder="https://www.behance.net/gallery/…" /></label>
+      <label className="block text-sm font-medium">Client / project name<input className={inputClass} value={String(overview.client ?? "")} onChange={(event) => setOverview("client", event.target.value)} /></label>
+      <label className="block text-sm font-medium">Duration<input className={inputClass} value={String(overview.duration ?? "")} onChange={(event) => setOverview("duration", event.target.value)} placeholder="12 weeks" /></label>
+      <label className="block text-sm font-medium">Industry<input className={inputClass} value={String(overview.industry ?? "")} onChange={(event) => setOverview("industry", event.target.value)} /></label>
+      <label className="block text-sm font-medium">Tools<input className={inputClass} value={String(overview.tools ?? "")} onChange={(event) => setOverview("tools", event.target.value)} placeholder="Figma, FigJam, Illustrator" /></label>
+    </div>
+    <div><p className="text-sm font-medium">Overview cover image</p><ImageUpload src={String(overview.heroImage ?? "")} onUploaded={(src) => setOverview("heroImage", src)} onDeleted={(src, deleted) => { if (deleted) onImageDeleted(src); else setOverview("heroImage", ""); }} /></div>
+    <label className="block text-sm font-medium">Cover image alt text<input className={inputClass} value={String(overview.heroImageAlt ?? "")} onChange={(event) => setOverview("heroImageAlt", event.target.value)} /></label>
+    <div className="space-y-3 rounded-lg border border-border bg-background p-3">
+      <div><h5 className="text-sm font-semibold">Google Fonts</h5><p className="mt-1 text-xs text-muted-foreground">Choose a Google Font or enter another family name from fonts.google.com. The public overview loads the selected families.</p></div>
+      {(["headingFont", "bodyFont"] as const).map((fontKey) => <label key={fontKey} className="block text-sm font-medium">{fontKey === "headingFont" ? "Heading font" : "Body font"}<input list={`project-google-fonts-${fontKey}`} className={inputClass} value={String(overview[fontKey] ?? "Inter Tight")} onChange={(event) => setOverview(fontKey, event.target.value)} placeholder="Type a Google Font name" /><datalist id={`project-google-fonts-${fontKey}`}>{projectOverviewFontOptions.map((font) => <option value={font} key={font} />)}</datalist></label>)}
+    </div>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3"><div><h5 className="text-sm font-semibold">Case-study content blocks ({blocks.length})</h5><p className="mt-1 text-xs text-muted-foreground">Each block can be a full-width image or a text-and-image section. Rich text supports formatting, links, colors, alignment, and uploaded images.</p></div><button type="button" onClick={addBlock} className="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">Add content block</button></div>
+      {blocks.map((block, index) => {
+        const blockTitle = String(block.heading ?? `Section ${index + 1}`) || `Section ${index + 1}`;
+        return <article key={String(block.id ?? index)} className="space-y-4 rounded-lg border border-border bg-background p-3 md:p-4">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3"><h6 className="min-w-0 flex-1 truncate text-sm font-semibold">{String(index + 1).padStart(2, "0")} · {blockTitle}</h6><div className="flex gap-2"><button type="button" aria-label={`Move ${blockTitle} up`} disabled={index === 0} onClick={() => moveBlock(index, -1)} className="rounded-md border border-border px-2.5 py-1 text-sm disabled:opacity-40">↑</button><button type="button" aria-label={`Move ${blockTitle} down`} disabled={index === blocks.length - 1} onClick={() => moveBlock(index, 1)} className="rounded-md border border-border px-2.5 py-1 text-sm disabled:opacity-40">↓</button><button type="button" onClick={() => setOverview("blocks", blocks.filter((_, i) => i !== index))} className="rounded-md border border-destructive/40 px-3 py-1 text-xs font-medium text-destructive hover:bg-destructive/10">Delete</button></div></header>
+          <div className="grid gap-4 sm:grid-cols-2"><label className="block text-sm font-medium">Section heading<input className={inputClass} value={String(block.heading ?? "")} onChange={(event) => updateBlock(index, "heading", event.target.value)} placeholder="Optional heading" /></label><label className="block text-sm font-medium">Content layout<select className={inputClass} value={String(block.layout ?? "image")} onChange={(event) => updateBlock(index, "layout", event.target.value)}><option value="image">Full-width image</option><option value="text-image">Text beside image · text first</option><option value="image-text">Text beside image · image first</option></select></label></div>
+          <div><p className="mb-2 text-sm font-medium">Section rich text</p><RichTextEditor key={String(block.id ?? index)} value={String(block.body ?? "")} onChange={(html) => updateBlock(index, "body", html)} /></div>
+          <div><p className="text-sm font-medium">Section image</p><ImageUpload src={String(block.image ?? "")} onUploaded={(src) => updateBlock(index, "image", src)} onDeleted={(src, deleted) => { if (deleted) onImageDeleted(src); else updateBlock(index, "image", ""); }} /></div>
+          <label className="block text-sm font-medium">Image alt text<input className={inputClass} value={String(block.imageAlt ?? "")} onChange={(event) => updateBlock(index, "imageAlt", event.target.value)} /></label>
+        </article>;
+      })}
+      {!blocks.length && <div className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No case-study content yet. Add a content block to build this project page.</div>}
+    </div>
+  </section>;
+}
+
 function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: JsonValue; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; onImageDeleted: (src: string) => void }) {
   const data = isObject(value) ? value : {};
   const filters = Array.isArray(data.filters) ? data.filters.filter((item): item is string => typeof item === "string") : [];
   const projects = Array.isArray(data.items) ? data.items.filter(isObject) : [];
   const [newFilter, setNewFilter] = useState("");
-  const [nextProjectId, setNextProjectId] = useState(1);
 
   const update = (key: string, nextValue: JsonValue) => onChange([...path, key], nextValue);
   const addFilter = (filter: string) => {
@@ -188,16 +274,18 @@ function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: J
     setNewFilter("");
   };
   const addProject = () => {
+    const id = `project-${crypto.randomUUID()}`;
     update("items", [...projects, {
-      id: `new-project-${nextProjectId}`,
+      id,
+      slug: id,
       title: "New project",
       description: "<p>Write a project description. Select text and use the toolbar to format it.</p>",
       category: "UI/UX Design",
       tags: ["UI/UX Design"],
       image: "",
       imageAlt: "New project preview",
+      overview: { client: "", duration: "", industry: "", tools: "", heroImage: "", heroImageAlt: "", behanceUrl: "", headingFont: "Inter Tight", bodyFont: "Inter Tight", blocks: [] },
     }]);
-    setNextProjectId((current) => current + 1);
   };
   const moveProject = (index: number, delta: number) => {
     const nextIndex = index + delta;
@@ -241,7 +329,7 @@ function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: J
           onChange([...path, "items"], projects.filter((_, projectIndex) => projectIndex !== index));
         };
         return <article key={String(project.id ?? index)} className="space-y-5 rounded-xl border border-border bg-card p-4 shadow-sm md:p-5">
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3"><div className="flex items-center gap-3"><span className="grid size-8 place-items-center rounded-full bg-muted text-xs font-semibold">{String(index + 1).padStart(2, "0")}</span><div><h4 className="font-semibold">{String(project.title ?? "Untitled project")}</h4><p className="text-xs text-muted-foreground">Project card content · use arrows to change its display order</p></div></div><div className="flex items-center gap-2"><button type="button" aria-label={`Move ${String(project.title ?? "project")} up`} disabled={index === 0} onClick={() => moveProject(index, -1)} className="rounded-md border border-border px-2.5 py-1.5 text-sm hover:bg-accent disabled:opacity-40">↑</button><button type="button" aria-label={`Move ${String(project.title ?? "project")} down`} disabled={index === projects.length - 1} onClick={() => moveProject(index, 1)} className="rounded-md border border-border px-2.5 py-1.5 text-sm hover:bg-accent disabled:opacity-40">↓</button><button type="button" onClick={deleteProject} className="rounded-md border border-destructive/40 px-3 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10">Delete project</button></div></header>
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3"><div className="flex items-center gap-3"><span className="grid size-8 place-items-center rounded-full bg-muted text-xs font-semibold">{String(index + 1).padStart(2, "0")}</span><div><h4 className="font-semibold">{String(project.title ?? "Untitled project")}</h4><p className="text-xs text-muted-foreground">Project card content · use arrows to change its display order</p></div></div><div className="flex flex-wrap items-center gap-2"><a href={`/projects/${encodeURIComponent(String(project.slug || project.id))}`} target="_blank" rel="noreferrer" className="rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-accent">Preview overview ↗</a><button type="button" aria-label={`Move ${String(project.title ?? "project")} up`} disabled={index === 0} onClick={() => moveProject(index, -1)} className="rounded-md border border-border px-2.5 py-1.5 text-sm hover:bg-accent disabled:opacity-40">↑</button><button type="button" aria-label={`Move ${String(project.title ?? "project")} down`} disabled={index === projects.length - 1} onClick={() => moveProject(index, 1)} className="rounded-md border border-border px-2.5 py-1.5 text-sm hover:bg-accent disabled:opacity-40">↓</button><button type="button" onClick={deleteProject} className="rounded-md border border-destructive/40 px-3 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10">Delete project</button></div></header>
           <div className="grid gap-4 md:grid-cols-2">
             <label className="block text-sm font-medium">Project title<input className={inputClass} value={String(project.title ?? "")} onChange={(event) => setProject("title", event.target.value)} /></label>
             <label className="block text-sm font-medium">Category<input className={inputClass} value={String(project.category ?? "")} onChange={(event) => setProject("category", event.target.value)} placeholder="e.g. UI/UX Design" /></label>
@@ -257,6 +345,7 @@ function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: J
               <CustomTagInput onAdd={addTag} />
             </div>
           </div>
+          <ProjectOverviewEditor project={project} projectPath={projectPath} onChange={onChange} onImageDeleted={onImageDeleted} />
         </article>;
       })}
       {!projects.length && <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No project cards yet. Add a project to start building the gallery.</div>}
@@ -354,6 +443,10 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
   const clearDeletedImageReferences = (src: string) => {
     const clear = (value: JsonValue): JsonValue => {
       if (value === src) return "";
+      if (typeof value === "string" && value.includes(src)) {
+        const escapedSrc = src.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return value.replace(new RegExp(`<img\\b(?=[^>]*\\bsrc\\s*=\\s*(?:\\"${escapedSrc}\\"|'${escapedSrc}'))[^>]*>`, "gi"), "");
+      }
       if (Array.isArray(value)) return value.map(clear);
       if (isObject(value)) return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, clear(child)]));
       return value;

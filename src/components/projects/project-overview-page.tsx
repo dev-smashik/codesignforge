@@ -2,36 +2,28 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { ImmersiveMotionCTA } from "@/components/home/immersive-motion-cta";
 import { Accordion as HomeFaqAccordion, TestimonialsSection } from "@/components/home/home-page";
 import { SiteContentProvider } from "@/components/home/site-content-provider";
 import { ServiceContact, ServiceFooter } from "@/components/services/service-page";
 import type { SiteContent } from "@/lib/site-content";
+import { googleFontsStylesheet, projectOverviewHref, resolveProjectOverview, type OverviewProject } from "@/lib/project-overview";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
 
-type Project = SiteContent["projectsPage"]["items"][number];
-
-const overviewPanels = [
-  { src: "/assets/project-overview/project-overview.png", alt: "Project overview and product interface presentation", width: 1280, height: 1018 },
-  { src: "/assets/project-overview/problem-solution.png", alt: "Project problems and the solutions designed to address them", width: 1281, height: 1840 },
-  { src: "/assets/project-overview/persona.png", alt: "Target user persona and customer goals", width: 1280, height: 771 },
-  { src: "/assets/project-overview/design-process.png", alt: "The project design process and its stages", width: 1280, height: 1008 },
-  { src: "/assets/project-overview/timeline.png", alt: "Project timeline and delivery milestones", width: 1280, height: 915 },
-  { src: "/assets/project-overview/typography-colors.png", alt: "Project color palette and typography system", width: 1280, height: 876 },
-  { src: "/assets/project-overview/website-view.png", alt: "Responsive website interface and product screens", width: 1280, height: 2439 },
-  { src: "/assets/project-overview/thanks.png", alt: "Thanks for watching project presentation", width: 1280, height: 618 },
-];
+type Project = SiteContent["projectsPage"]["items"][number] & OverviewProject;
 
 function DetailHero({ project }: { project: Project }) {
+  const overview = resolveProjectOverview(project.overview);
   const category = project.tags?.length ? project.tags.join(" · ") : project.category;
-  const industry = /saas/i.test(`${project.title} ${project.category}`) ? "SaaS (Software as a Service)" : `${project.category} / Digital Product`;
+  const behanceUrl = /^https:\/\//i.test(overview.behanceUrl) ? overview.behanceUrl : "";
   const meta = [
-    ["Project", "Codesign Forge R&D Project"],
-    ["Duration", "12 weeks"],
+    ["Project", overview.client],
+    ["Duration", overview.duration],
     ["Categories", category],
-    ["Industry", industry],
-    ["Tools", "Figma · FigJam · Illustrator · Photoshop"],
+    ["Industry", overview.industry],
+    ["Tools", overview.tools],
   ];
 
   return <section className="project-overview-hero" aria-labelledby="project-overview-title">
@@ -41,6 +33,7 @@ function DetailHero({ project }: { project: Project }) {
         <h1 id="project-overview-title">{project.title}</h1>
         <div className="project-overview-lede" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
       </div>
+      {behanceUrl && <a className="project-overview-behance" href={behanceUrl} target="_blank" rel="noreferrer">View on Behance <span aria-hidden="true">↗</span></a>}
       <dl className="project-overview-meta">
         {meta.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
@@ -48,17 +41,24 @@ function DetailHero({ project }: { project: Project }) {
   </section>;
 }
 
-function OverviewArtwork() {
+function OverviewArtwork({ project }: { project: Project }) {
+  const overview = resolveProjectOverview(project.overview);
+  const image = overview.heroImage || project.image;
+  if (!image) return null;
   return <section className="project-overview-feature" aria-label="Featured project interface">
-    <Image src="/assets/project-overview/feature-preview.png" alt="Featured product interface in a dimensional frame" width={1280} height={880} priority sizes="(max-width: 760px) calc(100vw - 32px), min(1280px, calc(100vw - 48px))" />
+    <Image src={image} alt={overview.heroImageAlt || project.imageAlt || project.title} width={1280} height={880} priority sizes="(max-width: 760px) calc(100vw - 32px), min(1280px, calc(100vw - 48px))" unoptimized={image.startsWith("/api/")} />
   </section>;
 }
 
-function ProjectStoryPanels() {
+function ProjectStoryPanels({ project }: { project: Project }) {
+  const blocks = resolveProjectOverview(project.overview).blocks;
+  if (!blocks.length) return null;
   return <div className="project-overview-panels">
-    {overviewPanels.map((panel) => <figure className="project-overview-panel" key={panel.src}>
-      <Image src={panel.src} alt={panel.alt} width={panel.width} height={panel.height} sizes="(max-width: 760px) calc(100vw - 32px), min(1280px, calc(100vw - 48px))" />
-      <figcaption className="sr-only">{panel.alt}</figcaption>
+    {blocks.map((block) => <figure className={`project-overview-panel project-overview-panel--${block.layout}`} key={block.id}>
+      {(block.layout === "text-image" || block.layout === "text") && <div className="project-overview-panel-copy">{block.heading && <h2>{block.heading}</h2>}<div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(block.body) }} /></div>}
+      {block.image && <Image src={block.image} alt={block.imageAlt || block.heading || project.title} width={1280} height={900} sizes="(max-width: 760px) calc(100vw - 32px), min(1280px, calc(100vw - 48px))" unoptimized={block.image.startsWith("/api/")} />}
+      {block.layout === "image-text" && <div className="project-overview-panel-copy">{block.heading && <h2>{block.heading}</h2>}<div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(block.body) }} /></div>}
+      {block.layout === "image" && block.heading && <figcaption className="sr-only">{block.heading}</figcaption>}
     </figure>)}
   </div>;
 }
@@ -72,10 +72,10 @@ function RelatedProjects({ current, items }: { current: Project; items: Project[
       <header><h2 id="related-projects-title">Related Projects</h2><Link href="/projects" className="project-overview-related-action">Show More <span aria-hidden="true">→</span></Link></header>
       <div className="project-overview-related-grid">
         {related.map((project) => <article className="project-overview-related-card" key={project.id}>
-          <Link className="project-overview-related-image" href={`/projects/${encodeURIComponent(project.id)}`} aria-label={`View ${project.title} project overview`}>
+          <Link className="project-overview-related-image" href={projectOverviewHref(project)} aria-label={`View ${project.title} project overview`}>
             {project.image ? <Image src={project.image} alt={project.imageAlt || project.title} fill sizes="(max-width: 760px) 88vw, 42vw" /> : <span aria-hidden="true" />}
           </Link>
-          <h3><Link href={`/projects/${encodeURIComponent(project.id)}`}>{project.title}</Link></h3>
+          <h3><Link href={projectOverviewHref(project)}>{project.title}</Link></h3>
           <div className="project-overview-related-description" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
           <span className="project-overview-related-tag">{project.category}</span>
         </article>)}
@@ -85,12 +85,16 @@ function RelatedProjects({ current, items }: { current: Project; items: Project[
 }
 
 function ProjectOverviewContent({ project, content }: { project: Project; content: SiteContent }) {
+  const overview = resolveProjectOverview(project.overview);
   return <>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+    <link rel="stylesheet" href={googleFontsStylesheet(overview.headingFont, overview.bodyFont)} />
     <HomeNavbar page="service-detail" />
-    <main className="project-overview-page">
+    <main className="project-overview-page" style={{ "--project-heading-font": `"${overview.headingFont}"`, "--project-body-font": `"${overview.bodyFont}"` } as CSSProperties}>
       <DetailHero project={project} />
-      <OverviewArtwork />
-      <ProjectStoryPanels />
+      <OverviewArtwork project={project} />
+      <ProjectStoryPanels project={project} />
       <RelatedProjects current={project} items={content.projectsPage.items} />
       <TestimonialsSection />
       <ImmersiveMotionCTA />

@@ -23,6 +23,13 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
             referencesCleared += 1;
             return "";
           }
+          if (typeof value === "string" && value.includes(src)) {
+            const escapedSrc = src.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const imageTag = new RegExp(`<img\\b(?=[^>]*\\bsrc\\s*=\\s*(?:\\"${escapedSrc}\\"|'${escapedSrc}'))[^>]*>`, "gi");
+            const next = value.replace(imageTag, "");
+            if (next !== value) referencesCleared += 1;
+            return next;
+          }
           if (Array.isArray(value)) return value.map(clearImage);
           if (value && typeof value === "object") {
             return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, clearImage(child)]));
@@ -44,6 +51,8 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
 
     if (!deleted) return NextResponse.json({ error: "Image not found." }, { status: 404 });
     revalidatePath("/home");
+    revalidatePath("/projects");
+    revalidatePath("/projects/[slug]", "page");
     revalidatePath("/services");
     return NextResponse.json({ ok: true });
   } catch (error) {
