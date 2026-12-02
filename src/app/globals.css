@@ -496,7 +496,7 @@ input {
 .contact-us-heading-row { display:flex;align-items:flex-start;justify-content:space-between;gap:32px;margin-top:48px; }
 .contact-us-heading-row h1 { width:576px;max-width:55%;margin:0;color:#fff;font:500 56px/1.1 var(--font-bricolage),sans-serif;letter-spacing:-2.8px; }
 .contact-us-heading-row>p { width:438px;margin:0;color:#fff;font:400 18px/1.44 var(--font-inter),sans-serif; }
-.contact-us-card { position:absolute;z-index:2;top:435px;left:50%;display:grid;width:min(1280px,calc(100% - 48px));min-height:820px;grid-template-columns:minmax(0,525px) minmax(0,1fr);gap:100px;padding:40px;border-radius:24px;background:#0b0b0b;color:#fff;transform:translateX(-50%); }
+.contact-us-card { position:absolute;z-index:2;top:435px;left:50%;display:grid;width:min(1280px,calc(100% - 48px));min-height:820px;grid-template-columns:minmax(0,525px) minmax(0,1fr);gap:100px;padding:40px 40px 100px;border-radius:24px;background:#0b0b0b;color:#fff;transform:translateX(-50%); }
 .contact-us-card-intro { min-width:0;display:flex;flex-direction:column;justify-content:space-between; }
 .contact-us-card-copy h2 { margin:0 0 16px;color:#fff;font:500 40px/1.2 var(--font-bricolage),sans-serif;letter-spacing:-.8px; }
 .contact-us-card-copy p { margin:0;color:#fff;font:400 18px/1.44 var(--font-inter-tight),sans-serif; }
@@ -547,7 +547,7 @@ input {
   .contact-us-heading-row { flex-direction:column;gap:16px;margin-top:32px; }
   .contact-us-heading-row h1 { width:100%;max-width:none;font-size:40px;line-height:1.1;letter-spacing:-2px; }
   .contact-us-heading-row>p { width:100%;font-size:16px;line-height:1.45; }
-  .contact-us-card { position:relative;top:auto;left:auto;width:calc(100% - 32px);min-height:0;grid-template-columns:minmax(0,1fr);gap:36px;margin:40px auto 0;padding:24px;border-radius:20px;transform:none; }
+  .contact-us-card { position:relative;top:auto;left:auto;width:calc(100% - 32px);min-height:0;grid-template-columns:minmax(0,1fr);gap:36px;margin:40px auto 0;padding:24px 24px 100px;border-radius:20px;transform:none; }
   .contact-us-card-intro { min-height:0;gap:32px; }
   .contact-us-card-copy h2 { font-size:32px;line-height:1.2;letter-spacing:-.64px; }
   .contact-us-card-copy p { font-size:16px;line-height:1.45; }
