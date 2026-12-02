@@ -17,6 +17,15 @@ function errorCode(error: unknown) {
   return error && typeof error === "object" && "code" in error ? String(error.code) : "";
 }
 
+function databaseFailure(error: unknown, action: "load" | "save") {
+  const code = errorCode(error);
+  if (code === "P2021") return "The SMTP settings table is missing. Run npm run db:migrate for this deployment, then reload this page.";
+  if (code === "P2022") return "The SMTP settings table is out of date. Run npm run db:migrate for this deployment, then reload this page.";
+  if (code === "P1010") return "The application database user cannot access the SMTP settings table. Check its database permissions.";
+  if (["P1001", "P1002", "P1003", "P1017"].includes(code)) return "The application cannot connect to its database. Check DATABASE_URL for this deployment.";
+  return `Could not ${action} email settings${code ? ` (database error ${code})` : ""}. Check the database connection, permissions, and migration status.`;
+}
+
 export async function GET() {
   if (!(await isAdminSessionValid())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
@@ -24,8 +33,7 @@ export async function GET() {
     return NextResponse.json({ settings }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Could not load SMTP settings.", error instanceof Error ? error.message : "Unknown error");
-    const missingTable = errorCode(error) === "P2021";
-    return NextResponse.json({ error: missingTable ? "The SMTP settings table is missing. Run npm run db:migrate for this deployment, then reload this page." : "Could not load email settings. Check the database connection and migration status." }, { status: 503 });
+    return NextResponse.json({ error: databaseFailure(error, "load") }, { status: 503 });
   }
 }
 
@@ -44,8 +52,7 @@ export async function PUT(request: Request) {
   } catch (error) {
     console.error("Could not save SMTP settings.", error instanceof Error ? error.message : "Unknown error");
     const missingPassword = error instanceof Error && error.message.includes("password");
-    const missingTable = errorCode(error) === "P2021";
-    const message = missingPassword ? error.message : missingTable ? "The SMTP settings table is missing. Run npm run db:migrate for this deployment, then reload this page." : "Could not save email settings. Check the database connection and migration status.";
+    const message = missingPassword ? error.message : databaseFailure(error, "save");
     return NextResponse.json({ error: message }, { status: missingPassword ? 400 : 503 });
   }
 }
