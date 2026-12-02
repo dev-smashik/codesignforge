@@ -736,7 +736,7 @@ export function ContactForm({ contentOverride }: { contentOverride?: SiteContent
   };
   return <form className="contact-form" onSubmit={submit}>
     <div className="contact-form-fields">
-      <label className="contact-form-honeypot" aria-hidden="true">Leave this field empty<input name="website" tabIndex={-1} autoComplete="off" /></label>
+      <label className="contact-form-honeypot" aria-hidden="true">Leave this field empty<input name="companySiteCheck" tabIndex={-1} autoComplete="off" /></label>
       <div className="form-pair">
       <label>{contactContent.form.nameLabel}<input required name="name" autoComplete="name" placeholder={contactContent.form.namePlaceholder} /></label>
         <label>{contactContent.form.emailLabel}<input required name="email" type="email" autoComplete="email" placeholder={contactContent.form.emailPlaceholder} /></label>
