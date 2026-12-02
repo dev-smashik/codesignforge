@@ -131,6 +131,7 @@ export function ServiceFooter() {
   const footer = useSiteContent().servicePage.footer;
   return <footer className="home-footer figma-footer service-page-footer" id="more" aria-label="Site footer">
     <div className="footer-backdrop" aria-hidden="true"><div className="footer-gradient-frame"><Image className="footer-gradient-asset" src="/assets/footer/322cd.svg" alt="" width={3375} height={4494} /></div></div>
+    <div className="footer-reeded-glass" aria-hidden="true">{Array.from({ length: 35 }, (_, index) => <span key={index} />)}</div>
     <div className="footer-inner">
       <div className="footer-information">
         <div className="footer-navigation">
