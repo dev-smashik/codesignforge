@@ -448,6 +448,7 @@ function EmailSettingsEditor() {
 
   const update = (key: keyof Omit<EmailSettingsForm, "configured" | "passwordConfigured">, value: string) => setSettings((current) => ({ ...current, [key]: value }));
   const fieldClass = `${inputClass} max-w-2xl`;
+  const fieldLabelClass = "flex max-w-2xl flex-col text-sm font-medium";
   const hasUnsavedSettings = !savedValues || settings.host !== savedValues.host || settings.port !== savedValues.port || settings.username !== savedValues.username || settings.fromAddress !== savedValues.fromAddress || Boolean(password);
 
   if (loading) return <p className="text-sm text-muted-foreground">Loading email settings…</p>;
@@ -457,11 +458,11 @@ function EmailSettingsEditor() {
       SMTP password is encrypted before it is saved to the database. It is never sent back to this page. Leave the password field empty to keep the saved password.
     </div>
     <form onSubmit={save} className="space-y-5">
-      <label className="block text-sm font-medium">SMTP host<input required className={fieldClass} value={settings.host} onChange={(event) => update("host", event.target.value)} placeholder="mail.codesignforge.com" autoComplete="off" /></label>
-      <label className="block text-sm font-medium">SMTP port<input required type="number" min="1" max="65535" className={fieldClass} value={settings.port} onChange={(event) => update("port", event.target.value)} placeholder="465" /></label>
-      <label className="block text-sm font-medium">SMTP username<input required type="email" className={fieldClass} value={settings.username} onChange={(event) => update("username", event.target.value)} autoComplete="username" /></label>
-      <label className="block text-sm font-medium">Sender email<input required type="email" className={fieldClass} value={settings.fromAddress} onChange={(event) => update("fromAddress", event.target.value)} autoComplete="email" /></label>
-      <label className="block text-sm font-medium">Mailbox password<input type="password" name="newSmtpSecret" className={fieldClass} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={settings.passwordConfigured ? "Saved securely — leave blank to keep it" : "Enter the mailbox password"} autoComplete="new-password" autoCorrect="off" spellCheck={false} readOnly={!passwordInputEnabled} onFocus={() => setPasswordInputEnabled(true)} /></label>
+      <label className={fieldLabelClass}>SMTP host<input required className={fieldClass} value={settings.host} onChange={(event) => update("host", event.target.value)} placeholder="mail.codesignforge.com" autoComplete="off" /></label>
+      <label className={fieldLabelClass}>SMTP port<input required type="number" min="1" max="65535" className={fieldClass} value={settings.port} onChange={(event) => update("port", event.target.value)} placeholder="465" /></label>
+      <label className={fieldLabelClass}>SMTP username<input required type="email" className={fieldClass} value={settings.username} onChange={(event) => update("username", event.target.value)} autoComplete="username" /></label>
+      <label className={fieldLabelClass}>Sender email<input required type="email" className={fieldClass} value={settings.fromAddress} onChange={(event) => update("fromAddress", event.target.value)} autoComplete="email" /></label>
+      <label className={fieldLabelClass}>Mailbox password<input type="password" name="newSmtpSecret" className={fieldClass} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={settings.passwordConfigured ? "Saved securely — leave blank to keep it" : "Enter the mailbox password"} autoComplete="new-password" autoCorrect="off" spellCheck={false} readOnly={!passwordInputEnabled} onFocus={() => setPasswordInputEnabled(true)} /></label>
       <div className="flex flex-wrap items-center gap-3 pt-2">
         <button type="submit" disabled={saving || loading} className="rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:cursor-wait disabled:opacity-60">{saving ? "Saving…" : "Save email settings"}</button>
         <button type="button" onClick={sendTest} disabled={!settings.configured || hasUnsavedSettings || testing || saving} className="rounded-md border border-border px-4 py-2.5 text-sm font-semibold hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50">{testing ? "Sending test…" : `Send test to ${settings.username || "mailbox"}`}</button>
