@@ -308,15 +308,17 @@ export function SignalSubmitButton({ sent = false, label = "Send Message", sentL
 
     void main(){
       vec2  d  = gl_FragCoord.xy - uC;
-      float sd = sdPill(d, uHalf, uHalf.y);
+      // Match the 8px CSS corner instead of rounding the whole 48px height into a pill.
+      float cornerRadius = uHalf.y * 0.333333;
+      float sd = sdPill(d, uHalf, cornerRadius);
       if(sd > uBw*2.5 || sd < -uBw*3.5){ o = vec4(0.); return; }
 
       /* Each channel is offset both *across* the stroke and *along* it, so the rim
          fringes red-outside / cyan-inside and its hue also drifts as a highlight
          slides past — the two together are what read as metal rather than as a
          moving white dot. */
-      float a = max(uHalf.x - uHalf.y, 0.);
-      float s = perim(d, a, uHalf.y);
+      float a = max(uHalf.x - cornerRadius, 0.);
+      float s = perim(d, a, cornerRadius);
       float top = mix(1., 0.5 + 0.5 * (d.y / uHalf.y), uE[5]);
 
       // pressing lifts the whole outline, and each ripple flares it again as the
@@ -400,7 +402,7 @@ export function SignalSubmitButton({ sent = false, label = "Send Message", sentL
 
     void main(){
       vec2  d  = gl_FragCoord.xy - uC;
-      float sd = sdPill(d, uHalf, uHalf.y);
+      float sd = sdPill(d, uHalf, uHalf.y * 0.333333);
       float pill = 1. - smoothstep(-1., 1., sd);
       float S = uHalf.y * 2.;                 // button height, device px
       float t = uT;
@@ -511,7 +513,7 @@ export function SignalSubmitButton({ sent = false, label = "Send Message", sentL
       vec3 glow = texture(uGlow, uv).rgb;
 
       vec2  d    = gl_FragCoord.xy - uC;
-      float sd   = sdPill(d, uHalf, uHalf.y);
+      float sd   = sdPill(d, uHalf, uHalf.y * 0.333333);
       float pill = 1. - smoothstep(-1., 1., sd);
 
       // normalised blur: dividing by the blurred coverage keeps the softened metal
@@ -539,7 +541,7 @@ export function SignalSubmitButton({ sent = false, label = "Send Message", sentL
 
       // The button occludes its own bloom over the patch where its shadow falls,
       // so the drop shadow keeps its contrast even when the face is blown out.
-      float sdSh = sdPill(d + vec2(0., uHalf.y * 0.62), uHalf * 0.94, uHalf.y * 0.94);
+      float sdSh = sdPill(d + vec2(0., uHalf.y * 0.62), uHalf * 0.94, uHalf.y * 0.94 * 0.333333);
       float occl = uOccl * exp(-max(sdSh, 0.) / (uHalf.y * 0.75));
 
       // Bloom spills mostly outward; a little of it is allowed back inside so the
