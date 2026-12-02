@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
@@ -80,6 +81,7 @@ function ProjectsPageContent() {
               <div className="projects-grid">
                 {visibleProjects.map((project: ProjectCard) => (
                   <article className="projects-card" key={project.id}>
+                    <Link className="projects-card-open" href={`/projects/${encodeURIComponent(project.id)}`} aria-label={`View ${project.title} project overview`} />
                     {project.image ? (
                       <div className="projects-card-image"><Image src={project.image} alt={project.imageAlt || project.title} width={632} height={312} /></div>
                     ) : (

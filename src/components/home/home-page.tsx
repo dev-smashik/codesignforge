@@ -449,7 +449,7 @@ const testimonials = [
   },
 ];
 
-function TestimonialsSection() {
+export function TestimonialsSection() {
   const content = useSiteContent();
   const stageRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -605,7 +605,7 @@ function renderFaqAnswerLine(line: string, key: string, importantPhrases: string
     : <Fragment key={`${key}-${index}`}>{part}</Fragment>);
 }
 
-function Accordion() {
+export function Accordion() {
   const content = useSiteContent();
   const [active, setActive] = useState(0);
   const [showAll, setShowAll] = useState(false);
