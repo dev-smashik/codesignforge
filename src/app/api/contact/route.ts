@@ -1,6 +1,6 @@
 import { z } from "zod";
-import nodemailer from "nodemailer";
 import { checkNotificationRateLimit } from "@/lib/notification-rate-limit";
+import { getSmtpSettingsForDelivery, sendSmtpMail } from "@/lib/smtp-settings";
 
 export const runtime = "nodejs";
 
@@ -43,16 +43,6 @@ export async function POST(request: Request) {
     return response(false, "We couldn't send your message. Please try again or email us directly.", 400);
   }
 
-  const host = process.env.SMTP_HOST;
-  const port = Number(process.env.SMTP_PORT || 465);
-  const user = process.env.SMTP_USER;
-  const password = process.env.SMTP_PASSWORD;
-  const from = process.env.CONTACT_FROM_EMAIL || user;
-  if (!host || !user || !password || !from || !Number.isInteger(port) || port < 1 || port > 65535) {
-    console.error("Contact email delivery is missing valid SMTP settings.");
-    return response(false, "Email sending is not configured yet. Please email hello@codesignforge.com directly.", 503);
-  }
-
   try {
     const ipAddress =
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
@@ -63,38 +53,29 @@ export async function POST(request: Request) {
       return response(false, "Too many attempts. Please wait a little and try again.", 429);
     }
 
-    const { name, email, source, subject, project, budget } = parsed.data;
-    const transporter = nodemailer.createTransport({
-      host,
-      port,
-      secure: port === 465,
-      auth: { user, pass: password },
-      connectionTimeout: 10_000,
-      greetingTimeout: 10_000,
-      socketTimeout: 20_000,
-    });
-    try {
-      await transporter.sendMail({
-        from,
-        to: "hello@codesignforge.com",
-        replyTo: email,
-        subject: `Website contact: ${subject}`,
-        text: [
-          "A visitor sent a message through the contact form.",
-          "",
-          `Name: ${name}`,
-          `Email: ${email}`,
-          `Subject: ${subject}`,
-          `Where they found us: ${source}`,
-          `Budget: ${budget}`,
-          "",
-          "Project description:",
-          project,
-        ].join("\n"),
-      });
-    } finally {
-      transporter.close();
+    const smtp = await getSmtpSettingsForDelivery();
+    if (!smtp) {
+      return response(false, "Email sending is not configured yet. Please email hello@codesignforge.com directly.", 503);
     }
+
+    const { name, email, source, subject, project, budget } = parsed.data;
+    await sendSmtpMail(smtp, {
+      to: "hello@codesignforge.com",
+      replyTo: email,
+      subject: `Website contact: ${subject}`,
+      text: [
+        "A visitor sent a message through the contact form.",
+        "",
+        `Name: ${name}`,
+        `Email: ${email}`,
+        `Subject: ${subject}`,
+        `Where they found us: ${source}`,
+        `Budget: ${budget}`,
+        "",
+        "Project description:",
+        project,
+      ].join("\n"),
+    });
 
     return response(true, "Thanks, your message has been sent to our team.", 200);
   } catch (error) {

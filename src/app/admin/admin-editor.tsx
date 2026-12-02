@@ -47,6 +47,9 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
     { id: "navigation", label: "Navigation", path: ["navigation"], group: "other" },
     { id: "seo", label: "SEO & page settings", path: ["seo"], group: "other" },
   ] },
+  { id: "settings", label: "Settings", sections: [
+    { id: "emailSettings", label: "Email delivery", path: [], group: "settings" },
+  ] },
 ];
 const editorSections = sectionGroups.flatMap((group) => group.sections);
 const inputClass = "mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
@@ -371,6 +374,103 @@ function CustomTagInput({ onAdd }: { onAdd: (tag: string) => void }) {
   return <div className="flex gap-2"><input className="min-w-0 rounded-md border border-input bg-background px-3 py-2 text-sm" aria-label="Custom tag" placeholder="Custom tag" value={tag} onChange={(event) => setTag(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); submit(); } }} /><button type="button" onClick={submit} className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Add tag</button></div>;
 }
 
+type EmailSettingsForm = {
+  host: string;
+  port: string;
+  username: string;
+  fromAddress: string;
+  configured: boolean;
+  passwordConfigured: boolean;
+};
+
+function EmailSettingsEditor() {
+  const [settings, setSettings] = useState<EmailSettingsForm>({ host: "mail.codesignforge.com", port: "465", username: "hello@codesignforge.com", fromAddress: "hello@codesignforge.com", configured: false, passwordConfigured: false });
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [feedback, setFeedback] = useState("");
+  const [feedbackIsError, setFeedbackIsError] = useState(false);
+  const [savedValues, setSavedValues] = useState<Pick<EmailSettingsForm, "host" | "port" | "username" | "fromAddress"> | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/email-settings", { cache: "no-store" }).then(async (response) => {
+      const data = await response.json();
+      if (response.status === 401) { window.location.assign("/admin"); return; }
+      if (!response.ok) throw new Error(data.error ?? "Could not load email settings.");
+      if (active) {
+        const loaded = { ...data.settings, port: String(data.settings.port) };
+        setSettings(loaded);
+        setSavedValues({ host: loaded.host, port: loaded.port, username: loaded.username, fromAddress: loaded.fromAddress });
+      }
+    }).catch((error: Error) => {
+      if (active) { setFeedback(error.message); setFeedbackIsError(true); }
+    }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const save = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSaving(true); setFeedback(""); setFeedbackIsError(false);
+    try {
+      const response = await fetch("/api/admin/email-settings", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...settings, port: Number(settings.port), password }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Could not save email settings.");
+      const saved = { ...data.settings, port: String(data.settings.port) };
+      setSettings(saved);
+      setSavedValues({ host: saved.host, port: saved.port, username: saved.username, fromAddress: saved.fromAddress });
+      setPassword("");
+      setFeedback("Email settings saved securely.");
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : "Could not save email settings.");
+      setFeedbackIsError(true);
+    } finally { setSaving(false); }
+  };
+
+  const sendTest = async () => {
+    setTesting(true); setFeedback(""); setFeedbackIsError(false);
+    try {
+      const response = await fetch("/api/admin/email-settings/test", { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "SMTP test failed.");
+      setFeedback(data.message ?? "Test email sent.");
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : "SMTP test failed.");
+      setFeedbackIsError(true);
+    } finally { setTesting(false); }
+  };
+
+  const update = (key: keyof Omit<EmailSettingsForm, "configured" | "passwordConfigured">, value: string) => setSettings((current) => ({ ...current, [key]: value }));
+  const fieldClass = `${inputClass} max-w-2xl`;
+  const hasUnsavedSettings = !savedValues || settings.host !== savedValues.host || settings.port !== savedValues.port || settings.username !== savedValues.username || settings.fromAddress !== savedValues.fromAddress || Boolean(password);
+
+  if (loading) return <p className="text-sm text-muted-foreground">Loading email settings…</p>;
+
+  return <div className="max-w-3xl space-y-6">
+    <div className="rounded-lg border border-border bg-muted/35 p-4 text-sm leading-6 text-muted-foreground">
+      SMTP password is encrypted before it is saved to the database. It is never sent back to this page. Leave the password field empty to keep the saved password.
+    </div>
+    <form onSubmit={save} className="space-y-5">
+      <label className="block text-sm font-medium">SMTP host<input required className={fieldClass} value={settings.host} onChange={(event) => update("host", event.target.value)} placeholder="mail.codesignforge.com" autoComplete="off" /></label>
+      <label className="block text-sm font-medium">SMTP port<input required type="number" min="1" max="65535" className={fieldClass} value={settings.port} onChange={(event) => update("port", event.target.value)} placeholder="465" /></label>
+      <label className="block text-sm font-medium">SMTP username<input required type="email" className={fieldClass} value={settings.username} onChange={(event) => update("username", event.target.value)} autoComplete="username" /></label>
+      <label className="block text-sm font-medium">Sender email<input required type="email" className={fieldClass} value={settings.fromAddress} onChange={(event) => update("fromAddress", event.target.value)} autoComplete="email" /></label>
+      <label className="block text-sm font-medium">Mailbox password<input type="password" className={fieldClass} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={settings.passwordConfigured ? "Saved securely — leave blank to keep it" : "Enter the mailbox password"} autoComplete="new-password" /></label>
+      <div className="flex flex-wrap items-center gap-3 pt-2">
+        <button type="submit" disabled={saving || loading} className="rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:cursor-wait disabled:opacity-60">{saving ? "Saving…" : "Save email settings"}</button>
+        <button type="button" onClick={sendTest} disabled={!settings.configured || hasUnsavedSettings || testing || saving} className="rounded-md border border-border px-4 py-2.5 text-sm font-semibold hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50">{testing ? "Sending test…" : `Send test to ${settings.username || "mailbox"}`}</button>
+        <span className={`text-sm ${settings.configured ? "text-emerald-700" : "text-muted-foreground"}`}>{settings.configured ? "SMTP is configured" : "Not configured"}</span>
+      </div>
+    </form>
+    {feedback && <p role="status" className={`rounded-md border px-3 py-2 text-sm ${feedbackIsError ? "border-destructive/30 bg-destructive/10 text-destructive" : "border-emerald-500/30 bg-emerald-500/10 text-emerald-700"}`}>{feedback}</p>}
+  </div>;
+}
+
 function FieldEditor({ value, path, onChange, allowImageUpload = false, onImageDeleted }: { value: JsonValue; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; allowImageUpload?: boolean; onImageDeleted?: (src: string) => void }) {
   const key = String(path[path.length - 1] ?? "Content");
   if (Array.isArray(value)) {
@@ -515,16 +615,16 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
         <div className={`${cardClass} hidden p-4 text-xs leading-5 text-muted-foreground md:block`}>Edit copy, links, image paths, labels and list items for the entire site. Layout and animation stay in the site components.</div>
       </aside>
       <main className="min-w-0">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm text-muted-foreground">{sectionGroups.find((group) => group.id === activeSection.group)?.label} page / Content editor</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">{activeSection.label}</h1></div><button type="button" disabled={saving} onClick={save} className="rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:cursor-wait disabled:opacity-60">{saving ? "Saving…" : "Save changes"}</button></div>
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm text-muted-foreground">{sectionGroups.find((group) => group.id === activeSection.group)?.label} page / Content editor</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">{activeSection.label}</h1></div>{activeSection.id !== "emailSettings" && <button type="button" disabled={saving} onClick={save} className="rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:cursor-wait disabled:opacity-60">{saving ? "Saving…" : "Save changes"}</button>}</div>
         {status && <div role="status" className={`mb-4 rounded-lg border px-4 py-3 text-sm ${status.includes("saved") || status.includes("deleted") ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700" : status.includes("Unsaved") ? "border-amber-500/30 bg-amber-500/10 text-amber-700" : "border-destructive/30 bg-destructive/10 text-destructive"}`}>{status}</div>}
-        <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 flex items-center justify-between border-b border-border pb-4"><div><h2 className="text-base font-semibold">{activeSection.label}</h2><p className="mt-1 text-sm text-muted-foreground">Update this section’s published content.</p></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">Live content</span></div>
+        {activeSection.id === "emailSettings" ? <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 border-b border-border pb-4"><h2 className="text-base font-semibold">Mailbox SMTP configuration</h2><p className="mt-1 text-sm text-muted-foreground">These settings are used by every contact form on the site.</p></div><EmailSettingsEditor /></section> : <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 flex items-center justify-between border-b border-border pb-4"><div><h2 className="text-base font-semibold">{activeSection.label}</h2><p className="mt-1 text-sm text-muted-foreground">Update this section’s published content.</p></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">Live content</span></div>
           {activeSection.id === "video" && isObject(content) && <VideoUpload src={String((content.video as Record<string, JsonValue>)?.src ?? "")} onUploaded={(src) => updateAtPath(["video", "src"], src)} onDeleted={() => updateAtPath(["video", "src"], "")} />}
           <div className="space-y-5">{activeSection.id === "projectsPage.gallery"
             ? <ProjectPageEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
             : activeSection.id === "servicePage.details"
               ? <ServiceDetailsEditor value={activeValue ?? {}} services={serviceItems} path={activeSection.path} onChange={updateAtPath} />
               : activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload={Boolean(activeSection.allowImageUpload)} onImageDeleted={clearDeletedImageReferences} />}</div>
-        </section>
+        </section>}
         <p className="mt-4 text-xs text-muted-foreground">{savedAt ? `Last saved ${new Date(savedAt).toLocaleString()}` : "Content will be saved to the website database."}</p>
       </main>
     </div>
