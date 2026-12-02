@@ -496,7 +496,7 @@ input {
 .contact-us-heading-row { display:flex;align-items:flex-start;justify-content:space-between;gap:32px;margin-top:48px; }
 .contact-us-heading-row h1 { width:576px;max-width:55%;margin:0;color:#fff;font:500 56px/1.1 var(--font-bricolage),sans-serif;letter-spacing:-2.8px; }
 .contact-us-heading-row>p { width:438px;margin:0;color:#fff;font:400 18px/1.44 var(--font-inter),sans-serif; }
-.contact-us-card { position:absolute;z-index:2;top:435px;left:50%;display:grid;width:min(1280px,calc(100% - 48px));min-height:820px;grid-template-columns:minmax(0,525px) minmax(0,1fr);gap:100px;padding:40px 40px 100px;border-radius:24px;background:#0b0b0b;color:#fff;transform:translateX(-50%); }
+.contact-us-card { position:absolute;z-index:2;top:435px;left:50%;display:grid;width:min(1280px,calc(100% - 48px));min-height:820px;grid-template-columns:minmax(0,525px) minmax(0,1fr);gap:100px;padding:40px;border-radius:24px;background:#0b0b0b;color:#fff;transform:translateX(-50%); }
 .contact-us-card-intro { min-width:0;display:flex;flex-direction:column;justify-content:space-between; }
 .contact-us-card-copy h2 { margin:0 0 16px;color:#fff;font:500 40px/1.2 var(--font-bricolage),sans-serif;letter-spacing:-.8px; }
 .contact-us-card-copy p { margin:0;color:#fff;font:400 18px/1.44 var(--font-inter-tight),sans-serif; }
@@ -547,7 +547,7 @@ input {
   .contact-us-heading-row { flex-direction:column;gap:16px;margin-top:32px; }
   .contact-us-heading-row h1 { width:100%;max-width:none;font-size:40px;line-height:1.1;letter-spacing:-2px; }
   .contact-us-heading-row>p { width:100%;font-size:16px;line-height:1.45; }
-  .contact-us-card { position:relative;top:auto;left:auto;width:calc(100% - 32px);min-height:0;grid-template-columns:minmax(0,1fr);gap:36px;margin:40px auto 0;padding:24px 24px 100px;border-radius:20px;transform:none; }
+  .contact-us-card { position:relative;top:auto;left:auto;width:calc(100% - 32px);min-height:0;grid-template-columns:minmax(0,1fr);gap:36px;margin:40px auto 0;padding:24px;border-radius:20px;transform:none; }
   .contact-us-card-intro { min-height:0;gap:32px; }
   .contact-us-card-copy h2 { font-size:32px;line-height:1.2;letter-spacing:-.64px; }
   .contact-us-card-copy p { font-size:16px;line-height:1.45; }
@@ -1161,7 +1161,7 @@ input {
 }
 
 /* Contact section: Figma desktop proportions with stacked tablet and phone layouts. */
-.contact-section { padding:96px 24px;background:#0b0b0b;color:#fff; }
+.contact-section { padding:96px 24px 100px;background:#0b0b0b;color:#fff; }
 .contact-grid { width:min(1280px,100%);margin:0 auto;display:grid;grid-template-columns:525px minmax(0,1fr);gap:128px; }
 .contact-copy { position:relative;min-width:0;min-height:650px;display:flex;flex-direction:column;justify-content:space-between; }
 .contact-intro h2 { max-width:525px;margin:0 0 16px;color:#fff;font:500 36px/48px var(--font-bricolage),sans-serif;letter-spacing:-.5px; }
@@ -1202,7 +1202,7 @@ input {
   .contact-booking>strong { font-size:20px; }
 }
 @media(max-width:760px) {
-  .contact-section { padding:72px 18px; }
+  .contact-section { padding:72px 18px 100px; }
   .contact-grid { width:100%;grid-template-columns:minmax(0,1fr);gap:48px; }
   .contact-copy { min-height:0;gap:36px; }
   .contact-intro h2 { font-size:34px;line-height:42px; }
@@ -1258,7 +1258,7 @@ input {
 
 /* Contact form mobile framing from Figma node 663:2281. Desktop rules stay intact. */
 @media(max-width:760px) {
-  .contact-section { padding:56px 16px; }
+  .contact-section { padding:56px 16px 100px; }
   .contact-grid { width:100%;display:flex;flex-direction:column;gap:32px; }
   .contact-copy { min-height:0;gap:24px; }
   .contact-intro h2 { max-width:none;margin:0 0 16px;font-size:32px;line-height:1.2;letter-spacing:-.64px; }
