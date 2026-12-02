@@ -1161,7 +1161,7 @@ input {
 }
 
 /* Contact section: Figma desktop proportions with stacked tablet and phone layouts. */
-.contact-section { padding:96px 24px 100px;background:#0b0b0b;color:#fff; }
+.contact-section { padding:100px 24px;background:#0b0b0b;color:#fff; }
 .contact-grid { width:min(1280px,100%);margin:0 auto;display:grid;grid-template-columns:525px minmax(0,1fr);gap:128px; }
 .contact-copy { position:relative;min-width:0;min-height:650px;display:flex;flex-direction:column;justify-content:space-between; }
 .contact-intro h2 { max-width:525px;margin:0 0 16px;color:#fff;font:500 36px/48px var(--font-bricolage),sans-serif;letter-spacing:-.5px; }
@@ -1202,7 +1202,7 @@ input {
   .contact-booking>strong { font-size:20px; }
 }
 @media(max-width:760px) {
-  .contact-section { padding:72px 18px 100px; }
+  .contact-section { padding:100px 18px; }
   .contact-grid { width:100%;grid-template-columns:minmax(0,1fr);gap:48px; }
   .contact-copy { min-height:0;gap:36px; }
   .contact-intro h2 { font-size:34px;line-height:42px; }
@@ -1258,7 +1258,7 @@ input {
 
 /* Contact form mobile framing from Figma node 663:2281. Desktop rules stay intact. */
 @media(max-width:760px) {
-  .contact-section { padding:56px 16px 100px; }
+  .contact-section { padding:100px 16px; }
   .contact-grid { width:100%;display:flex;flex-direction:column;gap:32px; }
   .contact-copy { min-height:0;gap:24px; }
   .contact-intro h2 { max-width:none;margin:0 0 16px;font-size:32px;line-height:1.2;letter-spacing:-.64px; }
