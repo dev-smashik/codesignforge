@@ -1163,7 +1163,7 @@ input {
 /* Contact section: Figma desktop proportions with stacked tablet and phone layouts. */
 .contact-section { padding:100px 24px 0;background:#0b0b0b;color:#fff; }
 .contact-grid { width:min(1280px,100%);margin:0 auto;display:grid;grid-template-columns:525px minmax(0,1fr);gap:128px; }
-.contact-grid::after { content:"";grid-column:1/-1;height:100px; }
+.contact-footer-spacer { height:100px;background:#0b0b0b; }
 .contact-copy { position:relative;min-width:0;min-height:650px;display:flex;flex-direction:column;justify-content:space-between; }
 .contact-intro h2 { max-width:525px;margin:0 0 16px;color:#fff;font:500 36px/48px var(--font-bricolage),sans-serif;letter-spacing:-.5px; }
 .contact-intro p { max-width:525px;margin:0;color:#fff;font:400 18px/24px var(--font-inter-tight),sans-serif; }
