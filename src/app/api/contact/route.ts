@@ -10,7 +10,7 @@ const contactSchema = z.object({
   source: z.string().trim().max(120).optional().default("Not specified"),
   project: z.string().trim().min(10).max(5000),
   budget: z.string().trim().max(80).optional().default("Not specified"),
-  website: z.string().max(200).optional().default(""),
+  companySiteCheck: z.string().max(200).optional().default(""),
 });
 
 function response(success: boolean, message: string, status: number) {
@@ -37,8 +37,10 @@ export async function POST(request: Request) {
     return response(false, "Please check your name, email, and project description.", 400);
   }
 
-  // Quietly accept bot submissions without contacting the mail provider.
-  if (parsed.data.website) return response(true, "Message received.", 200);
+  // Never tell the sender a message was delivered when the spam trap was filled.
+  if (parsed.data.companySiteCheck) {
+    return response(false, "We couldn't send your message. Please try again or email us directly.", 400);
+  }
 
   const host = process.env.SMTP_HOST;
   const port = Number(process.env.SMTP_PORT || 465);
