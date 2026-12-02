@@ -1176,7 +1176,7 @@ input {
 .contact-detail-content>img { flex:none; }
 .contact-details>button>img { flex:none;opacity:.8; }
 .contact-copy .copy-toast { position:absolute;bottom:-28px;left:0;margin:0;color:#b4f4b4;font:400 14px/20px var(--font-inter-tight),sans-serif; }
-.contact-form { min-width:0;height:650px;display:flex;flex-direction:column;justify-content:space-between;gap:24px; }
+.contact-form { min-width:0;height:auto;min-height:650px;display:flex;flex-direction:column;justify-content:space-between;gap:24px; }
 .contact-form-fields { display:flex;flex-direction:column;gap:16px; }
 .contact-form label,.contact-form legend { margin:0;color:#fff;font:400 18px/24px var(--font-inter-tight),sans-serif; }
 .contact-form label { display:flex;flex-direction:column;gap:12px; }
