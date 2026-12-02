@@ -138,7 +138,7 @@ export function ServiceFooter() {
             <div className="footer-company"><a className="footer-logo" href="/home"><Image src={footer.brandMark} alt="" width={46} height={46} /><span>{footer.brand}</span></a><p>{footer.description}</p></div>
             <div className="footer-social-block"><h2>{footer.followLabel}</h2><div className="footer-social">{footer.socials.map(({ src, label, href }) => <a href={href} aria-label={label} key={label}><Image src={src} alt="" width={24} height={24} /></a>)}</div></div>
           </div>
-          <nav className="footer-links" aria-label="Footer navigation">{footer.groups.map((group) => <div className="footer-link-group" key={group.heading}><h2>{group.heading}</h2><div>{group.links.map((link) => <a href={link.href === "#home" ? "/home" : link.href.startsWith("#") ? `/home${link.href}` : link.href} key={`${link.label}-${link.href}`}>{link.label}</a>)}</div></div>)}</nav>
+          <nav className="footer-links" aria-label="Footer navigation">{footer.groups.map((group) => <div className="footer-link-group" key={group.heading}><h2>{group.heading}</h2><div>{group.links.map((link) => <a href={link.label.toLowerCase() === "contact" ? "/contact" : link.href === "#home" ? "/home" : link.href.startsWith("#") ? `/home${link.href}` : link.href} key={`${link.label}-${link.href}`}>{link.label}</a>)}</div></div>)}</nav>
         </div>
         <div className="footer-meta"><a href="#more">{footer.terms}</a><span>{footer.copyright}</span><a href="#more">{footer.privacy}</a></div>
       </div>

@@ -19,7 +19,7 @@ function TalkButton({ label, onClick }: { label: string; onClick?: () => void })
   );
 }
 
-export function HomeNavbar({ page = "home" }: { page?: "home" | "services" | "projects" | "service-detail" } = {}) {
+export function HomeNavbar({ page = "home" }: { page?: "home" | "services" | "projects" | "service-detail" | "contact" } = {}) {
   const content = useSiteContent();
   const [compact, setCompact] = useState(false);
   const [mobileHidden, setMobileHidden] = useState(false);
@@ -50,7 +50,7 @@ export function HomeNavbar({ page = "home" }: { page?: "home" | "services" | "pr
 
   return (
     <header className={`home-nav-shell${page !== "home" ? " service-nav-shell" : ""}${mobileHidden ? " is-hidden-mobile" : ""}`}>
-      <div className={`home-nav${page !== "home" ? " service-nav" : ""}${page === "service-detail" ? " service-detail-nav" : ""}${page === "projects" ? " project-nav" : ""}${compact ? " is-compact" : ""}`}>
+      <div className={`home-nav${page !== "home" ? " service-nav" : ""}${page === "contact" ? " contact-nav" : ""}${page === "service-detail" ? " service-detail-nav" : ""}${page === "projects" ? " project-nav" : ""}${compact ? " is-compact" : ""}`}>
         <a className="wordmark" href={page === "home" ? "#home" : "/home"} aria-label="CoDesign Forge home">
           {page !== "home" ? <span className="service-nav-mark" aria-hidden="true">
             <Image className="service-nav-mark-light" src={content.navigation.brandMark} alt="" width={32} height={32} />
