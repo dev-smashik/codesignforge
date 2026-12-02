@@ -30,7 +30,8 @@ function ProjectsPageContent() {
 
   const projects = useMemo<ProjectCard[]>(() => {
     if (selectedFilter === allProjectsFilter) return page.items;
-    return page.items.filter((project) => [project.title, project.category, project.description.replace(/<[^>]*>/g, " "), ...project.tags].join(" ").toLowerCase().includes(selectedFilter.toLowerCase()));
+    const selectedTag = selectedFilter.trim().normalize("NFKC").toLocaleLowerCase();
+    return page.items.filter((project) => project.tags.some((tag) => tag.trim().normalize("NFKC").toLocaleLowerCase() === selectedTag));
   }, [allProjectsFilter, page.items, selectedFilter]);
   const visibleProjects = showAll ? projects : projects.slice(0, 4);
 
