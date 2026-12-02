@@ -1,4 +1,5 @@
 import { z } from "zod";
+import nodemailer from "nodemailer";
 import { checkNotificationRateLimit } from "@/lib/notification-rate-limit";
 
 export const runtime = "nodejs";
@@ -39,10 +40,13 @@ export async function POST(request: Request) {
   // Quietly accept bot submissions without contacting the mail provider.
   if (parsed.data.website) return response(true, "Message received.", 200);
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  if (!apiKey || !from) {
-    console.error("Contact email delivery is missing RESEND_API_KEY or CONTACT_FROM_EMAIL.");
+  const host = process.env.SMTP_HOST;
+  const port = Number(process.env.SMTP_PORT || 465);
+  const user = process.env.SMTP_USER;
+  const password = process.env.SMTP_PASSWORD;
+  const from = process.env.CONTACT_FROM_EMAIL || user;
+  if (!host || !user || !password || !from || !Number.isInteger(port) || port < 1 || port > 65535) {
+    console.error("Contact email delivery is missing valid SMTP settings.");
     return response(false, "Email sending is not configured yet. Please email hello@codesignforge.com directly.", 503);
   }
 
@@ -57,17 +61,20 @@ export async function POST(request: Request) {
     }
 
     const { name, email, source, project, budget } = parsed.data;
-    const emailResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      cache: "no-store",
-      body: JSON.stringify({
+    const transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      auth: { user, pass: password },
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 20_000,
+    });
+    try {
+      await transporter.sendMail({
         from,
-        to: ["hello@codesignforge.com"],
-        reply_to: email,
+        to: "hello@codesignforge.com",
+        replyTo: email,
         subject: "New website contact request",
         text: [
           "A visitor sent a message through the contact form.",
@@ -80,17 +87,14 @@ export async function POST(request: Request) {
           "Project description:",
           project,
         ].join("\n"),
-      }),
-    });
-
-    if (!emailResponse.ok) {
-      console.error("Contact email provider rejected a message.", emailResponse.status);
-      return response(false, "We couldn't send your message. Please try again or email us directly.", 502);
+      });
+    } finally {
+      transporter.close();
     }
 
     return response(true, "Thanks, your message has been sent to our team.", 200);
   } catch (error) {
-    console.error("Contact form delivery failed.", error);
+    console.error("Contact form SMTP delivery failed.", error instanceof Error ? error.message : "Unknown SMTP error");
     return response(false, "We couldn't send your message. Please try again or email us directly.", 500);
   }
 }
