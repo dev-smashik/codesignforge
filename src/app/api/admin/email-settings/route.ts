@@ -13,6 +13,10 @@ const settingsSchema = z.object({
   password: z.string().max(512).optional().default(""),
 });
 
+function errorCode(error: unknown) {
+  return error && typeof error === "object" && "code" in error ? String(error.code) : "";
+}
+
 export async function GET() {
   if (!(await isAdminSessionValid())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
@@ -20,7 +24,8 @@ export async function GET() {
     return NextResponse.json({ settings }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Could not load SMTP settings.", error instanceof Error ? error.message : "Unknown error");
-    return NextResponse.json({ error: "Database unavailable. Apply the latest site migrations first." }, { status: 503 });
+    const missingTable = errorCode(error) === "P2021";
+    return NextResponse.json({ error: missingTable ? "The SMTP settings table is missing. Run npm run db:migrate for this deployment, then reload this page." : "Could not load email settings. Check the database connection and migration status." }, { status: 503 });
   }
 }
 
@@ -39,6 +44,8 @@ export async function PUT(request: Request) {
   } catch (error) {
     console.error("Could not save SMTP settings.", error instanceof Error ? error.message : "Unknown error");
     const missingPassword = error instanceof Error && error.message.includes("password");
-    return NextResponse.json({ error: missingPassword ? error.message : "Could not save SMTP settings. Check the database and migration." }, { status: missingPassword ? 400 : 503 });
+    const missingTable = errorCode(error) === "P2021";
+    const message = missingPassword ? error.message : missingTable ? "The SMTP settings table is missing. Run npm run db:migrate for this deployment, then reload this page." : "Could not save email settings. Check the database connection and migration status.";
+    return NextResponse.json({ error: message }, { status: missingPassword ? 400 : 503 });
   }
 }
