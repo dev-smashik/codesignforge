@@ -167,7 +167,7 @@ const CSS = `
 .signal-submit-frame .sgb-stage{border-radius:12px}
 .signal-submit-frame .sgb-plate{border-radius:8px}
 .signal-submit-frame .sgb-ring{border-radius:8px}
-.signal-submit-frame .sgb-ring::after{border-radius:8px}
+.signal-submit-frame .sgb-ring::after{display:none}
 `;
 
 export function SignalSubmitButton({ sent = false, label = "Send Message", sentLabel = "Message received", disabled = false }) {
