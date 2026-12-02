@@ -8,6 +8,7 @@ const contactSchema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(254),
   source: z.string().trim().max(120).optional().default("Not specified"),
+  subject: z.string().trim().min(3).max(180),
   project: z.string().trim().min(10).max(5000),
   budget: z.string().trim().max(80).optional().default("Not specified"),
   companySiteCheck: z.string().max(200).optional().default(""),
@@ -62,7 +63,7 @@ export async function POST(request: Request) {
       return response(false, "Too many attempts. Please wait a little and try again.", 429);
     }
 
-    const { name, email, source, project, budget } = parsed.data;
+    const { name, email, source, subject, project, budget } = parsed.data;
     const transporter = nodemailer.createTransport({
       host,
       port,
@@ -77,12 +78,13 @@ export async function POST(request: Request) {
         from,
         to: "hello@codesignforge.com",
         replyTo: email,
-        subject: "New website contact request",
+        subject: `Website contact: ${subject}`,
         text: [
           "A visitor sent a message through the contact form.",
           "",
           `Name: ${name}`,
           `Email: ${email}`,
+          `Subject: ${subject}`,
           `Where they found us: ${source}`,
           `Budget: ${budget}`,
           "",
