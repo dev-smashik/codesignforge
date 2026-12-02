@@ -871,8 +871,6 @@ function HomePageContent() {
     <section className="faq-section" id="faq"><div className="faq-wrap"><h2>{content.faq.heading}</h2><Accordion /></div></section>
 
     <section className="contact-section" id="contact"><div className="contact-grid"><div className="contact-copy"><div className="contact-intro"><h2>{content.contact.heading}</h2><p>{content.contact.description}</p></div><div className="contact-details"><button type="button" onClick={() => void copyContact(content.contact.email)}><span className="contact-detail-content"><span className="contact-email-icon"><Image src="/assets/contact/f0a1f.svg" alt="" width={10} height={10}/></span><span className="contact-detail-value">{content.contact.email}</span></span><Image src="/assets/contact/11f23.svg" alt="Copy email" width={16} height={16}/></button><button type="button" onClick={() => void copyContact(content.contact.phone)}><span className="contact-detail-content"><Image src="/assets/contact/555d1.png" alt="" width={16} height={16}/><span className="contact-detail-value">{content.contact.phone}</span></span><Image src="/assets/contact/11f23.svg" alt="Copy phone number" width={16} height={16}/></button></div>{copyStatus && <span className="copy-toast" role="status">Copied</span>}</div><ContactForm /></div></section>
-    <div className="contact-footer-spacer" aria-hidden="true" />
-
     <footer className="home-footer figma-footer" id="more" aria-label="Site footer">
       <div className="footer-backdrop" aria-hidden="true">
         <div className="footer-gradient-frame">
