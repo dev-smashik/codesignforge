@@ -698,10 +698,45 @@ export function ContactForm({ contentOverride }: { contentOverride?: SiteContent
   const content = useSiteContent();
   const contactContent = contentOverride || content.contact;
   const [ref, setRef] = useState("Google"), [budget, setBudget] = useState("Not Sure");
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<{ kind: "success" | "error"; message: string } | null>(null);
+  const [isSending, setIsSending] = useState(false);
   const choices = (values: string[], active: string, set: (v: string) => void) => <div className="pills">{values.map((value) => <button type="button" className={active === value ? "selected" : ""} aria-pressed={active === value} onClick={() => set(value)} key={value}>{value}</button>)}</div>;
-  return <form className="contact-form" onSubmit={(event) => { event.preventDefault(); setSent(true); }}>
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSending) return;
+
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    setIsSending(true);
+    setStatus(null);
+    try {
+      const result = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: values.get("name"),
+          email: values.get("email"),
+          source: ref,
+          project: values.get("project"),
+          budget,
+          website: values.get("website"),
+        }),
+      });
+      const data = await result.json() as { success?: boolean; message?: string };
+      if (!result.ok || !data.success) throw new Error(data.message || "We couldn't send your message. Please try again.");
+      form.reset();
+      setRef("Google");
+      setBudget("Not Sure");
+      setStatus({ kind: "success", message: data.message || "Thanks, your message has been sent." });
+    } catch (error) {
+      setStatus({ kind: "error", message: error instanceof Error ? error.message : "We couldn't send your message. Please try again or email us directly." });
+    } finally {
+      setIsSending(false);
+    }
+  };
+  return <form className="contact-form" onSubmit={submit}>
     <div className="contact-form-fields">
+      <label className="contact-form-honeypot" aria-hidden="true">Leave this field empty<input name="website" tabIndex={-1} autoComplete="off" /></label>
       <div className="form-pair">
       <label>{contactContent.form.nameLabel}<input required name="name" autoComplete="name" placeholder={contactContent.form.namePlaceholder} /></label>
         <label>{contactContent.form.emailLabel}<input required name="email" type="email" autoComplete="email" placeholder={contactContent.form.emailPlaceholder} /></label>
@@ -711,9 +746,10 @@ export function ContactForm({ contentOverride }: { contentOverride?: SiteContent
       <fieldset><legend>{contactContent.form.budgetLabel}</legend>{choices(contactContent.form.budgetOptions, budget, setBudget)}</fieldset>
     </div>
     <div className="form-bottom">
-      <SignalSubmitButton sent={sent} label={contactContent.form.submitLabel} sentLabel={contactContent.form.sentLabel} />
+      <SignalSubmitButton sent={status?.kind === "success"} label={isSending ? "Sending..." : contactContent.form.submitLabel} sentLabel={contactContent.form.sentLabel} disabled={isSending} />
       <a className="contact-booking" href={`mailto:${contactContent.email}`}><span>{contactContent.email}</span><strong>{contactContent.booking}</strong></a>
     </div>
+    {status && <p className={`contact-form-status is-${status.kind}`} role={status.kind === "error" ? "alert" : "status"}>{status.message}</p>}
   </form>;
 }
 
