@@ -1225,8 +1225,8 @@ input {
 .service-detail-design-copy p { max-width:440px;margin:14px 0 0;color:#53545c;font:400 16px/1.5 var(--font-inter-tight),sans-serif; }
 .service-detail-design-card.is-featured .service-detail-design-copy p { color:#fff; }
 .service-process-stack { position:relative;isolation:isolate;background:#0b0b0b;color:#fff; }
-.service-process-stack-backdrop { position:absolute;inset:0;overflow:hidden;background:#0b0b0b; }
-.service-process-gradient { position:absolute;inset:auto -15% -30%;height:75%;background:radial-gradient(60% 65% at 50% 100%,rgba(220,83,44,.5),rgba(220,83,44,.14) 55%,transparent 100%); }
+.service-process-stack-backdrop { position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#0b0b0b 0%,#100b0a 42%,#23100d 100%); }
+.service-process-gradient { position:absolute;inset:0;background:radial-gradient(90% 76% at 50% 100%,rgba(220,83,44,.78) 0%,rgba(180,61,37,.55) 30%,rgba(91,32,28,.34) 59%,transparent 100%),radial-gradient(50% 55% at 8% 100%,rgba(220,83,44,.28),transparent 100%); }
 .service-process-reeded-glass { position:absolute;inset:0;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));opacity:.22; }
 .service-process-reeded-glass span { border-left:1px solid #fff1;border-right:1px solid #0008;background:linear-gradient(90deg,#ffffff06,transparent 45%,#ffffff05); }
 .service-process-marquee { color:#f8fafc!important;font:400 clamp(96px,13vw,210px)/.9 var(--font-bricolage),sans-serif;letter-spacing:-.065em;opacity:.88; }
