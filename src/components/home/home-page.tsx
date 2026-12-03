@@ -895,7 +895,7 @@ function HomePageContent() {
               {content.footer.groups.map((group) => <div className="footer-link-group" key={group.heading}><h2>{group.heading}</h2><div>{group.links.map((link) => <a href={link.label.toLowerCase() === "contact" ? "/contact" : link.href} key={`${link.label}-${link.href}`}>{link.label}</a>)}</div></div>)}
             </nav>
           </div>
-          <div className="footer-meta"><a href="#more">{content.footer.terms}</a><span>{content.footer.copyright}</span><a href="/privacy-policy">{content.footer.privacy}</a></div>
+          <div className="footer-meta"><a href="/terms-and-conditions">{content.footer.terms}</a><span>{content.footer.copyright}</span><a href="/privacy-policy">{content.footer.privacy}</a></div>
         </div>
       </div>
       <div className="footer-wordmark" aria-hidden="true">
