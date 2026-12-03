@@ -1152,6 +1152,51 @@ input {
 .projects-show-more img { width:16px;height:16px; }
 .projects-empty { margin:40px 0 0;color:#777980;text-align:center;font:400 16px/24px var(--font-inter-tight),sans-serif; }
 .project-nav nav a.is-active { border-bottom:2px solid #dc532c;border-radius:0; }
+
+/* Booking page: Figma 894:2031, with Cal.com handling live availability and booking. */
+.booking-page { min-height:100svh;box-sizing:border-box;background:#f8fafc;color:#0b0b0b;font-family:var(--font-inter-tight),sans-serif; }
+.booking-layout { width:min(1232px,calc(100% - 48px));display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start;gap:48px;margin:0 auto;padding:236px 0 96px; }
+.booking-intro { min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:40px; }
+.booking-brand { display:flex;flex-direction:column;align-items:flex-start;gap:12px;color:#0b0b0b;font:500 20px/28px var(--font-bricolage),sans-serif;letter-spacing:-.24px; }
+.booking-brand-mark { position:relative;width:60px;height:60px;display:grid;place-items:center;overflow:hidden;border-radius:8px;background:radial-gradient(ellipse at 50% 115%,#dc532c 0%,#dc532c 26%,#0b0b0b 72%); }
+.booking-brand-mark img { width:40px;height:40px;object-fit:contain; }
+.booking-copy { display:flex;flex-direction:column;align-items:flex-start;gap:20px; }
+.booking-copy h1 { max-width:420px;margin:0;color:#0b0b0b;font:600 36px/1.24 var(--font-bricolage),sans-serif;letter-spacing:-.432px; }
+.booking-copy p { margin:0;color:#404040;font:400 18px/1.5 var(--font-inter-tight),sans-serif;letter-spacing:-.09px; }
+.booking-details { display:flex;flex-direction:column;gap:16px;margin:0;padding:0;list-style:none; }
+.booking-details li { display:flex;align-items:center;gap:6px;color:#404040;font:400 18px/1.4 var(--font-inter-tight),sans-serif; }
+.booking-details svg { width:24px;height:24px;flex:none;fill:none;stroke:#0b0b0b;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round; }
+.booking-calendar-card { min-width:0;padding:24px;border-radius:32px;background:rgba(254,98,13,.05); }
+.booking-calendar-inner { min-height:650px;padding:16px;border-radius:20px;background:#fff; }
+.booking-cal-embed { width:100%;min-height:620px; }
+.booking-cal-embed iframe { display:block;width:100%!important;min-height:620px;border:0; }
+.booking-calendar-note { margin:12px 8px 0;color:#777980;font:400 13px/20px var(--font-inter-tight),sans-serif; }
+@media(max-width:1100px) {
+  .booking-layout { width:calc(100% - 48px);grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:28px; }
+  .booking-intro { gap:32px; }
+  .booking-copy h1 { font-size:clamp(30px,3.3vw,36px); }
+  .booking-copy p,.booking-details li { font-size:16px; }
+  .booking-calendar-card { padding:16px;border-radius:24px; }
+  .booking-calendar-inner { padding:12px;border-radius:16px; }
+}
+@media(max-width:760px) {
+  .booking-layout { width:calc(100% - 32px);grid-template-columns:minmax(0,1fr);gap:28px;padding:112px 0 48px; }
+  .booking-intro { gap:24px; }
+  .booking-brand { gap:8px;font-size:18px;line-height:26px; }
+  .booking-brand-mark { width:52px;height:52px; }
+  .booking-brand-mark img { width:36px;height:36px; }
+  .booking-copy { gap:14px; }
+  .booking-copy h1 { max-width:520px;font-size:32px;line-height:1.18;letter-spacing:-.5px; }
+  .booking-copy p { font-size:15px;line-height:1.5; }
+  .booking-details { flex-direction:row;flex-wrap:wrap;gap:12px 18px; }
+  .booking-details li { gap:5px;font-size:14px; }
+  .booking-details svg { width:20px;height:20px; }
+  .booking-calendar-card { padding:10px;border-radius:20px; }
+  .booking-calendar-inner { min-height:720px;padding:6px;border-radius:14px; }
+  .booking-cal-embed { min-height:700px; }
+  .booking-cal-embed iframe { min-height:700px; }
+  .booking-calendar-note { margin-inline:6px; }
+}
 @media(max-width:1100px) {
   .projects-content { width:calc(100% - 48px);padding-top:132px; }
   .projects-intro { gap:24px; }

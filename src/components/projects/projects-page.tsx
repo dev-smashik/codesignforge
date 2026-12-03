@@ -48,7 +48,7 @@ function ProjectsPageContent() {
                   <p>{page.description}</p>
                 </div>
                 <div className="projects-hero-actions">
-                  <a className="projects-primary-action" href={page.actionHref}>
+                  <a className="projects-primary-action" href="/booking">
                     <span>{page.action}</span>
                     <Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
                   </a>

@@ -9,7 +9,7 @@ function TalkButton({ label, onClick }: { label: string; onClick?: () => void })
   return (
     <a
       className="nav-talk-button"
-      href="#contact"
+      href="/booking"
       onClick={onClick}
     >
       <span>{label}</span>
@@ -19,7 +19,7 @@ function TalkButton({ label, onClick }: { label: string; onClick?: () => void })
   );
 }
 
-export function HomeNavbar({ page = "home" }: { page?: "home" | "services" | "projects" | "service-detail" | "contact" } = {}) {
+export function HomeNavbar({ page = "home" }: { page?: "home" | "services" | "projects" | "service-detail" | "contact" | "booking" } = {}) {
   const content = useSiteContent();
   const [compact, setCompact] = useState(false);
   const [mobileHidden, setMobileHidden] = useState(false);

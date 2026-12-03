@@ -188,7 +188,7 @@ function ServiceDetailContent({ service }: { service: ServiceRecord }) {
             <h1 id="service-detail-title">{copy.heroTitle}</h1>
             <div>
               <p>{copy.heroDescription}</p>
-              <a href="/home#contact">{copy.heroAction}<Image src="/assets/portfolio/4d605.svg" alt="" width={24} height={24} /></a>
+              <a href="/booking">{copy.heroAction}<Image src="/assets/portfolio/4d605.svg" alt="" width={24} height={24} /></a>
             </div>
           </div>
           <div className="service-detail-media" role="img" aria-label={service.imageAlt || `${service.title} project preview`} style={media ? { backgroundImage: `url("${media}")` } : undefined} />
@@ -199,7 +199,7 @@ function ServiceDetailContent({ service }: { service: ServiceRecord }) {
         <div className="service-detail-about-inner">
           <h2 id="service-about-title">{copy.aboutTitle}</h2>
           <div className="service-detail-about-copy"><p className="service-detail-about-lead">{copy.aboutLead}</p><p>{copy.aboutBody}</p>
-            <a className="service-detail-about-action" href="/home#contact">Book a free strategy call<Image src="/assets/portfolio/02896.svg" alt="" width={24} height={24} /></a>
+            <a className="service-detail-about-action" href="/booking">Book a free strategy call<Image src="/assets/portfolio/02896.svg" alt="" width={24} height={24} /></a>
           </div>
         </div>
       </section>
