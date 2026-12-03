@@ -951,6 +951,7 @@ input {
 .contact-copy .copy-toast { position:absolute;bottom:-28px;left:0;margin:0;color:#b4f4b4;font:400 14px/20px var(--font-inter-tight),sans-serif; }
 .contact-section .contact-form { min-width:0;height:auto;min-height:650px;display:flex;flex-direction:column;justify-content:space-between;gap:24px; }
 .contact-form-fields { display:flex;flex-direction:column;gap:16px; }
+.contact-form-honeypot { position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important; }
 .contact-form label,.contact-form legend { margin:0;color:#fff;font:400 18px/24px var(--font-inter-tight),sans-serif; }
 .contact-form label { display:flex;flex-direction:column;gap:12px; }
 .contact-form .form-pair { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px; }
