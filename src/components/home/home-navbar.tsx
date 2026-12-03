@@ -9,7 +9,7 @@ function TalkButton({ label, onClick }: { label: string; onClick?: () => void })
   return (
     <a
       className="nav-talk-button"
-      href="/booking"
+      href="https://cal.com/codesignforge/30min"
       onClick={onClick}
     >
       <span>{label}</span>
