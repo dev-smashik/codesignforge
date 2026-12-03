@@ -1242,6 +1242,7 @@ input {
 /* Privacy policy */
 .privacy-policy-page { min-height:100vh;background:#f8fafc;color:#0b0b0b; }
 .privacy-policy-hero { position:relative;isolation:isolate;height:395px;overflow:hidden;background:#0b0b0b;color:#fff; }
+.privacy-policy-hero-image { position:absolute;z-index:-2;inset:0;background-position:center;background-repeat:no-repeat;background-size:cover; }
 .privacy-policy-hero-glow { position:absolute;z-index:-1;inset:0;background:radial-gradient(75% 100% at 50% 100%,rgba(220,83,44,.62),transparent 78%),linear-gradient(180deg,#0b0b0b 0%,#110c0a 65%,#29120d 100%); }
 .privacy-policy-reeded-glass { position:absolute;z-index:-1;inset:0;display:grid;grid-template-columns:repeat(35,minmax(0,1fr));opacity:.2;pointer-events:none; }
 .privacy-policy-reeded-glass span { border-left:1px solid rgba(255,255,255,.12);border-right:1px solid rgba(0,0,0,.34);background:linear-gradient(90deg,rgba(255,255,255,.045),transparent 45%,rgba(255,255,255,.025)); }

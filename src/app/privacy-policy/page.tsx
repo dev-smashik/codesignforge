@@ -20,10 +20,13 @@ export default async function PrivacyPolicyPage() {
   ]);
   const policyHtml = (content as typeof content & { privacyPolicy?: string }).privacyPolicy
     ?? privacyMarkdownToHtml(policyMarkdown);
+  const savedBackground = (content as typeof content & { privacyPolicyBackground?: string }).privacyPolicyBackground ?? "";
+  const policyBackground = /^\/api\/media\/images\/[0-9a-f-]{36}$/i.test(savedBackground) ? savedBackground : "";
 
   return <SiteContentProvider content={content}>
     <div className="privacy-policy-page">
       <header className="privacy-policy-hero">
+        {policyBackground && <div className="privacy-policy-hero-image" aria-hidden="true" style={{ backgroundImage: `url("${policyBackground}")` }} />}
         <div className="privacy-policy-hero-glow" aria-hidden="true" />
         <div className="privacy-policy-reeded-glass" aria-hidden="true">{Array.from({ length: 35 }, (_, index) => <span key={index} />)}</div>
         <HomeNavbar page="service-detail" />

@@ -15,6 +15,10 @@ export default async function AdminPage() {
     getWebsiteContent(),
     readFile(join(process.cwd(), "src/content/privacy-policy.md"), "utf8"),
   ]);
-  const initialContent = { ...content, privacyPolicy: (content as typeof content & { privacyPolicy?: string }).privacyPolicy ?? privacyMarkdownToHtml(markdown) };
+  const initialContent = {
+    ...content,
+    privacyPolicy: (content as typeof content & { privacyPolicy?: string }).privacyPolicy ?? privacyMarkdownToHtml(markdown),
+    privacyPolicyBackground: (content as typeof content & { privacyPolicyBackground?: string }).privacyPolicyBackground ?? "",
+  };
   return <AdminEditor initialContent={initialContent} />;
 }
