@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { HomeNavbar } from "@/components/home/home-navbar";
+import { SiteContentProvider } from "@/components/home/site-content-provider";
+import { ServiceFooter } from "@/components/services/service-page";
+import { PrivacyPolicyContent } from "@/components/legal/privacy-policy-content";
+import { getWebsiteContent } from "@/lib/website-content";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy | CoDesign Forge",
+  description: "Learn how CoDesign Forge collects, uses, stores, and protects personal information.",
+};
+
+export default async function PrivacyPolicyPage() {
+  const [content, policy] = await Promise.all([
+    getWebsiteContent(),
+    readFile(join(process.cwd(), "src/content/privacy-policy.md"), "utf8"),
+  ]);
+
+  return <SiteContentProvider content={content}>
+    <div className="privacy-policy-page">
+      <header className="privacy-policy-hero">
+        <div className="privacy-policy-hero-glow" aria-hidden="true" />
+        <div className="privacy-policy-reeded-glass" aria-hidden="true">{Array.from({ length: 35 }, (_, index) => <span key={index} />)}</div>
+        <HomeNavbar page="service-detail" />
+        <div className="privacy-policy-hero-content">
+          <div className="privacy-policy-eyebrow"><span aria-hidden="true" />Legal</div>
+          <h1>Privacy Policy</h1>
+        </div>
+      </header>
+      <main className="privacy-policy-main">
+        <PrivacyPolicyContent markdown={policy} />
+      </main>
+    </div>
+    <ServiceFooter />
+  </SiteContentProvider>;
+}

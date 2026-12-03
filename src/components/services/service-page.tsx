@@ -141,7 +141,7 @@ export function ServiceFooter() {
           </div>
           <nav className="footer-links" aria-label="Footer navigation">{footer.groups.map((group) => <div className="footer-link-group" key={group.heading}><h2>{group.heading}</h2><div>{group.links.map((link) => <a href={link.label.toLowerCase() === "contact" ? "/contact" : link.href === "#home" ? "/home" : link.href.startsWith("#") ? `/home${link.href}` : link.href} key={`${link.label}-${link.href}`}>{link.label}</a>)}</div></div>)}</nav>
         </div>
-        <div className="footer-meta"><a href="#more">{footer.terms}</a><span>{footer.copyright}</span><a href="#more">{footer.privacy}</a></div>
+        <div className="footer-meta"><a href="#more">{footer.terms}</a><span>{footer.copyright}</span><a href="/privacy-policy">{footer.privacy}</a></div>
       </div>
     </div>
     <div className="footer-wordmark" aria-hidden="true"><Image className="footer-wordmark-image footer-wordmark-desktop" src={footer.wordmarkDesktop} alt="" width={3840} height={432} /><Image className="footer-wordmark-image footer-wordmark-mobile" src={footer.wordmarkMobile} alt="" width={2560} height={232} /></div>
