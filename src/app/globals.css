@@ -1093,7 +1093,7 @@ input {
 }
 
 /* The services landing page has a light canvas, so its full navbar needs dark ink.
-   Its compact state keeps the dark floating treatment and hugs the actual content. */
+   Its compact state uses the same shared pill geometry as every other page. */
 .service-nav .wordmark .service-nav-mark { position:relative;flex:none;width:32px;height:32px;max-width:32px;opacity:1;transform:none; }
 .service-nav .wordmark .service-nav-mark img { position:absolute;inset:0;transition:opacity .25s ease; }
 .service-nav .wordmark .service-nav-mark-light { opacity:1; }
@@ -1104,12 +1104,9 @@ input {
   .service-nav nav a:hover { color:#0b0b0b; }
   .service-nav .wordmark .service-nav-mark-dark { opacity:1; }
   .service-nav .wordmark .service-nav-mark-light { opacity:0; }
-  .service-nav.is-compact { display:grid;grid-template-columns:48px max-content 133px;column-gap:4px;width:max-content;max-width:calc(100% - 24px);justify-content:initial; }
   .service-nav.is-compact .wordmark,.service-nav.is-compact nav a { color:#fff; }
   .service-nav.is-compact .wordmark .service-nav-mark-dark { opacity:0; }
   .service-nav.is-compact .wordmark .service-nav-mark-light { opacity:1; }
-  .service-nav.is-compact nav { min-width:0;width:max-content;flex:none; }
-  .service-nav.is-compact .nav-desktop-cta { width:133px;min-width:133px; }
 }
 /* Final shared contact layout: keep dynamic fields inside the section and retain its footer gap. */
 .contact-section { padding-bottom:100px !important; }
