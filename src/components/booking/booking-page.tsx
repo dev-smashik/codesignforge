@@ -63,7 +63,7 @@ export function BookingPage() {
           <section className="booking-calendar-card" aria-label="Choose a date and time">
             <div className="booking-calendar-inner">
               <Cal
-                calLink="codesignforge"
+                calLink="codesignforge/30min"
                 config={{
                   layout: "month_view",
                   theme: "light",
