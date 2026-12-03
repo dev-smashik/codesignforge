@@ -152,7 +152,7 @@ function ImageUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: 
 
 const projectTagPresets = ["Branding", "Mobile Apps", "SaaS", "UI/UX Design", "Web Development", "Webflow", "Framer", "Custom Software Development"];
 
-function RichTextEditor({ value, onChange, label = "Rich text editor" }: { value: string; onChange: (value: string) => void; label?: string }) {
+function RichTextEditor({ value, onChange, label = "Rich text editor", variant = "default" }: { value: string; onChange: (value: string) => void; label?: string; variant?: "default" | "policy" }) {
   const editorRef = useRef<HTMLDivElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const savedRange = useRef<Range | null>(null);
@@ -209,7 +209,7 @@ function RichTextEditor({ value, onChange, label = "Rich text editor" }: { value
     {imageStatus && <p role="status" className={`border-b border-border px-3 py-2 text-xs ${imageStatus.includes("inserted") ? "text-emerald-600" : imageStatus.includes("Uploading") ? "text-muted-foreground" : "text-destructive"}`}>{imageStatus}</p>}
     <div
       ref={editorRef}
-      className="admin-rich-editor min-h-48 px-4 py-3 text-sm leading-6 outline-none"
+      className={`admin-rich-editor min-h-48 px-4 py-3 text-sm leading-6 outline-none${variant === "policy" ? " policy-rich-editor" : ""}`}
       contentEditable
       suppressContentEditableWarning
       dangerouslySetInnerHTML={{ __html: value }}
@@ -625,7 +625,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
         {status && <div role="status" className={`mb-4 rounded-lg border px-4 py-3 text-sm ${status.includes("saved") || status.includes("deleted") ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700" : status.includes("Unsaved") ? "border-amber-500/30 bg-amber-500/10 text-amber-700" : "border-destructive/30 bg-destructive/10 text-destructive"}`}>{status}</div>}
         {activeSection.id === "emailSettings" ? <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 border-b border-border pb-4"><h2 className="text-base font-semibold">Mailbox SMTP configuration</h2><p className="mt-1 text-sm text-muted-foreground">These settings are used by every contact form on the site.</p></div><EmailSettingsEditor /></section> : <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 flex items-center justify-between border-b border-border pb-4"><div><h2 className="text-base font-semibold">{activeSection.label}</h2><p className="mt-1 text-sm text-muted-foreground">Update this section’s published content.</p></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">Live content</span></div>
           {activeSection.id === "video" && isObject(content) && <VideoUpload src={String((content.video as Record<string, JsonValue>)?.src ?? "")} onUploaded={(src) => updateAtPath(["video", "src"], src)} onDeleted={() => updateAtPath(["video", "src"], "")} />}
-          {activeSection.id === "privacyPolicy" && <div className="space-y-2"><div><p className="text-sm font-medium">Privacy Policy content</p><p className="mt-1 text-xs text-muted-foreground">Format headings and paragraphs, add lists and links, change text styles, or insert uploaded images. Save changes to publish.</p></div><RichTextEditor label="Privacy Policy rich text editor" value={String(activeValue ?? "")} onChange={(html) => updateAtPath(["privacyPolicy"], html)} /></div>}
+          {activeSection.id === "privacyPolicy" && <div className="space-y-3"><div><p className="text-sm font-medium">Privacy Policy content</p><p className="mt-1 text-xs leading-5 text-muted-foreground">The editor displays the same heading, paragraph, list, and spacing hierarchy used on the published page. Select text to format it, or place the cursor in a block and choose a block style.</p></div><div className="flex flex-wrap gap-2 text-xs"><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>H2</b> Section heading</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>H3</b> Subheading</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>Paragraph</b> Body text</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>• List</b> Bullet points</span></div><RichTextEditor variant="policy" label="Privacy Policy rich text editor" value={String(activeValue ?? "")} onChange={(html) => updateAtPath(["privacyPolicy"], html)} /></div>}
           <div className="space-y-5">{activeSection.id === "projectsPage.gallery"
             ? <ProjectPageEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
             : activeSection.id === "servicePage.details"

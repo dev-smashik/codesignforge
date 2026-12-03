@@ -1,4 +1,4 @@
-const allowedTags = new Set(["p", "br", "strong", "b", "em", "i", "u", "s", "ul", "ol", "li", "h2", "h3", "blockquote", "a", "span", "font", "img"]);
+const allowedTags = new Set(["p", "br", "hr", "strong", "b", "em", "i", "u", "s", "ul", "ol", "li", "h2", "h3", "blockquote", "a", "span", "font", "img"]);
 
 function escapeAttribute(value: string) {
   return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -40,8 +40,8 @@ export function sanitizeRichTextHtml(value: string) {
     if (!allowedTags.has(tag)) continue;
 
     const closing = match[0].startsWith("</");
-    if (tag === "br" || tag === "img") {
-      if (!closing && tag === "br") safe += "<br>";
+    if (tag === "br" || tag === "hr" || tag === "img") {
+      if (!closing && (tag === "br" || tag === "hr")) safe += `<${tag}>`;
       continue;
     }
 
