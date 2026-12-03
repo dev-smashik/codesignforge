@@ -26,6 +26,17 @@ export async function PUT(request: Request) {
   try { json = JSON.parse(raw); } catch { return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 }); }
   const parsed = contentSchema.safeParse(json);
   if (!parsed.success) return NextResponse.json({ error: "Content must be a JSON object." }, { status: 400 });
+  if (parsed.data.bookingUrl !== undefined) {
+    if (typeof parsed.data.bookingUrl !== "string") return NextResponse.json({ error: "Booking URL must be a string." }, { status: 400 });
+    try {
+      const bookingUrl = new URL(parsed.data.bookingUrl);
+      if (bookingUrl.protocol !== "https:" || (bookingUrl.hostname !== "cal.com" && !bookingUrl.hostname.endsWith(".cal.com"))) {
+        return NextResponse.json({ error: "Use a secure HTTPS link hosted on cal.com." }, { status: 400 });
+      }
+    } catch {
+      return NextResponse.json({ error: "Enter a valid full Cal.com URL." }, { status: 400 });
+    }
+  }
   const invalidHref = (value: unknown): boolean => {
     if (!value || typeof value !== "object") return false;
     return Object.entries(value).some(([key, child]) => key === "href" && typeof child === "string" && !/^(#|\/|https:\/\/|http:\/\/|mailto:|tel:)/i.test(child) || invalidHref(child));
@@ -40,6 +51,7 @@ export async function PUT(request: Request) {
     revalidatePath("/home");
     revalidatePath("/privacy-policy");
     revalidatePath("/terms-and-conditions");
+    revalidatePath("/booking");
     revalidatePath("/projects");
     revalidatePath("/projects/[slug]", "page");
     revalidatePath("/services");

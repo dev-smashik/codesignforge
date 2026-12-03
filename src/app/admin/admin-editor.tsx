@@ -53,6 +53,7 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
   ] },
   { id: "settings", label: "Settings", sections: [
     { id: "emailSettings", label: "Email delivery", path: [], group: "settings" },
+    { id: "bookingUrl", label: "Booking link", path: ["bookingUrl"], group: "settings" },
   ] },
 ];
 const editorSections = sectionGroups.flatMap((group) => group.sections);
@@ -608,7 +609,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
     ? content.servicePage.services.items.filter(isObject).map((item) => ({ title: String(item.title ?? ""), description: String(item.description ?? ""), bullets: Array.isArray(item.bullets) ? item.bullets.filter((bullet): bullet is string => typeof bullet === "string") : [], imageSrc: String(item.imageSrc ?? ""), imageAlt: String(item.imageAlt ?? "") }))
     : [];
   const servicePreviewSlug = serviceItems[0] ? serviceSlug(serviceItems[0].title) : "";
-  const previewHref = activeSection.id === "termsConditions" ? "/terms-and-conditions" : activeSection.group === "legal" ? "/privacy-policy" : activeSection.group === "serviceDetails" && servicePreviewSlug ? `/services/${servicePreviewSlug}` : activeSection.group === "servicesPage" ? "/services" : activeSection.group === "projectsPage" ? "/projects" : "/home";
+  const previewHref = activeSection.id === "termsConditions" ? "/terms-and-conditions" : activeSection.id === "bookingUrl" ? "/booking" : activeSection.group === "legal" ? "/privacy-policy" : activeSection.group === "serviceDetails" && servicePreviewSlug ? `/services/${servicePreviewSlug}` : activeSection.group === "servicesPage" ? "/services" : activeSection.group === "projectsPage" ? "/projects" : "/home";
 
   return <div className="min-h-screen bg-background text-foreground">
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur md:px-8">
@@ -631,6 +632,10 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
         {status && <div role="status" className={`mb-4 rounded-lg border px-4 py-3 text-sm ${status.includes("saved") || status.includes("deleted") ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700" : status.includes("Unsaved") ? "border-amber-500/30 bg-amber-500/10 text-amber-700" : "border-destructive/30 bg-destructive/10 text-destructive"}`}>{status}</div>}
         {activeSection.id === "emailSettings" ? <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 border-b border-border pb-4"><h2 className="text-base font-semibold">Mailbox SMTP configuration</h2><p className="mt-1 text-sm text-muted-foreground">These settings are used by every contact form on the site.</p></div><EmailSettingsEditor /></section> : <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 flex items-center justify-between border-b border-border pb-4"><div><h2 className="text-base font-semibold">{activeSection.label}</h2><p className="mt-1 text-sm text-muted-foreground">Update this section’s published content.</p></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">Live content</span></div>
           {activeSection.id === "video" && isObject(content) && <VideoUpload src={String((content.video as Record<string, JsonValue>)?.src ?? "")} onUploaded={(src) => updateAtPath(["video", "src"], src)} onDeleted={() => updateAtPath(["video", "src"], "")} />}
+          {activeSection.id === "bookingUrl" && <div className="max-w-3xl space-y-4">
+            <div><label htmlFor="admin-booking-url" className="text-sm font-medium">Cal.com booking URL</label><p className="mt-1 text-xs leading-5 text-muted-foreground">This link is used by the site’s booking buttons and the /booking route. Paste your full HTTPS Cal.com event link.</p><input id="admin-booking-url" type="url" required className={inputClass} value={String(activeValue ?? "")} onChange={(event) => updateAtPath(["bookingUrl"], event.target.value)} placeholder="https://cal.com/codesignforge/30min" /></div>
+            <p className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs leading-5 text-muted-foreground">Only secure Cal.com links are accepted. Save changes to publish the new destination.</p>
+          </div>}
           {activeSection.id === "privacyPolicy" && <div className="space-y-5">
             <section className="rounded-lg border border-border bg-muted/15 p-4">
               <h3 className="text-sm font-semibold">Hero background image</h3>
@@ -648,7 +653,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
             ? <ProjectPageEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
             : activeSection.id === "servicePage.details"
               ? <ServiceDetailsEditor value={activeValue ?? {}} services={serviceItems} path={activeSection.path} onChange={updateAtPath} />
-              : activeSection.id !== "privacyPolicy" && activeSection.id !== "termsConditions" && activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload={Boolean(activeSection.allowImageUpload)} onImageDeleted={clearDeletedImageReferences} />}</div>
+              : activeSection.id !== "privacyPolicy" && activeSection.id !== "termsConditions" && activeSection.id !== "bookingUrl" && activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload={Boolean(activeSection.allowImageUpload)} onImageDeleted={clearDeletedImageReferences} />}</div>
         </section>}
         <p className="mt-4 text-xs text-muted-foreground">{savedAt ? `Last saved ${new Date(savedAt).toLocaleString()}` : "Content will be saved to the website database."}</p>
       </main>

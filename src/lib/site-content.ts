@@ -177,6 +177,7 @@ const servicePageFaqs = [
 ];
 
 export const defaultSiteContent = {
+  bookingUrl: 'https://cal.com/codesignforge/30min',
   seo: { title: 'CoDesign Forge | Digital Product Design & Engineering', description: 'CoDesign Forge partners with ambitious businesses to design, engineer, and scale digital products that drive business growth.' },
   navigation: { brand: 'CoDesign Forge', brandMark:'/assets/navbar-mark.svg', links: [{label:'Services',href:'/services'},{label:'Projects',href:'#projects'},{label:'About Us',href:'#about'},{label:'Pricing',href:'#pricing'},{label:'More',href:'#more'}], cta: 'Let’s Talk' },
   hero: { badge: 'Crafted by Humans. Accelerated by AI', heading: 'We Design, Engineer & Scale Digital Products That Drive Business Growth.', headingEmphasis: ['Design, Engineer','Business Growth.'], description: 'We partner with ambitious startups, B2B SaaS companies, and enterprise teams to transform ideas into exceptional digital experiences through strategic product design, modern engineering, and AI powered solutions.', action: 'Book a free strategy call', developerLabel: 'Lead Developer', designerLabel: 'Lead designer', gallery: [{src:'/assets/hero/f2d5e.png',alt:'Healthcare app design'},{src:'/assets/hero/717a5.png',alt:'Online shopping product design'},{src:'/assets/hero/f8af1.png',alt:'Robotics website design'},{src:'/assets/hero/6f7bf.png',alt:'Mobile finance app design'},{src:'/assets/hero/eae1d.png',alt:'Featured digital product design'},{src:'/assets/hero/11c8e.png',alt:'Wellness mobile app design'}] },

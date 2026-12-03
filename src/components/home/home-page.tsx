@@ -159,7 +159,7 @@ function AboutAction({ label }: { label: string }) {
 }
 
 function HeroAction({ label }: { label: string }) {
-  return <a className="forge-button hero-action" href="https://cal.com/codesignforge/30min"><span className="hero-action-label">{label}</span><svg className="hero-action-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="white" /></svg><AnimatedLightStroke /></a>;
+  return <a className="forge-button hero-action" href="/booking"><span className="hero-action-label">{label}</span><svg className="hero-action-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="white" /></svg><AnimatedLightStroke /></a>;
 }
 
 function caseStudyRevealColor(progress: number) {
@@ -749,7 +749,7 @@ export function ContactForm({ contentOverride }: { contentOverride?: SiteContent
     </div>
     <div className="form-bottom">
       <SignalSubmitButton sent={status?.kind === "success"} label={isSending ? "Sending..." : contactContent.form.submitLabel} sentLabel={contactContent.form.sentLabel} disabled={isSending} />
-      <a className="contact-booking" href="https://cal.com/codesignforge/30min"><span>{contactContent.email}</span><strong>{contactContent.booking}</strong></a>
+      <a className="contact-booking" href="/booking"><span>{contactContent.email}</span><strong>{contactContent.booking}</strong></a>
     </div>
     {status && <p className={`contact-form-status is-${status.kind}`} role={status.kind === "error" ? "alert" : "status"}>{status.message}</p>}
   </form>;
