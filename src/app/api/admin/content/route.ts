@@ -38,6 +38,7 @@ export async function PUT(request: Request) {
       update: { content: parsed.data as Prisma.InputJsonValue },
     });
     revalidatePath("/home");
+    revalidatePath("/privacy-policy");
     revalidatePath("/projects");
     revalidatePath("/projects/[slug]", "page");
     revalidatePath("/services");

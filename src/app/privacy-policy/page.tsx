@@ -6,6 +6,7 @@ import { SiteContentProvider } from "@/components/home/site-content-provider";
 import { ServiceFooter } from "@/components/services/service-page";
 import { PrivacyPolicyContent } from "@/components/legal/privacy-policy-content";
 import { getWebsiteContent } from "@/lib/website-content";
+import { privacyMarkdownToHtml } from "@/lib/privacy-policy";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | CoDesign Forge",
@@ -13,10 +14,12 @@ export const metadata: Metadata = {
 };
 
 export default async function PrivacyPolicyPage() {
-  const [content, policy] = await Promise.all([
+  const [content, policyMarkdown] = await Promise.all([
     getWebsiteContent(),
     readFile(join(process.cwd(), "src/content/privacy-policy.md"), "utf8"),
   ]);
+  const policyHtml = (content as typeof content & { privacyPolicy?: string }).privacyPolicy
+    ?? privacyMarkdownToHtml(policyMarkdown);
 
   return <SiteContentProvider content={content}>
     <div className="privacy-policy-page">
@@ -30,7 +33,7 @@ export default async function PrivacyPolicyPage() {
         </div>
       </header>
       <main className="privacy-policy-main">
-        <PrivacyPolicyContent markdown={policy} />
+        <PrivacyPolicyContent html={policyHtml} />
       </main>
     </div>
     <ServiceFooter />

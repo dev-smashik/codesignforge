@@ -47,6 +47,9 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
     { id: "navigation", label: "Navigation", path: ["navigation"], group: "other" },
     { id: "seo", label: "SEO & page settings", path: ["seo"], group: "other" },
   ] },
+  { id: "legal", label: "Legal", sections: [
+    { id: "privacyPolicy", label: "Privacy Policy", path: ["privacyPolicy"], group: "legal" },
+  ] },
   { id: "settings", label: "Settings", sections: [
     { id: "emailSettings", label: "Email delivery", path: [], group: "settings" },
   ] },
@@ -149,7 +152,7 @@ function ImageUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: 
 
 const projectTagPresets = ["Branding", "Mobile Apps", "SaaS", "UI/UX Design", "Web Development", "Webflow", "Framer", "Custom Software Development"];
 
-function RichTextEditor({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+function RichTextEditor({ value, onChange, label = "Rich text editor" }: { value: string; onChange: (value: string) => void; label?: string }) {
   const editorRef = useRef<HTMLDivElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const savedRange = useRef<Range | null>(null);
@@ -211,7 +214,7 @@ function RichTextEditor({ value, onChange }: { value: string; onChange: (value: 
       suppressContentEditableWarning
       dangerouslySetInnerHTML={{ __html: value }}
       onBlur={(event) => onChange(event.currentTarget.innerHTML)}
-      aria-label="Project description rich text editor"
+      aria-label={label}
     />
   </div>;
 }
@@ -532,8 +535,9 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
       if (response.status === 401) { window.location.assign("/admin"); return; }
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
-      setContent(data.content);
-      savedContent.current = data.content;
+      const loadedContent = { ...data.content, privacyPolicy: data.content.privacyPolicy ?? (initialContent as SiteContent & { privacyPolicy?: string }).privacyPolicy };
+      setContent(loadedContent);
+      savedContent.current = loadedContent;
       setSavedAt(data.updatedAt);
     }).catch((error: Error) => setStatus(error.message));
   }, []);
@@ -598,7 +602,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
     ? content.servicePage.services.items.filter(isObject).map((item) => ({ title: String(item.title ?? ""), description: String(item.description ?? ""), bullets: Array.isArray(item.bullets) ? item.bullets.filter((bullet): bullet is string => typeof bullet === "string") : [], imageSrc: String(item.imageSrc ?? ""), imageAlt: String(item.imageAlt ?? "") }))
     : [];
   const servicePreviewSlug = serviceItems[0] ? serviceSlug(serviceItems[0].title) : "";
-  const previewHref = activeSection.group === "serviceDetails" && servicePreviewSlug ? `/services/${servicePreviewSlug}` : activeSection.group === "servicesPage" ? "/services" : activeSection.group === "projectsPage" ? "/projects" : "/home";
+  const previewHref = activeSection.group === "legal" ? "/privacy-policy" : activeSection.group === "serviceDetails" && servicePreviewSlug ? `/services/${servicePreviewSlug}` : activeSection.group === "servicesPage" ? "/services" : activeSection.group === "projectsPage" ? "/projects" : "/home";
 
   return <div className="min-h-screen bg-background text-foreground">
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur md:px-8">
@@ -621,11 +625,12 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
         {status && <div role="status" className={`mb-4 rounded-lg border px-4 py-3 text-sm ${status.includes("saved") || status.includes("deleted") ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700" : status.includes("Unsaved") ? "border-amber-500/30 bg-amber-500/10 text-amber-700" : "border-destructive/30 bg-destructive/10 text-destructive"}`}>{status}</div>}
         {activeSection.id === "emailSettings" ? <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 border-b border-border pb-4"><h2 className="text-base font-semibold">Mailbox SMTP configuration</h2><p className="mt-1 text-sm text-muted-foreground">These settings are used by every contact form on the site.</p></div><EmailSettingsEditor /></section> : <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 flex items-center justify-between border-b border-border pb-4"><div><h2 className="text-base font-semibold">{activeSection.label}</h2><p className="mt-1 text-sm text-muted-foreground">Update this section’s published content.</p></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">Live content</span></div>
           {activeSection.id === "video" && isObject(content) && <VideoUpload src={String((content.video as Record<string, JsonValue>)?.src ?? "")} onUploaded={(src) => updateAtPath(["video", "src"], src)} onDeleted={() => updateAtPath(["video", "src"], "")} />}
+          {activeSection.id === "privacyPolicy" && <div className="space-y-2"><div><p className="text-sm font-medium">Privacy Policy content</p><p className="mt-1 text-xs text-muted-foreground">Format headings and paragraphs, add lists and links, change text styles, or insert uploaded images. Save changes to publish.</p></div><RichTextEditor label="Privacy Policy rich text editor" value={String(activeValue ?? "")} onChange={(html) => updateAtPath(["privacyPolicy"], html)} /></div>}
           <div className="space-y-5">{activeSection.id === "projectsPage.gallery"
             ? <ProjectPageEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
             : activeSection.id === "servicePage.details"
               ? <ServiceDetailsEditor value={activeValue ?? {}} services={serviceItems} path={activeSection.path} onChange={updateAtPath} />
-              : activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload={Boolean(activeSection.allowImageUpload)} onImageDeleted={clearDeletedImageReferences} />}</div>
+              : activeSection.id !== "privacyPolicy" && activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload={Boolean(activeSection.allowImageUpload)} onImageDeleted={clearDeletedImageReferences} />}</div>
         </section>}
         <p className="mt-4 text-xs text-muted-foreground">{savedAt ? `Last saved ${new Date(savedAt).toLocaleString()}` : "Content will be saved to the website database."}</p>
       </main>
