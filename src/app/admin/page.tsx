@@ -11,13 +11,15 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   if (!(await isAdminSessionValid())) return <LoginForm />;
-  const [content, markdown] = await Promise.all([
+  const [content, privacyMarkdown, termsMarkdown] = await Promise.all([
     getWebsiteContent(),
     readFile(join(process.cwd(), "src/content/privacy-policy.md"), "utf8"),
+    readFile(join(process.cwd(), "src/content/terms-and-conditions.md"), "utf8"),
   ]);
   const initialContent = {
     ...content,
-    privacyPolicy: (content as typeof content & { privacyPolicy?: string }).privacyPolicy ?? privacyMarkdownToHtml(markdown),
+    privacyPolicy: (content as typeof content & { privacyPolicy?: string }).privacyPolicy ?? privacyMarkdownToHtml(privacyMarkdown),
+    termsConditions: (content as typeof content & { termsConditions?: string }).termsConditions ?? privacyMarkdownToHtml(termsMarkdown),
     privacyPolicyBackground: (content as typeof content & { privacyPolicyBackground?: string }).privacyPolicyBackground ?? "",
   };
   return <AdminEditor initialContent={initialContent} />;

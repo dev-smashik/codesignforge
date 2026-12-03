@@ -39,6 +39,7 @@ export async function PUT(request: Request) {
     });
     revalidatePath("/home");
     revalidatePath("/privacy-policy");
+    revalidatePath("/terms-and-conditions");
     revalidatePath("/projects");
     revalidatePath("/projects/[slug]", "page");
     revalidatePath("/services");

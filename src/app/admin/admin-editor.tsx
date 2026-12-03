@@ -49,6 +49,7 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
   ] },
   { id: "legal", label: "Legal", sections: [
     { id: "privacyPolicy", label: "Privacy Policy", path: ["privacyPolicy"], group: "legal" },
+    { id: "termsConditions", label: "Terms & Conditions", path: ["termsConditions"], group: "legal" },
   ] },
   { id: "settings", label: "Settings", sections: [
     { id: "emailSettings", label: "Email delivery", path: [], group: "settings" },
@@ -538,6 +539,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
       const loadedContent = {
         ...data.content,
         privacyPolicy: data.content.privacyPolicy ?? (initialContent as SiteContent & { privacyPolicy?: string }).privacyPolicy,
+        termsConditions: data.content.termsConditions ?? (initialContent as SiteContent & { termsConditions?: string }).termsConditions,
         privacyPolicyBackground: data.content.privacyPolicyBackground ?? (initialContent as SiteContent & { privacyPolicyBackground?: string }).privacyPolicyBackground ?? "",
       };
       setContent(loadedContent);
@@ -606,7 +608,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
     ? content.servicePage.services.items.filter(isObject).map((item) => ({ title: String(item.title ?? ""), description: String(item.description ?? ""), bullets: Array.isArray(item.bullets) ? item.bullets.filter((bullet): bullet is string => typeof bullet === "string") : [], imageSrc: String(item.imageSrc ?? ""), imageAlt: String(item.imageAlt ?? "") }))
     : [];
   const servicePreviewSlug = serviceItems[0] ? serviceSlug(serviceItems[0].title) : "";
-  const previewHref = activeSection.group === "legal" ? "/privacy-policy" : activeSection.group === "serviceDetails" && servicePreviewSlug ? `/services/${servicePreviewSlug}` : activeSection.group === "servicesPage" ? "/services" : activeSection.group === "projectsPage" ? "/projects" : "/home";
+  const previewHref = activeSection.id === "termsConditions" ? "/terms-and-conditions" : activeSection.group === "legal" ? "/privacy-policy" : activeSection.group === "serviceDetails" && servicePreviewSlug ? `/services/${servicePreviewSlug}` : activeSection.group === "servicesPage" ? "/services" : activeSection.group === "projectsPage" ? "/projects" : "/home";
 
   return <div className="min-h-screen bg-background text-foreground">
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur md:px-8">
@@ -637,11 +639,16 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
             </section>
             <div className="space-y-3"><div><p className="text-sm font-medium">Privacy Policy content</p><p className="mt-1 text-xs leading-5 text-muted-foreground">The editor displays the same heading, paragraph, list, and spacing hierarchy used on the published page. Select text to format it, or place the cursor in a block and choose a block style.</p></div><div className="flex flex-wrap gap-2 text-xs"><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>H2</b> Section heading</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>H3</b> Subheading</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>Paragraph</b> Body text</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>• List</b> Bullet points</span></div><RichTextEditor variant="policy" label="Privacy Policy rich text editor" value={String(activeValue ?? "")} onChange={(html) => updateAtPath(["privacyPolicy"], html)} /></div>
           </div>}
+          {activeSection.id === "termsConditions" && <div className="space-y-3">
+            <div><p className="text-sm font-medium">Terms & Conditions content</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Use the rich text controls to edit section headings, subheadings, paragraphs, and lists. The published page follows the same layout as Privacy Policy.</p></div>
+            <div className="flex flex-wrap gap-2 text-xs"><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>H2</b> Section heading</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>H3</b> Subheading</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>Paragraph</b> Body text</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>• List</b> Bullet points</span></div>
+            <RichTextEditor variant="policy" label="Terms and Conditions rich text editor" value={String(activeValue ?? "")} onChange={(html) => updateAtPath(["termsConditions"], html)} />
+          </div>}
           <div className="space-y-5">{activeSection.id === "projectsPage.gallery"
             ? <ProjectPageEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
             : activeSection.id === "servicePage.details"
               ? <ServiceDetailsEditor value={activeValue ?? {}} services={serviceItems} path={activeSection.path} onChange={updateAtPath} />
-              : activeSection.id !== "privacyPolicy" && activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload={Boolean(activeSection.allowImageUpload)} onImageDeleted={clearDeletedImageReferences} />}</div>
+              : activeSection.id !== "privacyPolicy" && activeSection.id !== "termsConditions" && activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload={Boolean(activeSection.allowImageUpload)} onImageDeleted={clearDeletedImageReferences} />}</div>
         </section>}
         <p className="mt-4 text-xs text-muted-foreground">{savedAt ? `Last saved ${new Date(savedAt).toLocaleString()}` : "Content will be saved to the website database."}</p>
       </main>
