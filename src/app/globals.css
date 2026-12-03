@@ -1114,3 +1114,77 @@ input {
 /* Final shared contact layout: keep dynamic fields inside the section and retain its footer gap. */
 .contact-section { padding-bottom:100px !important; }
 .contact-section .contact-form { height:auto !important;min-height:650px;overflow:visible; }
+
+/* Projects page based on Figma frame 723:1524. */
+.projects-page { box-sizing:border-box;overflow:clip;background:#f8fafc;color:#0b0b0b;font-family:var(--font-inter-tight),sans-serif; }
+.projects-page a { color:inherit;text-decoration:none; }
+.projects-content { width:min(1280px,calc(100% - 48px));margin:0 auto;padding:148px 0 100px; }
+.projects-hero { width:100%; }
+.projects-intro { min-height:411px;display:flex;align-items:stretch;justify-content:space-between;gap:32px; }
+.projects-intro-copy { width:min(555px,calc(100% - 672px));min-width:0;display:flex;flex-direction:column;justify-content:space-between; }
+.projects-intro-copy h1 { margin:0 0 19px;color:#0b0b0b;font:600 48px/1.1 var(--font-bricolage),sans-serif;letter-spacing:-2.4px;text-align:center; }
+.projects-intro-copy>div:first-child p { margin:0;color:#4a4c56;font:400 18px/1.44 var(--font-inter-tight),sans-serif; }
+.projects-hero-actions { min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:18px; }
+.projects-primary-action { min-height:48px;display:inline-flex;flex:none;align-items:center;justify-content:center;gap:4px;padding:11px 16px 11px 20px;border:1px solid transparent;border-radius:8px;background:linear-gradient(180deg,#222 0%,#0b0b0b 100%);color:#fff!important;font:500 16px/26px var(--font-bricolage),sans-serif;white-space:nowrap; }
+.projects-primary-action img { width:24px;height:24px;object-fit:contain; }
+.projects-action-divider { width:1px;height:30px;flex:none;background:#d4d4d8; }
+.projects-stat { display:flex;align-items:center;gap:8px;white-space:nowrap; }
+.projects-stat strong { color:#0b0b0b;font:500 40px/1 var(--font-inter-tight),sans-serif; }
+.projects-stat span { color:#4a4c56;font:400 18px/1.2 var(--font-inter-tight),sans-serif; }
+.projects-video { width:min(640px,50%);height:411px;flex:none;border:0;border-radius:16px;background:#e5e5e5;object-fit:cover; }
+.projects-video-placeholder { display:block; }
+.projects-listing { margin-top:64px; }
+.projects-filter-list { display:flex;align-items:center;gap:12px;overflow-x:auto;padding:0 0 2px;scrollbar-width:none; }
+.projects-filter-list::-webkit-scrollbar { display:none; }
+.projects-filter-list button { min-height:48px;flex:none;padding:12px 16px;border:0;border-radius:999px;background:#e9e9ea;color:#777980;cursor:pointer;font:400 16px/24px var(--font-inter-tight),sans-serif;white-space:nowrap;transition:background-color .2s ease,color .2s ease; }
+.projects-filter-list button:hover { background:#dedee0;color:#0b0b0b; }
+.projects-filter-list button.is-active { background:#dc532c;color:#fff;font-weight:600; }
+.projects-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 16px;margin-top:38px; }
+.projects-card { min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:16px; }
+.projects-card-image { width:100%;aspect-ratio:632/312;overflow:hidden;border-radius:16px;background:#e5e5e5; }
+.projects-card-image img { display:block;width:100%;height:100%;object-fit:cover; }
+.projects-card-copy { width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:16px; }
+.projects-card-copy h2 { margin:0;color:#0b0b0b;font:500 24px/1.5 var(--font-inter-tight),sans-serif; }
+.projects-card-copy p { margin:0;color:#4a4c56;font:400 18px/1.44 var(--font-inter-tight),sans-serif; }
+.projects-card-category { display:inline-flex;min-height:34px;align-items:center;padding:8px 16px;border-radius:999px;background:#e9e9ea;color:#1d1f2c;font:400 14px/18px var(--font-inter-tight),sans-serif; }
+.projects-show-more { min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;margin:64px auto 0;padding:12px 18px;border:1px solid #0b0b0b;border-radius:8px;background:transparent;color:#0b0b0b;cursor:pointer;font:500 16px/24px var(--font-bricolage),sans-serif;transition:background .2s ease,color .2s ease; }
+.projects-show-more:hover { background:#0b0b0b;color:#fff; }
+.projects-show-more img { width:16px;height:16px; }
+.projects-empty { margin:40px 0 0;color:#777980;text-align:center;font:400 16px/24px var(--font-inter-tight),sans-serif; }
+.project-nav nav a.is-active { border-bottom:2px solid #dc532c;border-radius:0; }
+@media(max-width:1100px) {
+  .projects-content { width:calc(100% - 48px);padding-top:132px; }
+  .projects-intro { gap:24px; }
+  .projects-intro-copy { width:calc(50% - 12px); }
+  .projects-intro-copy h1 { font-size:clamp(38px,4.4vw,48px); }
+  .projects-video { width:calc(50% - 12px); }
+  .projects-hero-actions { flex-wrap:wrap;justify-content:flex-start;gap:12px; }
+  .projects-action-divider { display:none; }
+  .projects-primary-action { padding-inline:14px; }
+  .projects-stat strong { font-size:34px; }
+  .projects-stat span { font-size:15px; }
+}
+@media(max-width:760px) {
+  .projects-content { width:calc(100% - 32px);padding:112px 0 64px; }
+  .projects-intro { min-height:0;flex-direction:column;gap:24px; }
+  .projects-intro-copy { width:100%;gap:28px; }
+  .projects-intro-copy h1 { max-width:520px;margin:0 0 16px;text-align:left;font-size:36px;line-height:1.12;letter-spacing:-1.8px; }
+  .projects-intro-copy>div:first-child p { font-size:16px;line-height:1.5; }
+  .projects-hero-actions { justify-content:flex-start;flex-wrap:wrap;gap:12px; }
+  .projects-primary-action { min-height:46px;padding:10px 13px 10px 16px;font-size:14px; }
+  .projects-action-divider { height:26px; }
+  .projects-stat strong { font-size:30px; }
+  .projects-stat span { font-size:14px; }
+  .projects-video { width:100%;height:auto;aspect-ratio:640/411;border-radius:12px; }
+  .projects-listing { margin-top:40px; }
+  .projects-filter-list { width:calc(100% + 16px);margin-right:-16px;gap:8px;padding-right:16px; }
+  .projects-filter-list button { min-height:40px;padding:8px 14px;font-size:14px;line-height:22px; }
+  .projects-grid { grid-template-columns:minmax(0,1fr);gap:28px;margin-top:24px; }
+  .projects-card { gap:12px; }
+  .projects-card-image { aspect-ratio:16/9;border-radius:12px; }
+  .projects-card-copy { gap:10px; }
+  .projects-card-copy h2 { font-size:20px;line-height:1.3;letter-spacing:-.4px; }
+  .projects-card-copy p { font-size:15px;line-height:1.45; }
+  .projects-card-category { min-height:30px;padding:6px 12px;font-size:13px; }
+  .projects-show-more { width:100%;margin-top:32px; }
+}
