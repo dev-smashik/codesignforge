@@ -95,7 +95,7 @@ The last command creates `cpanel-deploy/`. Upload the **contents** of that folde
 ### Configure the cPanel application
 
 1. In **Setup Node.js App**, create an application using Node.js 24 or newer, production mode, and the domain/subdomain you want to use. Set the application root to the directory where you uploaded the package.
-2. Set the startup file to `server.js`.
+2. Set the startup file to `startup.js`. This wrapper runs the pending migrations before starting the standalone Next.js server.
 3. Add these environment variables in the application settings:
    - `NODE_ENV=production`
    - `DATABASE_URL` — PostgreSQL connection URL reachable from the cPanel host.
@@ -107,6 +107,20 @@ The last command creates `cpanel-deploy/`. Upload the **contents** of that folde
 4. Click **Run NPM Install** (or run `npm install --omit=dev` from the application root). The prepared package includes Prisma generation and migration commands; Prisma generation does not connect to the database.
 5. Before switching traffic, run `npm run db:migrate` from the application root with `DIRECT_URL` and `DATABASE_URL` configured. This applies the committed database migrations to PostgreSQL.
 6. Restart the application in Application Manager.
+
+### GitHub Actions deployment
+
+`.github/workflows/deploy-cpanel.yml` builds the standalone app on a Linux GitHub runner, runs the type check, prepares the cPanel bundle, and sends it to the configured cPanel app over SSH whenever `main` changes. The cPanel server does not run `next build`, avoiding the process limits encountered on this shared host. The workflow keeps one prior app bundle until the HTTPS health check succeeds and rolls back if that check fails.
+
+Before enabling it:
+
+1. In cPanel Application Manager, confirm the app is attached to `codesignforge.com`, uses Node.js 24, and has its application root set to the folder that will be stored in `CPANEL_APP_ROOT`. Set its startup file to `startup.js`.
+2. Configure the production environment in Application Manager: `NODE_ENV=production`, `DATABASE_URL`, `DIRECT_URL`, `RATE_LIMIT_SECRET`, `ADMIN_PASSWORD`, and `ADMIN_SESSION_SECRET`. This application requires PostgreSQL; the current cPanel dashboard showed no local databases, so use a reachable PostgreSQL service unless the hosting plan provides one separately. Never put production credentials into GitHub or the repository.
+3. Enable cPanel SSH access and add a dedicated deployment key. Confirm the hosting provider's SSH hostname, port, and host-key fingerprint; pin the verified host key rather than trusting an unverified `ssh-keyscan` result.
+4. Add these encrypted GitHub repository Actions secrets: `CPANEL_SSH_HOST`, `CPANEL_SSH_USER`, `CPANEL_SSH_PORT`, `CPANEL_SSH_PRIVATE_KEY`, `CPANEL_SSH_KNOWN_HOSTS`, and `CPANEL_APP_ROOT`. `CPANEL_SSH_KNOWN_HOSTS` must contain the verified OpenSSH known-hosts line for that host. `CPANEL_APP_ROOT` must be the Node app root inside the cPanel account home, not `public_html`.
+5. Set Application Manager's startup file to `startup.js`, then push a commit to `main` or run **Deploy to cPanel** from GitHub Actions. The wrapper applies pending Prisma migrations before starting Next.js, and Passenger is restarted through `tmp/restart.txt`.
+
+The workflow deploys the built artifact over SSH; do not also configure cPanel Git Version Control to overwrite the live app root. A cPanel Git clone may be kept as a source mirror, but it is not the deployment mechanism. Production database connectivity and SSH credentials must be in place before a first deployment can pass its health check.
 
 The cPanel Node.js feature is supplied by the hosting provider, and providers can vary in Node.js versions, PostgreSQL access, and reverse-proxy setup. If Application Manager or Node.js 24 is unavailable, ask the host to enable a compatible Node.js application environment; static file hosting alone cannot run this app's subscription API.
 

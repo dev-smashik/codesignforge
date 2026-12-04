@@ -1,0 +1,123 @@
+name: Deploy to cPanel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cpanel-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy production
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      # Build-time placeholders only. Production secrets stay in the cPanel app environment.
+      DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
+      DIRECT_URL: postgresql://build:build@127.0.0.1:5432/build
+      RATE_LIMIT_SECRET: ci-build-placeholder
+      ADMIN_PASSWORD: ci-build-placeholder
+      ADMIN_SESSION_SECRET: ci-build-placeholder
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install and validate
+        run: |
+          npm ci
+          npm run typecheck
+
+      - name: Build standalone app
+        run: |
+          npm run build
+          npm run deploy:cpanel
+          npm install --prefix cpanel-deploy --omit=dev --no-audit --no-fund
+          tar -czf cpanel-deploy.tar.gz -C cpanel-deploy .
+
+      - name: Validate deployment configuration
+        env:
+          CPANEL_SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
+          CPANEL_SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
+          CPANEL_SSH_PORT: ${{ secrets.CPANEL_SSH_PORT }}
+          CPANEL_SSH_PRIVATE_KEY: ${{ secrets.CPANEL_SSH_PRIVATE_KEY }}
+          CPANEL_SSH_KNOWN_HOSTS: ${{ secrets.CPANEL_SSH_KNOWN_HOSTS }}
+          CPANEL_APP_ROOT: ${{ secrets.CPANEL_APP_ROOT }}
+        run: |
+          for name in CPANEL_SSH_HOST CPANEL_SSH_USER CPANEL_SSH_PORT CPANEL_SSH_PRIVATE_KEY CPANEL_SSH_KNOWN_HOSTS CPANEL_APP_ROOT; do
+            if [ -z "${!name}" ]; then echo "Missing GitHub Actions secret: $name" >&2; exit 1; fi
+          done
+          [[ "$CPANEL_SSH_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          [[ "$CPANEL_SSH_USER" =~ ^[a-zA-Z0-9._-]+$ ]]
+          [[ "$CPANEL_SSH_PORT" =~ ^[0-9]{1,5}$ ]]
+          [[ "$CPANEL_APP_ROOT" =~ ^/home/[a-zA-Z0-9._-]+/[a-zA-Z0-9._/-]+$ ]]
+          [[ "$CPANEL_APP_ROOT" != /home/*/public_html* ]]
+          test -s cpanel-deploy.tar.gz
+
+      - name: Configure pinned SSH access
+        env:
+          CPANEL_SSH_PRIVATE_KEY: ${{ secrets.CPANEL_SSH_PRIVATE_KEY }}
+          CPANEL_SSH_KNOWN_HOSTS: ${{ secrets.CPANEL_SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CPANEL_SSH_PRIVATE_KEY" > ~/.ssh/cpanel_deploy_key
+          chmod 600 ~/.ssh/cpanel_deploy_key
+          printf '%s\n' "$CPANEL_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Upload built release
+        env:
+          CPANEL_SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
+          CPANEL_SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
+          CPANEL_SSH_PORT: ${{ secrets.CPANEL_SSH_PORT }}
+        run: |
+          scp -i ~/.ssh/cpanel_deploy_key -P "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes cpanel-deploy.tar.gz "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}:~/.codesignforge-${GITHUB_SHA}.tar.gz"
+
+      - name: Activate release
+        env:
+          CPANEL_SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
+          CPANEL_SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
+          CPANEL_SSH_PORT: ${{ secrets.CPANEL_SSH_PORT }}
+          CPANEL_APP_ROOT: ${{ secrets.CPANEL_APP_ROOT }}
+        run: |
+          ssh -i ~/.ssh/cpanel_deploy_key -p "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}" \
+            "bash -s -- $(printf '%q' deploy) $(printf '%q' "$CPANEL_APP_ROOT") $(printf '%q' "$GITHUB_SHA")" \
+            < scripts/deploy-cpanel-remote.sh
+
+      - name: Verify production site
+        env:
+          CPANEL_SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
+          CPANEL_SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
+          CPANEL_SSH_PORT: ${{ secrets.CPANEL_SSH_PORT }}
+          CPANEL_APP_ROOT: ${{ secrets.CPANEL_APP_ROOT }}
+        run: |
+          healthy=false
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error --max-time 20 https://codesignforge.com/ -o /dev/null; then
+              healthy=true
+              break
+            fi
+            sleep 10
+          done
+          if [ "$healthy" != true ]; then
+            ssh -i ~/.ssh/cpanel_deploy_key -p "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}" \
+              "bash -s -- $(printf '%q' rollback) $(printf '%q' "$CPANEL_APP_ROOT") $(printf '%q' "$GITHUB_SHA")" \
+              < scripts/deploy-cpanel-remote.sh
+            echo "Production health check failed; previous release restored." >&2
+            exit 1
+          fi
+          ssh -i ~/.ssh/cpanel_deploy_key -p "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}" \
+            "bash -s -- $(printf '%q' finalize) $(printf '%q' "$CPANEL_APP_ROOT") $(printf '%q' "$GITHUB_SHA")" \
+            < scripts/deploy-cpanel-remote.sh
+          echo "Production health check passed."
