@@ -72,8 +72,8 @@ const deploymentPackage = {
   engines: sourcePackage.engines,
   scripts: {
     start: "node server.js",
-    postinstall: "prisma generate --config=prisma7.config.ts",
-    "db:migrate": "prisma migrate deploy --config=prisma7.config.ts",
+    postinstall: "node ./node_modules/prisma/build/index.js generate --config=prisma7.config.ts",
+    "db:migrate": "node ./node_modules/prisma/build/index.js migrate deploy --config=prisma7.config.ts",
   },
   dependencies: runtimeDependencies,
 };
