@@ -90,7 +90,7 @@ npm run build
 npm run deploy:cpanel
 ```
 
-The last command creates `cpanel-deploy/`. Upload the **contents** of that folder into the application root selected in cPanel's Node.js Application Manager. Build the package on Linux when possible; standalone output can contain platform-specific native modules and should not be built on Windows for Linux hosting.
+The last command creates `cpanel-deploy/`. Upload the **contents** of that folder into the application root selected in cPanel's Node.js Application Manager. The script packages Next.js standalone output with a production-only manifest, PostgreSQL migration files, public assets, and the built static assets. It removes any previous package before preparing a new one. Build the package on Linux when possible; standalone output can contain platform-specific native modules and should not be built on Windows for Linux hosting.
 
 ### Configure the cPanel application
 
@@ -104,8 +104,8 @@ The last command creates `cpanel-deploy/`. Upload the **contents** of that folde
    - `ADMIN_PASSWORD` — a strong password for the `/admin` content editor.
    - `ADMIN_SESSION_SECRET` — a separate random secret for signed admin sessions.
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `CONTACT_FROM_EMAIL` — optional private SMTP fallback settings. You can configure SMTP in `/admin` after applying migrations.
-4. Click **Run NPM Install** in Application Manager (or run `npm ci --omit=dev` from the application root). If you use `npm ci --omit=dev`, Prisma CLI is a dev dependency; run migrations before omitting dev dependencies or install Prisma CLI separately for migrations. Prisma Client is generated during installation by `postinstall`.
-5. Before switching traffic, apply the committed database migrations from the project/build environment with `npm run db:migrate`, configured with `DIRECT_URL` and `DATABASE_URL`.
+4. Click **Run NPM Install** (or run `npm install --omit=dev` from the application root). The prepared package includes Prisma generation and migration commands; Prisma generation does not connect to the database.
+5. Before switching traffic, run `npm run db:migrate` from the application root with `DIRECT_URL` and `DATABASE_URL` configured. This applies the committed database migrations to PostgreSQL.
 6. Restart the application in Application Manager.
 
 The cPanel Node.js feature is supplied by the hosting provider, and providers can vary in Node.js versions, PostgreSQL access, and reverse-proxy setup. If Application Manager or Node.js 24 is unavailable, ask the host to enable a compatible Node.js application environment; static file hosting alone cannot run this app's subscription API.
