@@ -46,7 +46,8 @@ jobs:
           npm install --prefix cpanel-deploy --omit=dev --no-audit --no-fund
           tar -czf cpanel-deploy.tar.gz -C cpanel-deploy .
 
-      - name: Validate deployment configuration
+      - name: Check deployment configuration
+        id: deploy_config
         env:
           CPANEL_SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
           CPANEL_SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
@@ -54,18 +55,27 @@ jobs:
           CPANEL_SSH_PRIVATE_KEY: ${{ secrets.CPANEL_SSH_PRIVATE_KEY }}
           CPANEL_SSH_KNOWN_HOSTS: ${{ secrets.CPANEL_SSH_KNOWN_HOSTS }}
           CPANEL_APP_ROOT: ${{ secrets.CPANEL_APP_ROOT }}
+        shell: bash
         run: |
+          missing=()
           for name in CPANEL_SSH_HOST CPANEL_SSH_USER CPANEL_SSH_PORT CPANEL_SSH_PRIVATE_KEY CPANEL_SSH_KNOWN_HOSTS CPANEL_APP_ROOT; do
-            if [ -z "${!name}" ]; then echo "Missing GitHub Actions secret: $name" >&2; exit 1; fi
+            if [ -z "${!name}" ]; then missing+=("$name"); fi
           done
+          if (( ${#missing[@]} > 0 )); then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Remote cPanel deploy skipped because these repository secrets are not configured: ${missing[*]}. The Build cPanel package workflow still creates a downloadable package."
+            exit 0
+          fi
           [[ "$CPANEL_SSH_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
           [[ "$CPANEL_SSH_USER" =~ ^[a-zA-Z0-9._-]+$ ]]
           [[ "$CPANEL_SSH_PORT" =~ ^[0-9]{1,5}$ ]]
           [[ "$CPANEL_APP_ROOT" =~ ^/home/[a-zA-Z0-9._-]+/[a-zA-Z0-9._/-]+$ ]]
           [[ "$CPANEL_APP_ROOT" != /home/*/public_html* ]]
           test -s cpanel-deploy.tar.gz
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
 
       - name: Configure pinned SSH access
+        if: steps.deploy_config.outputs.enabled == 'true'
         env:
           CPANEL_SSH_PRIVATE_KEY: ${{ secrets.CPANEL_SSH_PRIVATE_KEY }}
           CPANEL_SSH_KNOWN_HOSTS: ${{ secrets.CPANEL_SSH_KNOWN_HOSTS }}
@@ -77,6 +87,7 @@ jobs:
           chmod 600 ~/.ssh/known_hosts
 
       - name: Upload built release
+        if: steps.deploy_config.outputs.enabled == 'true'
         env:
           CPANEL_SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
           CPANEL_SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
@@ -85,6 +96,7 @@ jobs:
           scp -i ~/.ssh/cpanel_deploy_key -P "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes cpanel-deploy.tar.gz "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}:~/.codesignforge-${GITHUB_SHA}.tar.gz"
 
       - name: Activate release
+        if: steps.deploy_config.outputs.enabled == 'true'
         env:
           CPANEL_SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
           CPANEL_SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
@@ -96,6 +108,7 @@ jobs:
             < scripts/deploy-cpanel-remote.sh
 
       - name: Verify production site
+        if: steps.deploy_config.outputs.enabled == 'true'
         env:
           CPANEL_SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
           CPANEL_SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
