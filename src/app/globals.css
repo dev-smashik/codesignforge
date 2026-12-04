@@ -1137,9 +1137,12 @@ input {
 .projects-filter-list button:hover { background:#dedee0;color:#0b0b0b; }
 .projects-filter-list button.is-active { background:#dc532c;color:#fff;font-weight:600; }
 .projects-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 16px;margin-top:38px; }
-.projects-card { min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:16px; }
+.projects-card { min-width:0; }
+.projects-card-open { display:flex;width:100%;flex-direction:column;align-items:flex-start;gap:16px;color:inherit;text-decoration:none; }
+.projects-card-open:focus-visible { outline:2px solid #dc532c;outline-offset:5px;border-radius:16px; }
+.projects-card-open:hover .projects-card-image img { transform:scale(1.025); }
 .projects-card-image { width:100%;aspect-ratio:632/312;overflow:hidden;border-radius:16px;background:#e5e5e5; }
-.projects-card-image img { display:block;width:100%;height:100%;object-fit:cover; }
+.projects-card-image img { display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s ease; }
 .projects-card-copy { width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:16px; }
 .projects-card-copy h2 { margin:0;color:#0b0b0b;font:500 24px/1.5 var(--font-inter-tight),sans-serif; }
 .projects-card-copy p { margin:0;color:#4a4c56;font:400 18px/1.44 var(--font-inter-tight),sans-serif; }
@@ -1178,7 +1181,7 @@ input {
   .projects-filter-list { width:calc(100% + 16px);margin-right:-16px;gap:8px;padding-right:16px; }
   .projects-filter-list button { min-height:40px;padding:8px 14px;font-size:14px;line-height:22px; }
   .projects-grid { grid-template-columns:minmax(0,1fr);gap:28px;margin-top:24px; }
-  .projects-card { gap:12px; }
+  .projects-card-open { gap:12px; }
   .projects-card-image { aspect-ratio:16/9;border-radius:12px; }
   .projects-card-copy { gap:10px; }
   .projects-card-copy h2 { font-size:20px;line-height:1.3;letter-spacing:-.4px; }

@@ -83,17 +83,18 @@ function ProjectsPageContent() {
               <div className="projects-grid">
                 {visibleProjects.map((project: ProjectCard) => (
                   <article className="projects-card" key={project.id}>
-                    <Link className="projects-card-open" href={projectOverviewHref(project)} aria-label={`View ${project.title} project overview`} />
-                    {project.image ? (
-                      <div className="projects-card-image"><Image src={project.image} alt={project.imageAlt || project.title} width={632} height={312} /></div>
-                    ) : (
-                      <div className="projects-card-image" role="img" aria-label={project.imageAlt || `${project.title} preview`} />
-                    )}
-                    <div className="projects-card-copy">
-                      <h2>{project.title}</h2>
-                      <div className="projects-card-description" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
-                      <div className="projects-card-tags">{(project.tags.length ? project.tags : [project.category]).map((tag) => <span className="projects-card-category" key={tag}>{tag}</span>)}</div>
-                    </div>
+                    <Link className="projects-card-open" href={projectOverviewHref(project)} aria-label={`View ${project.title} project overview`}>
+                      {project.image ? (
+                        <div className="projects-card-image"><Image src={project.image} alt={project.imageAlt || project.title} width={632} height={312} /></div>
+                      ) : (
+                        <div className="projects-card-image" role="img" aria-label={project.imageAlt || `${project.title} preview`} />
+                      )}
+                      <div className="projects-card-copy">
+                        <h2>{project.title}</h2>
+                        <div className="projects-card-description" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
+                        <div className="projects-card-tags">{(project.tags.length ? project.tags : [project.category]).map((tag) => <span className="projects-card-category" key={tag}>{tag}</span>)}</div>
+                      </div>
+                    </Link>
                   </article>
                 ))}
               </div>
