@@ -82,7 +82,11 @@ This application requires a cPanel plan that includes **Setup Node.js App / Appl
 
 ### Build the upload package
 
-Use Node.js 24 or newer on a Linux machine (or the cPanel server's terminal):
+Build the package on a Linux machine with Node.js 24 or newer. This shared cPanel host cannot compile the app within its current memory limit; do **not** run `npm run build` there. The repository's **Build cPanel package** GitHub Actions workflow does this build on a Linux runner and publishes a downloadable artifact without needing deployment SSH secrets.
+
+To get that package, open **Actions → Build cPanel package**, run the workflow (or use the run created by a push to `main`), then download its `codesignforge-cpanel-...` artifact. The downloaded artifact contains `cpanel-deploy.tar.gz`.
+
+For a Linux machine with enough memory, the commands are:
 
 ```bash
 npm ci
@@ -90,7 +94,7 @@ npm run build
 npm run deploy:cpanel
 ```
 
-The last command creates `cpanel-deploy/`. Upload the **contents** of that folder into the application root selected in cPanel's Node.js Application Manager. The script packages Next.js standalone output with a production-only manifest, PostgreSQL migration files, public assets, and the built static assets. It removes any previous package before preparing a new one. Build the package on Linux when possible; standalone output can contain platform-specific native modules and should not be built on Windows for Linux hosting.
+The last command creates `cpanel-deploy/`. The workflow packages that directory, including the production dependencies, PostgreSQL migration files, public assets, and built static assets. Upload and extract `cpanel-deploy.tar.gz` into the application root selected in cPanel's Node.js Application Manager. Keep the production environment variables configured there. Standalone output can contain platform-specific native modules, so build it on Linux for Linux hosting.
 
 ### Configure the cPanel application
 
@@ -104,7 +108,7 @@ The last command creates `cpanel-deploy/`. Upload the **contents** of that folde
    - `ADMIN_PASSWORD` — a strong password for the `/admin` content editor.
    - `ADMIN_SESSION_SECRET` — a separate random secret for signed admin sessions.
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `CONTACT_FROM_EMAIL` — optional private SMTP fallback settings. You can configure SMTP in `/admin` after applying migrations.
-4. Click **Run NPM Install** (or run `npm install --omit=dev` from the application root). The prepared package includes Prisma generation and migration commands; Prisma generation does not connect to the database.
+4. The downloaded package already contains production dependencies. If Application Manager requires an install step, use `npm install --omit=dev`; do not run the source project's build on cPanel. Prisma generation does not connect to the database.
 5. Before switching traffic, run `npm run db:migrate` from the application root with `DIRECT_URL` and `DATABASE_URL` configured. This applies the committed database migrations to PostgreSQL.
 6. Restart the application in Application Manager.
 
