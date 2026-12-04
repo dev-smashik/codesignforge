@@ -1,5 +1,5 @@
-import { ComingSoonPage } from "@/components/coming-soon/coming-soon-page";
+import { redirect } from "next/navigation";
 
-export default function Page() {
-  return <ComingSoonPage />;
+export default function Page(): never {
+  redirect("/home");
 }
