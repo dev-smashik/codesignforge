@@ -19,7 +19,7 @@ function TalkButton({ label, onClick }: { label: string; onClick?: () => void })
   );
 }
 
-export function HomeNavbar({ page = "home" }: { page?: "home" | "services" | "projects" | "about" | "service-detail" | "contact" | "booking" } = {}) {
+export function HomeNavbar({ page = "home" }: { page?: "home" | "services" | "projects" | "about" | "service-detail" | "contact" | "booking" | "pricing" } = {}) {
   const content = useSiteContent();
   const [compact, setCompact] = useState(false);
   const [mobileHidden, setMobileHidden] = useState(false);
@@ -60,9 +60,9 @@ export function HomeNavbar({ page = "home" }: { page?: "home" | "services" | "pr
         </a>
         <nav className={menuOpen ? "is-open" : ""} aria-label="Main navigation">
           {content.navigation.links.map(({ label, href }) => (
-            <a className={(page === "projects" && label === "Projects") || (page === "about" && label === "About Us") ? "is-active" : undefined} href={page !== "home"
-              ? ({ Services: "/services", Projects: "/projects", "About Us": "/about", Insights: "/about", "Case Study": "/about", Pricing: "/home#contact", More: "/home#more" } as Record<string, string>)[label] ?? href
-              : label === "Services" ? "/services" : label === "Projects" ? "/projects" : label === "About Us" || label === "Insights" || label === "Case Study" ? "/about" : href} key={label} onClick={() => setMenuOpen(false)}>
+            <a className={(page === "projects" && label === "Projects") || (page === "about" && label === "About Us") || (page === "pricing" && label === "Pricing") ? "is-active" : undefined} href={page !== "home"
+              ? ({ Services: "/services", Projects: "/projects", "About Us": "/about", Insights: "/about", "Case Study": "/about", Pricing: "/pricing", More: "/home#more" } as Record<string, string>)[label] ?? href
+              : label === "Services" ? "/services" : label === "Projects" ? "/projects" : label === "Pricing" ? "/pricing" : label === "About Us" || label === "Insights" || label === "Case Study" ? "/about" : href} key={label} onClick={() => setMenuOpen(false)}>
               <span>{label === "Insights" || label === "Case Study" ? "About Us" : label}</span>
             </a>
           ))}
