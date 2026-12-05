@@ -122,7 +122,26 @@ function VideoUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: 
   </section>;
 }
 
-function ImageUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: (src: string) => void; onDeleted: (src: string, deleted: boolean) => void }) {
+function imageDimensionGuidance(path: (string | number)[]): string {
+  const value = path.map(String).join(".").toLowerCase();
+  if (value.includes("brandmark")) return "Recommended: 512 × 512 px square PNG with a transparent background.";
+  if (value.includes("trusted") || value.includes("logos") || value.includes("wordmark")) return "Recommended: 600 × 200 px transparent PNG. Keep the logo centered with clear padding.";
+  if (value.includes("socials")) return "Recommended: 96 × 96 px square PNG with a transparent background.";
+  if (value.includes("partnerships") && value.includes("icon")) return "Recommended: 96 × 96 px square PNG with a transparent background.";
+  if (value.includes("members") || value.includes("team") || value.includes("portrait")) return "Recommended: 800 × 1,000 px portrait (4:5). The page crops the image to fit its card.";
+  if (value.includes("testimonials") || value.includes("reviews")) return "Recommended: 256 × 256 px square portrait. The page displays it as a small avatar.";
+  if (value.includes("aboutpage") && value.includes("hero")) return "Recommended: 2,560 × 1,200 px landscape (about 2.1:1). Mobile uses a centered crop.";
+  if (value.includes("aboutpage.who") || value.includes("aboutpage.story")) return "Recommended: 1,600 × 1,400 px landscape. The page crops it to the section’s image frame.";
+  if (value.includes("heroimage")) return "Recommended: 2,560 × 1,760 px landscape (about 1.45:1) for the project overview cover.";
+  if (value.includes("blocks") && value.includes("image")) return "Recommended: 2,560 × 1,800 px landscape (about 1.42:1) for a project story image.";
+  if (value.includes("projects") || value.includes("project.image")) return "Recommended: 1,264 × 624 px landscape (about 2:1) for project listing cards.";
+  if (value.includes("privacy") || value.includes("background")) return "Recommended: 1,920 × 1,080 px landscape (16:9). Use a subtle, low-detail image for a page background.";
+  if (value.includes("service") || value.includes("services")) return "Recommended: 1,600 × 1,200 px landscape (4:3). The page crops the image to fit its card.";
+  if (value.includes("portfolio") || value.includes("gallery")) return "Recommended: 1,600 × 1,200 px landscape (4:3). Keep the main subject near the center for responsive crops.";
+  return "Recommended: 1,600 × 900 px landscape (16:9). The page may crop the image to fit its frame.";
+}
+
+function ImageUpload({ src, onUploaded, onDeleted, guidance = "Recommended: 1,600 × 900 px landscape (16:9). The page may crop the image to fit its frame." }: { src: string; onUploaded: (src: string) => void; onDeleted: (src: string, deleted: boolean) => void; guidance?: string }) {
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState("");
@@ -159,6 +178,7 @@ function ImageUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: 
   };
   return <div className="mt-2 flex flex-wrap items-center gap-3">
     {src && <Image src={src} alt="Current image preview" width={224} height={128} className="max-h-32 max-w-56 rounded-md border border-border object-contain" />}
+    <p className="basis-full text-xs font-normal leading-5 text-muted-foreground">{guidance}</p>
     <label className="inline-flex cursor-pointer items-center rounded-md border border-border px-3 py-2 text-xs font-medium hover:bg-accent has-[input:disabled]:cursor-wait has-[input:disabled]:opacity-60">{uploading ? "Uploading…" : "Upload image"}<input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={uploading || deleting} onChange={(event) => { void upload(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} /></label>
     {src && <button type="button" disabled={uploading || deleting} onClick={remove} className="inline-flex items-center rounded-md border border-destructive/40 px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10 disabled:cursor-wait disabled:opacity-60">{deleting ? "Deleting…" : /^\/api\/media\/images\//i.test(src) ? "Delete image" : "Remove image"}</button>}
     {message && <span role="status" className={`text-xs ${message.includes("uploaded") || message.includes("deleted") || message.includes("removed") ? "text-emerald-600" : "text-destructive"}`}>{message}</span>}
@@ -258,7 +278,7 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
       <label className="block text-sm font-medium">Industry<input className={inputClass} value={String(overview.industry ?? "")} onChange={(event) => setOverview("industry", event.target.value)} /></label>
       <label className="block text-sm font-medium">Tools<input className={inputClass} value={String(overview.tools ?? "")} onChange={(event) => setOverview("tools", event.target.value)} placeholder="Figma, FigJam, Illustrator" /></label>
     </div>
-    <div><p className="text-sm font-medium">Overview cover image</p><ImageUpload src={String(overview.heroImage ?? "")} onUploaded={(src) => setOverview("heroImage", src)} onDeleted={(src, deleted) => { if (deleted) onImageDeleted(src); else setOverview("heroImage", ""); }} /></div>
+    <div><p className="text-sm font-medium">Overview cover image</p><ImageUpload src={String(overview.heroImage ?? "")} guidance={imageDimensionGuidance([...projectPath, "overview", "heroImage"])} onUploaded={(src) => setOverview("heroImage", src)} onDeleted={(src, deleted) => { if (deleted) onImageDeleted(src); else setOverview("heroImage", ""); }} /></div>
     <label className="block text-sm font-medium">Cover image alt text<input className={inputClass} value={String(overview.heroImageAlt ?? "")} onChange={(event) => setOverview("heroImageAlt", event.target.value)} /></label>
     <div className="space-y-3 rounded-lg border border-border bg-background p-3">
       <div><h5 className="text-sm font-semibold">Google Fonts</h5><p className="mt-1 text-xs text-muted-foreground">Choose a Google Font or enter another family name from fonts.google.com. The public overview loads the selected families.</p></div>
@@ -274,7 +294,7 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
           <header className="flex flex-wrap justify-end gap-2"><button type="button" aria-label={`Move ${blockTitle} up`} disabled={index === 0} onClick={() => moveBlock(index, -1)} className="rounded-md border border-border px-2.5 py-1 text-sm disabled:opacity-40">↑</button><button type="button" aria-label={`Move ${blockTitle} down`} disabled={index === blocks.length - 1} onClick={() => moveBlock(index, 1)} className="rounded-md border border-border px-2.5 py-1 text-sm disabled:opacity-40">↓</button><button type="button" onClick={() => setOverview("blocks", blocks.filter((_, i) => i !== index))} className="rounded-md border border-destructive/40 px-3 py-1 text-xs font-medium text-destructive hover:bg-destructive/10">Delete block</button></header>
           <div className="grid gap-4 sm:grid-cols-2"><label className="block text-sm font-medium">Section heading<input className={inputClass} value={String(block.heading ?? "")} onChange={(event) => updateBlock(index, "heading", event.target.value)} placeholder="Optional heading" /></label><label className="block text-sm font-medium">Content layout<select className={inputClass} value={String(block.layout ?? "image")} onChange={(event) => updateBlock(index, "layout", event.target.value)}><option value="image">Full-width image</option><option value="text">Text only</option><option value="text-image">Text beside image · text first</option><option value="image-text">Text beside image · image first</option></select></label></div>
           <div><p className="mb-2 text-sm font-medium">Section rich text</p><RichTextEditor key={String(block.id ?? index)} value={String(block.body ?? "")} onChange={(html) => updateBlock(index, "body", html)} /></div>
-          <div><p className="text-sm font-medium">Section image</p><ImageUpload src={String(block.image ?? "")} onUploaded={(src) => updateBlock(index, "image", src)} onDeleted={(src, deleted) => { if (deleted) onImageDeleted(src); else updateBlock(index, "image", ""); }} /></div>
+          <div><p className="text-sm font-medium">Section image</p><ImageUpload src={String(block.image ?? "")} guidance={imageDimensionGuidance([...projectPath, "overview", "blocks", index, "image"])} onUploaded={(src) => updateBlock(index, "image", src)} onDeleted={(src, deleted) => { if (deleted) onImageDeleted(src); else updateBlock(index, "image", ""); }} /></div>
           <label className="block text-sm font-medium">Image alt text<input className={inputClass} value={String(block.imageAlt ?? "")} onChange={(event) => updateBlock(index, "imageAlt", event.target.value)} /></label>
           </div>
         </details>;
@@ -366,7 +386,7 @@ function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: J
             <label className="block text-sm font-medium">Category<input className={inputClass} value={String(project.category ?? "")} onChange={(event) => setProject("category", event.target.value)} placeholder="e.g. UI/UX Design" /></label>
           </div>
           <label className="block text-sm font-medium">Project image alt text<input className={inputClass} value={String(project.imageAlt ?? "")} onChange={(event) => setProject("imageAlt", event.target.value)} /></label>
-          <div><p className="text-sm font-medium">Project image</p><ImageUpload src={String(project.image ?? "")} onUploaded={(src) => setProject("image", src)} onDeleted={(src, deleted) => { if (deleted) onImageDeleted(src); else setProject("image", ""); }} /></div>
+          <div><p className="text-sm font-medium">Project image</p><ImageUpload src={String(project.image ?? "")} guidance={imageDimensionGuidance(["projectsPage", "items", "image"])} onUploaded={(src) => setProject("image", src)} onDeleted={(src, deleted) => { if (deleted) onImageDeleted(src); else setProject("image", ""); }} /></div>
           <div className="space-y-2"><div><p className="text-sm font-medium">Description</p><p className="mt-1 text-xs text-muted-foreground">Select any text to format it. Formatting is saved when you leave the editor, then click Save changes.</p></div><RichTextEditor key={String(project.id ?? index)} value={String(project.description ?? "")} onChange={(html) => setProject("description", html)} /></div>
           <div className="space-y-3 rounded-lg border border-border/70 p-3">
             <div><p className="text-sm font-medium">Tags</p><p className="mt-1 text-xs text-muted-foreground">Add preset tags or create your own. Tags also control which filter categories find this project.</p></div>
@@ -507,7 +527,7 @@ function FieldEditor({ value, path, onChange, allowImageUpload = false, onImageD
     {typeof value === "number" ? <input id={id} className={inputClass} type="number" value={value} onChange={(event) => onChange(path, Number(event.target.value))} /> :
       key === "description" || key === "quote" || key === "heading" || key === "headline" || key === "text" || key === "answer" || (typeof value === "string" && (value.length > 160 || value.includes("\n"))) ? <textarea id={id} className={`${inputClass} min-h-24 resize-y`} value={value ?? ""} onChange={(event) => onChange(path, event.target.value)} /> :
         <input id={id} className={inputClass} type="text" value={value ?? ""} onChange={(event) => onChange(path, event.target.value)} />}
-    {imageField && <ImageUpload src={value} onUploaded={(src) => onChange(path, src)} onDeleted={(src, deleted) => {
+    {imageField && <ImageUpload src={value} guidance={imageDimensionGuidance(path)} onUploaded={(src) => onChange(path, src)} onDeleted={(src, deleted) => {
       if (deleted && onImageDeleted) onImageDeleted(src);
       else onChange(path, "");
     }} />}
@@ -653,7 +673,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
             <section className="rounded-lg border border-border bg-muted/15 p-4">
               <h3 className="text-sm font-semibold">Hero background image</h3>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">The image appears behind the hero’s existing gradient and glass lines. Leave it empty to keep the original gradient background.</p>
-              <ImageUpload src={String(isObject(content) ? content.privacyPolicyBackground ?? "" : "")} onUploaded={(src) => updateAtPath(["privacyPolicyBackground"], src)} onDeleted={(src, deleted) => { if (deleted) clearDeletedImageReferences(src); else updateAtPath(["privacyPolicyBackground"], ""); }} />
+              <ImageUpload src={String(isObject(content) ? content.privacyPolicyBackground ?? "" : "")} guidance={imageDimensionGuidance(["privacyPolicyBackground"])} onUploaded={(src) => updateAtPath(["privacyPolicyBackground"], src)} onDeleted={(src, deleted) => { if (deleted) clearDeletedImageReferences(src); else updateAtPath(["privacyPolicyBackground"], ""); }} />
             </section>
             <div className="space-y-3"><div><p className="text-sm font-medium">Privacy Policy content</p><p className="mt-1 text-xs leading-5 text-muted-foreground">The editor displays the same heading, paragraph, list, and spacing hierarchy used on the published page. Select text to format it, or place the cursor in a block and choose a block style.</p></div><div className="flex flex-wrap gap-2 text-xs"><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>H2</b> Section heading</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>H3</b> Subheading</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>Paragraph</b> Body text</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>• List</b> Bullet points</span></div><RichTextEditor variant="policy" label="Privacy Policy rich text editor" value={String(activeValue ?? "")} onChange={(html) => updateAtPath(["privacyPolicy"], html)} /></div>
           </div>}
