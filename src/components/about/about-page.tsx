@@ -38,7 +38,7 @@ function AboutHero() {
         <h1 id="about-title">Designing Digital Experiences That Move Businesses Forward.</h1>
         <div className="about-hero-aside">
           <p>We are a creative digital agency passionate about transforming ideas into meaningful digital experiences.</p>
-          <a className="about-primary-button" href="/projects">Explore Our Work <ArrowIcon /></a>
+          <a className="about-primary-button" href="/projects"><span>Explore Our Work</span><ArrowIcon /></a>
         </div>
       </div>
       <div className="about-hero-image" aria-hidden="true" />

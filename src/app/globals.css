@@ -1418,7 +1418,9 @@ input {
 .about-hero-copy h1 { margin:0;color:#fff;font:500 clamp(48px,4vw,60px)/1.03 var(--font-bricolage),sans-serif;letter-spacing:-2.6px; }
 .about-hero-aside { display:flex;flex-direction:column;align-items:flex-start;gap:26px;padding-bottom:5px; }
 .about-hero-aside p { max-width:384px;margin:0;color:#f4f4f4;font:400 18px/1.45 var(--font-inter),sans-serif; }
-.about-primary-button { width:201px;height:48px;min-height:48px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px 0 20px;border:.5px solid #fff;border-radius:8px;background:#fff;color:#0b0b0b!important;text-decoration:none;font:500 16px/1.8 var(--font-bricolage),sans-serif;transition:background-color .2s ease; }
+.about-primary-button { width:201px;height:48px;min-height:48px;box-sizing:border-box;display:inline-flex;flex:none;align-items:center;justify-content:center;gap:8px;padding:0 16px 0 20px;border:.5px solid #fff;border-radius:8px;background:#fff;color:#0b0b0b!important;text-decoration:none;font:500 16px/1.8 var(--font-bricolage),sans-serif;white-space:nowrap;transition:background-color .2s ease; }
+.about-primary-button span { flex:none;white-space:nowrap; }
+.about-primary-button svg { flex:none;width:24px;height:24px; }
 .about-primary-button:hover { background:#f1f1f1; }
 .about-primary-button svg { width:24px;height:24px;fill:currentColor; }
 .about-hero-image { position:relative;height:600px;margin-top:40px;overflow:hidden;border:1px solid rgba(255,255,255,.18);border-radius:24px;background:#d4d4d8;box-shadow:0 34px 90px rgba(0,0,0,.3); }
