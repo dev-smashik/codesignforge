@@ -336,8 +336,9 @@ function WhyIcon({ index, color }: { index: number; color: string }) {
   );
 }
 
-export function WhyChooseUsSection() {
+export function WhyChooseUsSection({ contentOverride }: { contentOverride?: SiteContent["why"] } = {}) {
   const content = useSiteContent();
+  const whyContent = contentOverride ?? content.why;
   const stageRef = useRef<HTMLDivElement>(null);
   const cardsViewportRef = useRef<HTMLDivElement>(null);
   const cardsTrackRef = useRef<HTMLDivElement>(null);
@@ -384,18 +385,18 @@ export function WhyChooseUsSection() {
         <div className="why-layout">
           <div className="why-content">
             <div className="why-copy">
-              <div className="why-label"><span aria-hidden="true" />{content.why.eyebrow}</div>
-              <h2>{content.why.heading}</h2>
-              <p>{content.why.description}</p>
+              <div className="why-label"><span aria-hidden="true" />{whyContent.eyebrow}</div>
+              <h2>{whyContent.heading}</h2>
+              <p>{whyContent.description}</p>
             </div>
             <a className="why-action" href="#contact">
-              <span>{content.why.action}</span>
+              <span>{whyContent.action}</span>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="currentColor" /></svg>
             </a>
           </div>
           <div className="why-cards" ref={cardsViewportRef} role="region" aria-label="Why choose Codesign Forge" tabIndex={0}>
             <div className="why-cards-track" ref={cardsTrackRef}>
-              {content.why.cards.map(({ title, description }, index) => (
+              {whyContent.cards.map(({ title, description }, index) => (
                 <article className="why-feature" style={{ backgroundColor: whyCardColors[index] }} key={title}>
                   <div className="why-feature-content">
                     <div className="why-feature-icon"><WhyIcon index={index} color={whyCardColors[index]} /></div>
@@ -449,8 +450,9 @@ const testimonials = [
   },
 ];
 
-export function TestimonialsSection() {
+export function TestimonialsSection({ contentOverride }: { contentOverride?: SiteContent["testimonials"] } = {}) {
   const content = useSiteContent();
+  const testimonialsContent = contentOverride ?? content.testimonials;
   const stageRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -514,7 +516,7 @@ export function TestimonialsSection() {
       <section className="testimonials" aria-labelledby="testimonials-heading">
         <div className="testimonials-content" ref={viewportRef}>
           <header className="testimonial-header">
-            <h2 id="testimonials-heading">{content.testimonials.heading}</h2>
+            <h2 id="testimonials-heading">{testimonialsContent.heading}</h2>
             <div className="testimonial-controls">
               <button type="button" aria-label="Previous testimonial" onClick={() => scrollCards(-1)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 5s-5 3.68-5 5 5 5 5 5" /></svg></button>
               <button type="button" aria-label="Next testimonial" onClick={() => scrollCards(1)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5s5 3.68 5 5-5 5-5 5" /></svg></button>
@@ -524,8 +526,8 @@ export function TestimonialsSection() {
             <div className="testimonial-track" ref={trackRef}>
               <article className="rating-card">
                 <div className="rating-details">
-                  <div className="rating-value"><strong>{content.testimonials.rating}</strong><span className="rating-stars" aria-label={`Rated ${content.testimonials.rating} out of 5`}>★★★★★</span></div>
-                  <p>{content.testimonials.reviewCountLabel}</p>
+                  <div className="rating-value"><strong>{testimonialsContent.rating}</strong><span className="rating-stars" aria-label={`Rated ${testimonialsContent.rating} out of 5`}>★★★★★</span></div>
+                  <p>{testimonialsContent.reviewCountLabel}</p>
                 </div>
                 <div className="rating-platforms" aria-label="Fiverr, Upwork, 99designs, and Freelancer">
                   <div className="rating-platforms-desktop">
@@ -543,7 +545,7 @@ export function TestimonialsSection() {
                 </div>
               </article>
               <div className="testimonial-quotes" ref={quotesRef}>
-              {content.testimonials.reviews.map((testimonial) => (
+              {testimonialsContent.reviews.map((testimonial) => (
                 <article className="quote-card" key={testimonial.name}>
                   <div className="testimonial-content">
                     <div className={`testimonial-company testimonial-company-${testimonial.companyClass}`} aria-label={testimonial.company}>

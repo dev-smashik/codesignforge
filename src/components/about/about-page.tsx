@@ -7,19 +7,6 @@ import { SiteContentProvider, useSiteContent } from "@/components/home/site-cont
 import { ServiceFooter } from "@/components/services/service-page";
 import type { SiteContent } from "@/lib/site-content";
 
-const coreMembers = [
-  { name: "Md. Imran Hossain", role: "Co-Founder & CEO", image: "/assets/about/team/imran.png" },
-  { name: "Sheikh Muhammad Ashik", role: "Co-Founder & CTO", image: "/assets/about/team/ashik.png" },
-  { name: "Yasir Abed Rabbu", role: "Co-Founder & CDO", image: "/assets/about/team/imran.png" },
-];
-
-const teamMembers = [
-  { name: "Md. Imran Hossain", role: "Co-Founder & CEO", image: "/assets/about/team/imran.png" },
-  { name: "Sheikh Muhammad Ashik", role: "Co-Founder & CTO", image: "/assets/about/team/yasir.png" },
-  { name: "Yasir Abed Rabbu", role: "Co-Founder & CTO", image: "/assets/about/team/imran.png" },
-  { name: "Yasir Abed Rabbu", role: "Co-Founder & CTO", image: "/assets/about/team/imran.png" },
-];
-
 function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return <div className={`about-eyebrow${light ? " is-light" : ""}`}><span aria-hidden="true" />{children}</div>;
 }
@@ -29,131 +16,83 @@ function ArrowIcon() {
 }
 
 function AboutHero() {
+  const { aboutPage: { hero } } = useSiteContent();
   return <section className="about-hero" aria-labelledby="about-title">
     <div className="about-hero-glow" aria-hidden="true" />
     <div className="about-reeded-glass" aria-hidden="true">{Array.from({ length: 35 }, (_, index) => <span key={index} />)}</div>
     <div className="about-hero-inner">
-      <div className="about-hero-label"><Eyebrow light>About Us</Eyebrow></div>
+      <div className="about-hero-label"><Eyebrow light>{hero.eyebrow}</Eyebrow></div>
       <div className="about-hero-copy">
-        <h1 id="about-title">Designing Digital Experiences That Move Businesses Forward.</h1>
-        <div className="about-hero-aside">
-          <p>We are a creative digital agency passionate about transforming ideas into meaningful digital experiences.</p>
-          <a className="about-primary-button" href="/projects"><span>Explore Our Work</span><ArrowIcon /></a>
-        </div>
+        <h1 id="about-title">{hero.heading}</h1>
+        <div className="about-hero-aside"><p>{hero.description}</p><a className="about-primary-button" href={hero.actionHref}><span>{hero.action}</span><ArrowIcon /></a></div>
       </div>
-      <div className="about-hero-image" aria-hidden="true" />
+      <div className="about-hero-image" aria-hidden="true">{hero.image && <Image src={hero.image} alt={hero.imageAlt} fill priority sizes="(max-width: 760px) calc(100vw - 32px), 1280px" />}</div>
     </div>
   </section>;
 }
 
 function TrustedCompanies() {
-  const { trusted } = useSiteContent();
+  const { aboutPage: { trusted } } = useSiteContent();
   return <section className="about-trusted" aria-label="Trusted companies">
     <p>{trusted.label}</p>
-    <div className="about-trusted-logos">
-      {trusted.logos.map((logo) => {
-        if (logo.kind === "text") return <div className="about-trusted-logo about-trusted-text" key={logo.name}><span>{logo.name}</span></div>;
-        if (logo.kind === "image") return <div className="about-trusted-logo" key={logo.name}><Image src={logo.src} alt={logo.alt || logo.name} width={176} height={40} /></div>;
-        if (logo.name.toLowerCase() === "spawndrop") return <div className="about-trusted-logo about-trusted-brand" key={logo.name}>{"icon" in logo && logo.icon && <Image src={logo.icon} alt="" width={28} height={30} />}<Image src={logo.src} alt={logo.alt || logo.name} width={145} height={28} /></div>;
-        return <div className="about-trusted-logo about-trusted-brand" key={logo.name}><Image src={logo.src} alt="" width={32} height={32} /><span>{logo.name}</span></div>;
-      })}
-    </div>
+    <div className="about-trusted-logos">{trusted.logos.map((logo, index) => {
+      if (logo.kind === "text") return <div className="about-trusted-logo about-trusted-text" key={`${logo.name}-${index}`}><span>{logo.name}</span></div>;
+      if (logo.kind === "image") return logo.src ? <div className="about-trusted-logo" key={`${logo.name}-${index}`}><Image src={logo.src} alt={logo.alt || logo.name} width={176} height={40} /></div> : null;
+      if (logo.name.toLowerCase() === "spawndrop") return <div className="about-trusted-logo about-trusted-brand" key={`${logo.name}-${index}`}>{"icon" in logo && logo.icon && <Image src={logo.icon} alt="" width={28} height={30} />}<Image src={logo.src} alt={logo.alt || logo.name} width={145} height={28} /></div>;
+      return <div className="about-trusted-logo about-trusted-brand" key={`${logo.name}-${index}`}><Image src={logo.src} alt="" width={32} height={32} /><span>{logo.name}</span></div>;
+    })}</div>
   </section>;
 }
 
 function WhoWeAre() {
+  const { aboutPage: { who } } = useSiteContent();
   return <section className="about-who section-wrap" aria-labelledby="about-who-title">
-    <div className="about-who-left">
-      <Eyebrow>Who We Are</Eyebrow>
-      <h2 id="about-who-title">We Turn Bold Ideas Into Meaningful Digital Experiences.</h2>
-      <div className="about-who-image" aria-hidden="true" />
-    </div>
-    <div className="about-who-copy">
-      <p className="about-lead">We are a creative team of designers and developers passionate about building digital experiences that inspire, engage, and drive business growth.</p>
-      <p>At our core, we believe great digital experiences go beyond beautiful visuals. They are built on understanding people, solving real problems, and creating meaningful connections between brands and their audiences. That’s why every project we take on begins with curiosity, collaboration, and a clear understanding of your vision.</p>
-      <p>From intuitive user interfaces and seamless user experiences to powerful websites and scalable digital products, we combine creative thinking with technical expertise to deliver solutions that are purposeful, engaging, and built for growth.</p>
-      <a className="about-text-link" href="/projects">Explore Our Work <ArrowIcon /></a>
-    </div>
+    <div className="about-who-left"><Eyebrow>{who.eyebrow}</Eyebrow><h2 id="about-who-title">{who.heading}</h2><div className="about-who-image" aria-hidden="true">{who.image && <Image src={who.image} alt={who.imageAlt} fill sizes="(max-width: 760px) 100vw, 50vw" />}</div></div>
+    <div className="about-who-copy"><p className="about-lead">{who.lead}</p>{who.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}<a className="about-text-link" href={who.actionHref}>{who.action} <ArrowIcon /></a></div>
   </section>;
 }
 
 function Partnerships() {
-  const values = [
-    { title: "Shared Vision", text: "We combine creative thinking with strategic direction to ensure every solution aligns with your business objectives and supports long-term growth.", icon: "/assets/about/partnerships/shared-vision.svg" },
-    { title: "Open Collaboration", text: "We believe in open communication, mutual trust, and seamless collaboration to turn great ideas into successful outcomes.", icon: "/assets/about/partnerships/collaboration.svg" },
-    { title: "Long-Term Growth", text: "We build meaningful, long-term partnerships that support continuous growth, create lasting value, and drive shared success.", icon: "/assets/about/partnerships/growth.svg" },
-  ];
+  const { aboutPage: { partnerships } } = useSiteContent();
   return <section className="about-partnerships" aria-labelledby="about-partnerships-title">
     <div className="about-partnerships-glow" aria-hidden="true" />
-    <div className="about-section-inner">
-      <div className="about-partnership-heading">
-        <div><Eyebrow light>Visionary Partnerships</Eyebrow><h2 id="about-partnerships-title">Better Ideas Begin With Better Partnerships.</h2></div>
-        <p>We believe the best digital experiences are built together. That’s why we work closely with our clients, understanding their vision, sharing ideas, and turning ambitious goals into meaningful results.</p>
-      </div>
-      <div className="about-values-grid">{values.map((value) => <article key={value.title}>
-        <span className="about-value-icon" aria-hidden="true"><Image src={value.icon} alt="" width={24} height={24} /></span>
-        <div><h3>{value.title}</h3><p>{value.text}</p></div>
-      </article>)}</div>
+    <div className="about-section-inner"><div className="about-partnership-heading"><div><Eyebrow light>{partnerships.eyebrow}</Eyebrow><h2 id="about-partnerships-title">{partnerships.heading}</h2></div><p>{partnerships.description}</p></div>
+      <div className="about-values-grid">{partnerships.items.map((value, index) => <article key={`${value.title}-${index}`}><span className="about-value-icon" aria-hidden="true">{value.icon && <Image src={value.icon} alt="" width={24} height={24} />}</span><div><h3>{value.title}</h3><p>{value.text}</p></div></article>)}</div>
     </div>
   </section>;
 }
 
 function OurStory() {
+  const { aboutPage: { story } } = useSiteContent();
   return <section className="about-story section-wrap" aria-labelledby="about-story-title">
-    <div className="about-story-copy">
-      <Eyebrow>Our Story</Eyebrow>
-      <h2 id="about-story-title">Driven by Creativity. Defined by Purpose.</h2>
-      <p>Our journey started with a simple belief: great design has the power to transform businesses and improve the way people interact with technology.</p>
-      <p>What began as a passion for creativity and innovation has grown into a commitment to building meaningful digital experiences. Along the way, we’ve embraced new technologies, explored fresh ideas, and partnered with ambitious businesses to bring their visions to life.</p>
-      <p>Today, we continue to push creative boundaries, challenge possibilities, and build digital solutions that make a lasting difference.</p>
-      <a className="about-text-link" href="#about-team">Meet the Team <ArrowIcon /></a>
-    </div>
-    <div className="about-story-image" aria-hidden="true" />
+    <div className="about-story-copy"><Eyebrow>{story.eyebrow}</Eyebrow><h2 id="about-story-title">{story.heading}</h2>{story.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}<a className="about-text-link" href={story.actionHref}>{story.action} <ArrowIcon /></a></div>
+    <div className="about-story-image" aria-hidden="true">{story.image && <Image src={story.image} alt={story.imageAlt} fill sizes="(max-width: 760px) 100vw, 50vw" />}</div>
   </section>;
 }
 
-function ProfileCard({ member, variant = "core" }: { member: (typeof coreMembers)[number] | (typeof teamMembers)[number]; variant?: "core" | "team" }) {
-  return <article className="about-profile-card">
-    <div className={`about-profile-portrait about-profile-${variant}`}>
-      <span className="about-profile-glass" aria-hidden="true" />
-      <Image src={member.image} alt={member.name} fill sizes={variant === "core" ? "(max-width: 760px) 100vw, 308px" : "(max-width: 760px) 50vw, 302px"} />
-    </div>
-    <div className="about-profile-copy"><h3>{member.name}</h3><p>{member.role}</p></div>
-  </article>;
+type Member = { name: string; role: string; image: string; imageAlt: string };
+function ProfileCard({ member, variant = "core" }: { member: Member; variant?: "core" | "team" }) {
+  return <article className="about-profile-card"><div className={`about-profile-portrait about-profile-${variant}`}><span className="about-profile-glass" aria-hidden="true" />{member.image && <Image src={member.image} alt={member.imageAlt || member.name} fill sizes={variant === "core" ? "(max-width: 760px) 100vw, 308px" : "(max-width: 760px) 50vw, 302px"} />}</div><div className="about-profile-copy"><h3>{member.name}</h3><p>{member.role}</p></div></article>;
 }
 
 function CoreMembers() {
-  return <section className="about-core section-wrap" aria-labelledby="about-core-title">
-    <div className="about-section-heading"><Eyebrow>Core Members</Eyebrow><h2 id="about-core-title">Meet the Experts Behind Our Creative Digital Agency.</h2></div>
-    <div className="about-core-grid">{coreMembers.map((member) => <ProfileCard member={member} key={member.name} />)}</div>
-  </section>;
+  const { aboutPage: { core } } = useSiteContent();
+  return <section className="about-core section-wrap" aria-labelledby="about-core-title"><div className="about-section-heading"><Eyebrow>{core.eyebrow}</Eyebrow><h2 id="about-core-title">{core.heading}</h2></div><div className="about-core-grid">{core.members.map((member, index) => <ProfileCard member={member} key={`${member.name}-${index}`} />)}</div></section>;
 }
 
 function TeamSection() {
-  return <section id="about-team" className="about-team section-wrap" aria-labelledby="about-team-title">
-    <header className="about-team-heading"><div><span className="about-kicker">Our Team</span><h2 id="about-team-title">The Creative Minds Behind Every Great Experience.</h2></div><p>We are a team of creative designers and developers combining diverse skills to build exceptional digital experiences.</p></header>
-    <div className="about-team-grid">{teamMembers.map((member, index) => <ProfileCard member={member} variant="team" key={`${member.name}-${index}`} />)}</div>
-  </section>;
+  const { aboutPage: { team } } = useSiteContent();
+  return <section id="about-team" className="about-team section-wrap" aria-labelledby="about-team-title"><header className="about-team-heading"><div><span className="about-kicker">{team.eyebrow}</span><h2 id="about-team-title">{team.heading}</h2></div><p>{team.description}</p></header><div className="about-team-grid">{team.members.map((member, index) => <ProfileCard member={member} variant="team" key={`${member.name}-${index}`} />)}</div></section>;
 }
 
 function AboutPageBody() {
+  const { aboutPage } = useSiteContent();
   return <div className="about-page">
     <HomeNavbar page="about" />
-    <main>
-      <AboutHero />
-      <TrustedCompanies />
-      <WhoWeAre />
-      <Partnerships />
-      <OurStory />
-      <CoreMembers />
-      <TeamSection />
-      <WhyChooseUsSection />
-      <TestimonialsSection />
-      <section className="contact-section about-contact" id="contact">
-        <div className="contact-grid"><div className="contact-copy"><div className="contact-intro"><h2>Unlock Your Brand’s Potential at No Cost.</h2><p>Tell us what you are building and when it needs to ship. We reply within one working day.</p></div><div className="contact-details"><a href="mailto:hello@codesignforge.com"><span className="contact-detail-content"><span className="contact-email-icon"><Image src="/assets/contact/f0a1f.svg" alt="" width={10} height={10} /></span><span className="contact-detail-value">hello@codesignforge.com</span></span></a><a href="tel:+8801621942031"><span className="contact-detail-content"><Image src="/assets/contact/555d1.png" alt="" width={16} height={16} /><span className="contact-detail-value">+880 1621 942031</span></span></a></div></div><ContactForm /></div>
-      </section>
-    </main>
-    <ServiceFooter />
+    <main><AboutHero /><TrustedCompanies /><WhoWeAre /><Partnerships /><OurStory /><CoreMembers /><TeamSection />
+      <WhyChooseUsSection contentOverride={aboutPage.why} /><TestimonialsSection contentOverride={aboutPage.testimonials} />
+      <section className="contact-section about-contact" id="contact"><div className="contact-grid"><div className="contact-copy"><div className="contact-intro"><h2>{aboutPage.contact.heading}</h2><p>{aboutPage.contact.description}</p></div><div className="contact-details"><a href={`mailto:${aboutPage.contact.email}`}><span className="contact-detail-content"><span className="contact-email-icon"><Image src="/assets/contact/f0a1f.svg" alt="" width={10} height={10} /></span><span className="contact-detail-value">{aboutPage.contact.email}</span></span></a><a href={`tel:${aboutPage.contact.phone.replace(/\s/g, "")}`}><span className="contact-detail-content"><Image src="/assets/contact/555d1.png" alt="" width={16} height={16} /><span className="contact-detail-value">{aboutPage.contact.phone}</span></span></a></div></div><ContactForm contentOverride={aboutPage.contact} /></div></section>
+    </main><ServiceFooter />
   </div>;
 }
 

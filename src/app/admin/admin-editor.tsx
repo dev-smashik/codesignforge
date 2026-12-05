@@ -26,6 +26,19 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
     { id: "contact", label: "Contact & form", path: ["contact"], group: "home" },
     { id: "footer", label: "Footer", path: ["footer"], group: "home" },
   ] },
+  { id: "aboutPage", label: "About page", sections: [
+    { id: "aboutPage.seo", label: "SEO & metadata", path: ["aboutPage", "seo"], group: "aboutPage" },
+    { id: "aboutPage.hero", label: "Hero", path: ["aboutPage", "hero"], group: "aboutPage", allowImageUpload: true },
+    { id: "aboutPage.trusted", label: "Trusted companies", path: ["aboutPage", "trusted"], group: "aboutPage", allowImageUpload: true },
+    { id: "aboutPage.who", label: "Who we are", path: ["aboutPage", "who"], group: "aboutPage", allowImageUpload: true },
+    { id: "aboutPage.partnerships", label: "Partnerships", path: ["aboutPage", "partnerships"], group: "aboutPage", allowImageUpload: true },
+    { id: "aboutPage.story", label: "Our story", path: ["aboutPage", "story"], group: "aboutPage", allowImageUpload: true },
+    { id: "aboutPage.core", label: "Core members", path: ["aboutPage", "core"], group: "aboutPage", allowImageUpload: true },
+    { id: "aboutPage.team", label: "Team", path: ["aboutPage", "team"], group: "aboutPage", allowImageUpload: true },
+    { id: "aboutPage.why", label: "Why choose us", path: ["aboutPage", "why"], group: "aboutPage" },
+    { id: "aboutPage.testimonials", label: "Testimonials", path: ["aboutPage", "testimonials"], group: "aboutPage", allowImageUpload: true },
+    { id: "aboutPage.contact", label: "Contact & form", path: ["aboutPage", "contact"], group: "aboutPage" },
+  ] },
   { id: "servicesPage", label: "Services page", sections: [
     { id: "servicePage.seo", label: "SEO & metadata", path: ["servicePage", "seo"], group: "servicesPage" },
     { id: "servicePage.overview", label: "Overview", path: ["servicePage", "overview"], group: "servicesPage", allowImageUpload: true },
@@ -489,7 +502,7 @@ function FieldEditor({ value, path, onChange, allowImageUpload = false, onImageD
   if (isObject(value)) return <fieldset className="space-y-3"><legend className="mb-2 text-sm font-semibold">{titleFor(key)}</legend><div className="space-y-3">{Object.entries(value).map(([childKey, childValue]) => <FieldEditor key={childKey} value={childValue} path={[...path, childKey]} onChange={onChange} allowImageUpload={allowImageUpload} onImageDeleted={onImageDeleted} />)}</div></fieldset>;
   const id = path.join("-");
   if (typeof value === "boolean") return <label htmlFor={id} className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-2.5 text-sm"><span>{titleFor(key)}</span><input id={id} type="checkbox" checked={value} onChange={(event) => onChange(path, event.target.checked)} className="size-4 accent-primary" /></label>;
-  const imageField = allowImageUpload && typeof value === "string" && (/(?:imageSrc|brandMark|wordmark|^src$)/i.test(key) || path.includes("artPieces"));
+  const imageField = allowImageUpload && typeof value === "string" && (/(?:imageSrc|brandMark|wordmark)/i.test(key) || /^(?:image|icon|src)$/i.test(key) || path.includes("artPieces"));
   return <div className="block text-sm font-medium"><label htmlFor={id}>{titleFor(key)}</label>
     {typeof value === "number" ? <input id={id} className={inputClass} type="number" value={value} onChange={(event) => onChange(path, Number(event.target.value))} /> :
       key === "description" || key === "quote" || key === "heading" || key === "headline" || key === "text" || key === "answer" || (typeof value === "string" && (value.length > 160 || value.includes("\n"))) ? <textarea id={id} className={`${inputClass} min-h-24 resize-y`} value={value ?? ""} onChange={(event) => onChange(path, event.target.value)} /> :
@@ -609,7 +622,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
     ? content.servicePage.services.items.filter(isObject).map((item) => ({ title: String(item.title ?? ""), description: String(item.description ?? ""), bullets: Array.isArray(item.bullets) ? item.bullets.filter((bullet): bullet is string => typeof bullet === "string") : [], imageSrc: String(item.imageSrc ?? ""), imageAlt: String(item.imageAlt ?? "") }))
     : [];
   const servicePreviewSlug = serviceItems[0] ? serviceSlug(serviceItems[0].title) : "";
-  const previewHref = activeSection.id === "termsConditions" ? "/terms-and-conditions" : activeSection.id === "bookingUrl" ? "/booking" : activeSection.group === "legal" ? "/privacy-policy" : activeSection.group === "serviceDetails" && servicePreviewSlug ? `/services/${servicePreviewSlug}` : activeSection.group === "servicesPage" ? "/services" : activeSection.group === "projectsPage" ? "/projects" : "/home";
+  const previewHref = activeSection.id === "termsConditions" ? "/terms-and-conditions" : activeSection.id === "bookingUrl" ? "/booking" : activeSection.group === "legal" ? "/privacy-policy" : activeSection.group === "serviceDetails" && servicePreviewSlug ? `/services/${servicePreviewSlug}` : activeSection.group === "servicesPage" ? "/services" : activeSection.group === "projectsPage" ? "/projects" : activeSection.group === "aboutPage" ? "/about" : "/home";
 
   return <div className="min-h-screen bg-background text-foreground">
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur md:px-8">
