@@ -1199,6 +1199,12 @@ input {
 .pricing-payment-heading>p { max-width:407px;margin:0 0 4px;color:#e5e5e5;text-align:right;font:400 18px/1.44 var(--font-inter),sans-serif;opacity:.9; }
 .pricing-payment-list { display:flex;flex-direction:column;gap:32px; }
 .pricing-payment-card { min-height:440px;padding:40px;display:grid;grid-template-columns:minmax(0,848px) 316px;align-items:center;justify-content:space-between;gap:40px;border-radius:16px;color:#0b0b0b; }
+.pricing-payment-list { gap:32px; }
+.pricing-payment-card { position:sticky;top:max(104px,calc((100svh - 440px)/2)); }
+.pricing-payment-card:nth-child(1) { z-index:1; }
+.pricing-payment-card:nth-child(2) { z-index:2; }
+.pricing-payment-card:nth-child(3) { z-index:3; }
+.pricing-payment-card:nth-child(4) { z-index:4; }
 .pricing-payment-blue { background:#bae5ff; }
 .pricing-payment-green { background:#dfffbc; }
 .pricing-payment-orange { background:#ffe3b3; }
@@ -1284,7 +1290,7 @@ input {
   .pricing-payment-heading h2 { margin-top:12px;font-size:36px;line-height:1.08;letter-spacing:-1.2px; }
   .pricing-payment-heading>p { margin-top:14px;text-align:left;font-size:15px; }
   .pricing-payment-list { gap:16px; }
-  .pricing-payment-card { min-height:0;padding:22px 20px 24px;display:block;border-radius:14px; }
+  .pricing-payment-card { position:relative;top:auto;min-height:0;padding:22px 20px 24px;display:block;border-radius:14px; }
   .pricing-payment-card h3 { max-width:calc(100% - 68px);margin-top:14px;font-size:30px;line-height:1.08;letter-spacing:-1px; }
   .pricing-payment-description { font-size:15px;line-height:1.5; }
   .pricing-payment-tasks { margin-top:24px; }
