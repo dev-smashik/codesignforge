@@ -3,6 +3,22 @@ import { defaultSiteContent } from "@/lib/site-content";
 import type { SiteContent } from "@/lib/site-content";
 import { prisma } from "@/lib/prisma";
 
+function normalizePricingFooterLink(content: SiteContent): SiteContent {
+  const normalizeGroups = (groups: SiteContent["footer"]["groups"]) => groups.map((group) => ({
+    ...group,
+    links: group.links.map((link) => link.label.trim().toLowerCase() === "pricing" ? { ...link, href: "/pricing" } : link),
+  }));
+
+  return {
+    ...content,
+    footer: { ...content.footer, groups: normalizeGroups(content.footer.groups) },
+    servicePage: {
+      ...content.servicePage,
+      footer: { ...content.servicePage.footer, groups: normalizeGroups(content.servicePage.footer.groups) },
+    },
+  };
+}
+
 export async function getWebsiteContent(): Promise<SiteContent> {
   try {
     const saved = await prisma.websiteContent.findUnique({ where: { id: "home" } });
@@ -13,10 +29,10 @@ export async function getWebsiteContent(): Promise<SiteContent> {
         for (const [key, value] of Object.entries(override)) result[key] = merge(result[key], value);
         return result;
       };
-      return merge(defaultSiteContent, saved.content) as SiteContent;
+      return normalizePricingFooterLink(merge(defaultSiteContent, saved.content) as SiteContent);
     }
   } catch (error) {
     console.error("Could not load saved website content; using defaults.", error);
   }
-  return defaultSiteContent;
+  return normalizePricingFooterLink(defaultSiteContent);
 }
