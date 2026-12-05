@@ -124,29 +124,36 @@ function VideoUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: 
 
 function imageDimensionGuidance(path: (string | number)[]): string {
   const value = path.map(String).join(".").toLowerCase();
-  if (value.includes("brandmark")) return "Recommended: 512 × 512 px square PNG with a transparent background.";
-  if (value.includes("trusted") || value.includes("logos") || value.includes("wordmark")) return "Recommended: 600 × 200 px transparent PNG. Keep the logo centered with clear padding.";
-  if (value.includes("socials")) return "Recommended: 96 × 96 px square PNG with a transparent background.";
-  if (value.includes("partnerships") && value.includes("icon")) return "Recommended: 96 × 96 px square PNG with a transparent background.";
-  if (value.includes("members") || value.includes("team") || value.includes("portrait")) return "Recommended: 800 × 1,000 px portrait (4:5). The page crops the image to fit its card.";
-  if (value.includes("testimonials") || value.includes("reviews")) return "Recommended: 256 × 256 px square portrait. The page displays it as a small avatar.";
-  if (value.includes("aboutpage") && value.includes("hero")) return "Recommended: 2,560 × 1,200 px landscape (about 2.1:1). Mobile uses a centered crop.";
-  if (value.includes("aboutpage.who") || value.includes("aboutpage.story")) return "Recommended: 1,600 × 1,400 px landscape. The page crops it to the section’s image frame.";
-  if (value.includes("heroimage")) return "Recommended: 2,560 × 1,760 px landscape (about 1.45:1) for the project overview cover.";
-  if (value.includes("blocks") && value.includes("image")) return "Recommended: 2,560 × 1,800 px landscape (about 1.42:1) for a project story image.";
-  if (value.includes("projects") || value.includes("project.image")) return "Recommended: 1,264 × 624 px landscape (about 2:1) for project listing cards.";
-  if (value.includes("privacy") || value.includes("background")) return "Recommended: 1,920 × 1,080 px landscape (16:9). Use a subtle, low-detail image for a page background.";
-  if (value.includes("service") || value.includes("services")) return "Recommended: 1,600 × 1,200 px landscape (4:3). The page crops the image to fit its card.";
-  if (value.includes("portfolio") || value.includes("gallery")) return "Recommended: 1,600 × 1,200 px landscape (4:3). Keep the main subject near the center for responsive crops.";
-  return "Recommended: 1,600 × 900 px landscape (16:9). The page may crop the image to fit its frame.";
+  if (value.includes("brandmark")) return "Recommended upload: 512 px wide × 512 px high (square PNG with transparent background).";
+  if (value.includes("wordmarkmobile")) return "Recommended upload: 1,280 px wide × 240 px high (transparent PNG).";
+  if (value.includes("wordmark")) return "Recommended upload: 2,560 px wide × 300 px high (transparent PNG).";
+  if (value.includes("trusted") || value.includes("logos")) return "Recommended upload: 1,200 px wide × 400 px high (transparent PNG; center the logo with clear padding).";
+  if (value.includes("socials") || (value.includes("partnerships") && value.includes("icon"))) return "Recommended upload: 192 px wide × 192 px high (square PNG with transparent background).";
+  if (value.includes("members") || value.includes("team") || value.includes("portrait")) return "Recommended upload: 1,200 px wide × 1,500 px high (portrait, 4:5). The page crops the image to fit its card.";
+  if (value.includes("testimonials") || value.includes("reviews")) return "Recommended upload: 512 px wide × 512 px high (square portrait/avatar).";
+  if (value.includes("aboutpage") && value.includes("hero")) return "Recommended upload: 2,560 px wide × 1,200 px high (landscape). Mobile uses a centered crop.";
+  if (value.includes("aboutpage.who") || value.includes("aboutpage.story")) return "Recommended upload: 1,600 px wide × 1,400 px high. The page crops it to the section’s image frame.";
+  if (value.includes("heroimage")) return "Recommended upload: 2,560 px wide × 1,760 px high for the project overview cover.";
+  if (value.includes("blocks") && value.includes("image")) return "Recommended upload: 2,560 px wide × 1,800 px high for a project story image.";
+  if (value.includes("projects") || value.includes("project.image")) return "Recommended upload: 1,264 px wide × 624 px high (about 2:1) for project listing cards.";
+  if (value.includes("privacy") || value.includes("background")) return "Recommended upload: 1,920 px wide × 1,080 px high (16:9). For a page background, choose a subtle image.";
+  if (value.includes("servicespage") && value.includes("overview")) return "Recommended upload: 1,200 px wide × 1,200 px high. The responsive service hero crops to its image frame.";
+  if (value.includes("service") || value.includes("services")) return "Recommended upload: 1,200 px wide × 1,400 px high (portrait). The page crops the image to fit its card.";
+  if (value.includes("hero") && value.includes("gallery")) return "Recommended upload: 1,200 px wide × 1,900 px high (portrait project screenshot). Keep important details near the center.";
+  if (value.includes("portfolio") || value.includes("gallery")) return "Recommended upload: 1,200 px wide × 1,600 px high (portrait project screenshot). The gallery crops to fit its cards.";
+  if (value.includes("casestud")) return "Recommended upload: 1,168 px wide × 768 px high (landscape case study image).";
+  if (value.includes("artpieces")) return "Recommended upload: 1,600 px wide × 1,200 px high (landscape artwork).";
+  return "Recommended upload: 1,600 px wide × 900 px high (landscape, 16:9). The page may crop the image to fit its frame.";
 }
 
-function ImageUpload({ src, onUploaded, onDeleted, guidance = "Recommended: 1,600 × 900 px landscape (16:9). The page may crop the image to fit its frame." }: { src: string; onUploaded: (src: string) => void; onDeleted: (src: string, deleted: boolean) => void; guidance?: string }) {
+function ImageUpload({ src, onUploaded, onDeleted, guidance = "Recommended upload: 1,600 px wide × 900 px high (landscape, 16:9). The page may crop the image to fit its frame." }: { src: string; onUploaded: (src: string) => void; onDeleted: (src: string, deleted: boolean) => void; guidance?: string }) {
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState("");
+  const [actualDimensions, setActualDimensions] = useState("");
   const upload = async (file?: File) => {
     if (!file) return;
+    setActualDimensions("");
     const form = new FormData(); form.set("image", file);
     setUploading(true); setMessage("");
     try {
@@ -162,6 +169,7 @@ function ImageUpload({ src, onUploaded, onDeleted, guidance = "Recommended: 1,60
     const match = /^\/api\/media\/images\/([0-9a-f-]{36})$/i.exec(src);
     if (!match) {
       onDeleted(src, false);
+      setActualDimensions("");
       setMessage("Image removed from this field. Save changes to publish.");
       return;
     }
@@ -172,13 +180,17 @@ function ImageUpload({ src, onUploaded, onDeleted, guidance = "Recommended: 1,60
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Could not delete the image.");
       onDeleted(src, true);
+      setActualDimensions("");
       setMessage("Uploaded image deleted and removed from saved content.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not delete the image."); }
     finally { setDeleting(false); }
   };
   return <div className="mt-2 flex flex-wrap items-center gap-3">
-    {src && <Image src={src} alt="Current image preview" width={224} height={128} className="max-h-32 max-w-56 rounded-md border border-border object-contain" />}
-    <p className="basis-full text-xs font-normal leading-5 text-muted-foreground">{guidance}</p>
+    {src && <Image src={src} alt="Current image preview" width={224} height={128} className="max-h-32 max-w-56 rounded-md border border-border object-contain" onLoad={(event) => {
+      const { naturalWidth, naturalHeight } = event.currentTarget;
+      if (naturalWidth && naturalHeight) setActualDimensions(`${naturalWidth.toLocaleString()} px wide × ${naturalHeight.toLocaleString()} px high`);
+    }} />}
+    <p className="basis-full text-xs font-normal leading-5 text-muted-foreground">{guidance}{actualDimensions && src && <><br />Current image: {actualDimensions}.</>}</p>
     <label className="inline-flex cursor-pointer items-center rounded-md border border-border px-3 py-2 text-xs font-medium hover:bg-accent has-[input:disabled]:cursor-wait has-[input:disabled]:opacity-60">{uploading ? "Uploading…" : "Upload image"}<input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={uploading || deleting} onChange={(event) => { void upload(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} /></label>
     {src && <button type="button" disabled={uploading || deleting} onClick={remove} className="inline-flex items-center rounded-md border border-destructive/40 px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10 disabled:cursor-wait disabled:opacity-60">{deleting ? "Deleting…" : /^\/api\/media\/images\//i.test(src) ? "Delete image" : "Remove image"}</button>}
     {message && <span role="status" className={`text-xs ${message.includes("uploaded") || message.includes("deleted") || message.includes("removed") ? "text-emerald-600" : "text-destructive"}`}>{message}</span>}
@@ -229,6 +241,7 @@ function RichTextEditor({ value, onChange, label = "Rich text editor", variant =
   };
 
   return <div className="overflow-hidden rounded-lg border border-input bg-background shadow-sm focus-within:ring-2 focus-within:ring-ring">
+    <p className="border-b border-border px-3 py-2 text-xs text-muted-foreground">For images inserted into this text, use about 1,600 px wide × 900 px high. Large images scale to fit the content column.</p>
     <div role="toolbar" aria-label="Description formatting" className="flex flex-wrap gap-1.5 border-b border-border bg-muted/30 p-2">
       {toolbarButton("B", "bold")}{toolbarButton("I", "italic")}{toolbarButton("U", "underline")}{toolbarButton("S̶", "strikeThrough")}
       {toolbarButton("Paragraph", "formatBlock", "<p>")}{toolbarButton("H2", "formatBlock", "<h2>")}{toolbarButton("H3", "formatBlock", "<h3>")}
@@ -511,7 +524,7 @@ function EmailSettingsEditor() {
   </div>;
 }
 
-function FieldEditor({ value, path, onChange, allowImageUpload = false, onImageDeleted }: { value: JsonValue; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; allowImageUpload?: boolean; onImageDeleted?: (src: string) => void }) {
+function FieldEditor({ value, path, onChange, allowImageUpload = true, onImageDeleted }: { value: JsonValue; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; allowImageUpload?: boolean; onImageDeleted?: (src: string) => void }) {
   const key = String(path[path.length - 1] ?? "Content");
   if (Array.isArray(value)) {
     return <div className="space-y-3 rounded-lg border border-border/70 p-3">
@@ -522,7 +535,8 @@ function FieldEditor({ value, path, onChange, allowImageUpload = false, onImageD
   if (isObject(value)) return <fieldset className="space-y-3"><legend className="mb-2 text-sm font-semibold">{titleFor(key)}</legend><div className="space-y-3">{Object.entries(value).map(([childKey, childValue]) => <FieldEditor key={childKey} value={childValue} path={[...path, childKey]} onChange={onChange} allowImageUpload={allowImageUpload} onImageDeleted={onImageDeleted} />)}</div></fieldset>;
   const id = path.join("-");
   if (typeof value === "boolean") return <label htmlFor={id} className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-2.5 text-sm"><span>{titleFor(key)}</span><input id={id} type="checkbox" checked={value} onChange={(event) => onChange(path, event.target.checked)} className="size-4 accent-primary" /></label>;
-  const imageField = allowImageUpload && typeof value === "string" && (/(?:imageSrc|brandMark|wordmark)/i.test(key) || /^(?:image|icon|src)$/i.test(key) || path.includes("artPieces"));
+  const isVideoField = path.some((part) => String(part).toLowerCase() === "video");
+  const imageField = allowImageUpload && !isVideoField && typeof value === "string" && (/(?:image(?:src|url)?|brandmark|wordmark|poster|iconsrc|iconurl)$/i.test(key) || /^(?:icon|src)$/i.test(key) || path.includes("artPieces"));
   return <div className="block text-sm font-medium"><label htmlFor={id}>{titleFor(key)}</label>
     {typeof value === "number" ? <input id={id} className={inputClass} type="number" value={value} onChange={(event) => onChange(path, Number(event.target.value))} /> :
       key === "description" || key === "quote" || key === "heading" || key === "headline" || key === "text" || key === "answer" || (typeof value === "string" && (value.length > 160 || value.includes("\n"))) ? <textarea id={id} className={`${inputClass} min-h-24 resize-y`} value={value ?? ""} onChange={(event) => onChange(path, event.target.value)} /> :
@@ -551,7 +565,15 @@ function ServiceDetailsEditor({ value, services, path, onChange }: { value: Json
       <label className="block max-w-xl text-sm font-medium">Service<select className={inputClass} value={serviceSlug(service.title)} onChange={(event) => setSelectedSlug(event.target.value)}>{options.map((item) => <option value={serviceSlug(item.title)} key={serviceSlug(item.title)}>{item.title}</option>)}</select></label>
       <button type="button" onClick={() => onChange(detailPath, {})} className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Reset this service to default copy</button>
     </section>
-    <FieldEditor value={copy as unknown as JsonValue} path={detailPath} onChange={onChange} />
+    <FieldEditor value={copy as unknown as JsonValue} path={detailPath} onChange={onChange} allowImageUpload onImageDeleted={(src) => {
+      const walk = (item: JsonValue): JsonValue => {
+        if (item === src) return "";
+        if (Array.isArray(item)) return item.map(walk);
+        if (isObject(item)) return Object.fromEntries(Object.entries(item).map(([key, child]) => [key, walk(child)]));
+        return item;
+      };
+      onChange(path, walk(value));
+    }} />
   </div>;
 }
 
@@ -686,7 +708,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
             ? <ProjectPageEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
             : activeSection.id === "servicePage.details"
               ? <ServiceDetailsEditor value={activeValue ?? {}} services={serviceItems} path={activeSection.path} onChange={updateAtPath} />
-              : activeSection.id !== "privacyPolicy" && activeSection.id !== "termsConditions" && activeSection.id !== "bookingUrl" && activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload={Boolean(activeSection.allowImageUpload)} onImageDeleted={clearDeletedImageReferences} />}</div>
+              : activeSection.id !== "privacyPolicy" && activeSection.id !== "termsConditions" && activeSection.id !== "bookingUrl" && activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload onImageDeleted={clearDeletedImageReferences} />}</div>
         </section>}
         <p className="mt-4 text-xs text-muted-foreground">{savedAt ? `Last saved ${new Date(savedAt).toLocaleString()}` : "Content will be saved to the website database."}</p>
       </main>
