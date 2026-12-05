@@ -336,7 +336,7 @@ function WhyIcon({ index, color }: { index: number; color: string }) {
   );
 }
 
-function WhyChooseUsSection() {
+export function WhyChooseUsSection() {
   const content = useSiteContent();
   const stageRef = useRef<HTMLDivElement>(null);
   const cardsViewportRef = useRef<HTMLDivElement>(null);
@@ -892,7 +892,7 @@ function HomePageContent() {
               </div>
             </div>
             <nav className="footer-links" aria-label="Footer navigation">
-              {content.footer.groups.map((group) => <div className="footer-link-group" key={group.heading}><h2>{group.heading}</h2><div>{group.links.map((link) => <a href={link.label.toLowerCase() === "contact" ? "/contact" : link.href} key={`${link.label}-${link.href}`}>{link.label}</a>)}</div></div>)}
+              {content.footer.groups.map((group) => <div className="footer-link-group" key={group.heading}><h2>{group.heading}</h2><div>{group.links.map((link) => <a href={link.label.toLowerCase() === "contact" ? "/contact" : link.label === "About Us" ? "/about" : link.href} key={`${link.label}-${link.href}`}>{link.label}</a>)}</div></div>)}
             </nav>
           </div>
           <div className="footer-meta"><a href="/terms-and-conditions">{content.footer.terms}</a><span>{content.footer.copyright}</span><a href="/privacy-policy">{content.footer.privacy}</a></div>
