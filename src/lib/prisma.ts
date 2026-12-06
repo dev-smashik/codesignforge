@@ -20,7 +20,9 @@ function createPrismaClient() {
   }
 
   return new PrismaClient({
-    adapter: new PrismaPg({ connectionString: connectionUrl.toString() }),
+    // Bound connection attempts so an unreachable pooler (pooled.db.prisma.io)
+    // fails fast instead of hanging a request on the pg default timeout.
+    adapter: new PrismaPg({ connectionString: connectionUrl.toString(), connectionTimeoutMillis: 5_000 }),
   });
 }
 

@@ -1,7 +1,19 @@
 import "server-only";
+import { cache } from "react";
 import { defaultSiteContent } from "@/lib/site-content";
 import type { SiteContent } from "@/lib/site-content";
 import { prisma } from "@/lib/prisma";
+
+// When the database is unreachable (e.g. "Can't reach database server at
+// pooled.db.prisma.io") every public page would otherwise pay the full
+// connection timeout and log a fresh Prisma error per request. Remember the
+// failure for a short cooldown and serve the default content immediately
+// until it expires, then retry the database.
+const DB_UNAVAILABLE_COOLDOWN_MS = 30_000;
+
+const globalForWebsiteContent = globalThis as unknown as {
+  websiteContentDbUnavailableUntil?: number;
+};
 
 function normalizePricingFooterLink(content: SiteContent): SiteContent {
   const normalizeGroups = (groups: SiteContent["footer"]["groups"]) => groups.map((group) => ({
@@ -19,9 +31,14 @@ function normalizePricingFooterLink(content: SiteContent): SiteContent {
   };
 }
 
-export async function getWebsiteContent(): Promise<SiteContent> {
+async function loadWebsiteContent(): Promise<SiteContent> {
+  if (Date.now() < (globalForWebsiteContent.websiteContentDbUnavailableUntil ?? 0)) {
+    return normalizePricingFooterLink(defaultSiteContent);
+  }
+
   try {
     const saved = await prisma.websiteContent.findUnique({ where: { id: "home" } });
+    globalForWebsiteContent.websiteContentDbUnavailableUntil = 0;
     if (saved?.content && typeof saved.content === "object" && !Array.isArray(saved.content)) {
       const merge = (base: unknown, override: unknown): unknown => {
         if (!base || typeof base !== "object" || Array.isArray(base) || !override || typeof override !== "object" || Array.isArray(override)) return override ?? base;
@@ -32,7 +49,16 @@ export async function getWebsiteContent(): Promise<SiteContent> {
       return normalizePricingFooterLink(merge(defaultSiteContent, saved.content) as SiteContent);
     }
   } catch (error) {
-    console.error("Could not load saved website content; using defaults.", error);
+    globalForWebsiteContent.websiteContentDbUnavailableUntil = Date.now() + DB_UNAVAILABLE_COOLDOWN_MS;
+    // Warn once with a concise message instead of console.error-ing the full
+    // Prisma error object: Next.js surfaces logged server errors as a
+    // dev-overlay error even though the fallback content renders fine.
+    const detail = error instanceof Error ? error.message.split("\n").find((line) => line.trim())?.trim() : undefined;
+    console.warn(`Could not load saved website content; using defaults.${detail ? ` (${detail})` : ""}`);
   }
   return normalizePricingFooterLink(defaultSiteContent);
 }
+
+// Dedupes the generateMetadata() + page calls within a single request so one
+// page load issues at most one database query.
+export const getWebsiteContent = cache(loadWebsiteContent);
