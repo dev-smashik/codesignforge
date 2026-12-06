@@ -635,8 +635,9 @@ export default function PrismWingCarousel() {
       float grain = (hash12(gl_FragCoord.xy) - 0.5) * (1.3 / 255.0);
 
       if (wing * uIntensity <= 0.001) {
-        vec3 baseCol = texture2D(uSharp, vUv).rgb;
-        gl_FragColor = vec4(clamp(baseCol + grain, 0.0, 1.0), 1.0);
+        vec4 sharpSample = texture2D(uSharp, vUv);
+        vec3 baseCol = sharpSample.rgb;
+        gl_FragColor = vec4(clamp(baseCol + grain, 0.0, 1.0), sharpSample.a);
         return;
       }
 
@@ -646,7 +647,7 @@ export default function PrismWingCarousel() {
       float cardField = clamp(max(aSharp, max(aMid * 1.15, aWide * 1.45)), 0.0, 1.0);
 
       if (cardField <= 0.002) {
-        gl_FragColor = vec4(clamp(cleanBg + grain, 0.0, 1.0), 1.0);
+        gl_FragColor = vec4(cleanBg, 0.0);
         return;
       }
 
@@ -701,7 +702,7 @@ export default function PrismWingCarousel() {
       vec3 blended = mix(opticalCol, cleanBg, clamp(outerDissolve * 0.84, 0.0, 0.94));
       vec3 finalCol = mix(cleanBg, blended, smoothstep(0.0, 0.18, refractedPresence));
 
-      gl_FragColor = vec4(clamp(finalCol + grain, 0.0, 1.0), 1.0);
+      gl_FragColor = vec4(clamp(finalCol + grain, 0.0, 1.0), refractedPresence);
     }
     `;
 
@@ -837,7 +838,7 @@ export default function PrismWingCarousel() {
       canvas.setAttribute('aria-hidden', 'true');
 
       const glOpts = {
-        alpha: false,
+        alpha: true,
         antialias: false,
         depth: false,
         stencil: false,
@@ -1660,7 +1661,7 @@ export default function PrismWingCarousel() {
 
   return (
     <div ref={__root} className="pw-export-host">
-      <div className="pw-frame" style={{ '--pw-width': '1280px', '--pw-height': '900px', '--pw-corner': '0px', '--pw-bg': '#08091d', '--pw-ink': '#f3f5ff', '--pw-muted': '#b4bde0' }}>
+      <div className="pw-frame" style={{ '--pw-width': '1280px', '--pw-height': '900px', '--pw-corner': '0px', '--pw-bg': 'transparent', '--pw-ink': '#f3f5ff', '--pw-muted': '#b4bde0' }}>
         <section className="pw-root" tabIndex="0" aria-roledescription="carousel" aria-label="Prism Wing Carousel" data-pw-dark="">
           <div className="pw-stage">
             <div className="pw-gl" aria-hidden="true"></div>

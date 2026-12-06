@@ -461,8 +461,8 @@ input {
 }
 
 /* Responsive Prism Wing Carousel replacing the former project card arc. */
-.portfolio { position:relative;height:auto;min-height:0;padding:100px 0 88px;overflow:hidden;background:#f8fafc;color:#1d1f2c;scroll-margin-top:100px;text-align:center; }
-.portfolio-prism-stage { position:relative;width:min(1280px,100%);height:min(900px,max(300px,calc((100vw - 48px)*.703125)));margin:109px auto 0;overflow:hidden;background:#08091d; }
+.portfolio { position:relative;height:auto;min-height:0;padding:100px 0 88px;overflow:hidden;background:transparent;color:#1d1f2c;scroll-margin-top:100px;text-align:center; }
+.portfolio-prism-stage { position:relative;width:min(1280px,100%);height:min(900px,max(300px,calc((100vw - 48px)*.703125)));margin:109px auto 0;overflow:hidden;background:transparent; }
 @media(max-width:760px) { .portfolio { padding:52px 0 40px; }.portfolio .section-heading h2 { width:calc(100% - 36px);font-size:32px;line-height:1.2;letter-spacing:-.96px; }.portfolio .section-heading p { width:calc(100% - 36px);margin:16px auto 0;font-size:14px;line-height:1.44; }.portfolio-prism-stage { width:100%;height:max(300px,calc((100vw - 36px)*.703125));margin-top:24px; } }
 
 /* Services overview: Figma layout, with the original project image and responsive accordion. */
