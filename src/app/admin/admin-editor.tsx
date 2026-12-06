@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import type { SiteContent } from "@/lib/site-content";
 import { defaultProjectOverview, projectOverviewFontOptions } from "@/lib/project-overview";
 import { getServiceDetailCopy, serviceSlug, type ServiceDetailCopy, type ServiceRecord } from "@/lib/service-detail-content";
@@ -13,7 +12,7 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
     { id: "hero", label: "Hero", path: ["hero"], group: "home" },
     { id: "trusted", label: "Trusted by", path: ["trusted"], group: "home" },
     { id: "intro", label: "Introduction", path: ["intro"], group: "home" },
-    { id: "portfolio", label: "Portfolio gallery", path: ["portfolio"], group: "home" },
+    { id: "portfolio", label: "Prism wing carousel", path: ["portfolio"], group: "home" },
     { id: "services", label: "Services", path: ["services"], group: "home" },
     { id: "process", label: "Project process", path: ["process"], group: "home" },
     { id: "cta", label: "CTA & socials", path: ["cta"], group: "home" },
@@ -135,6 +134,7 @@ function imageDimensionGuidance(path: (string | number)[]): string {
   if (value.includes("aboutpage.who") || value.includes("aboutpage.story")) return "Recommended upload: 1,600 px wide × 1,400 px high. The page crops it to the section’s image frame.";
   if (value.includes("heroimage")) return "Recommended upload: 2,560 px wide × 1,760 px high for the project overview cover.";
   if (value.includes("blocks") && value.includes("image")) return "Recommended upload: 2,560 px wide × 1,800 px high for a project story image.";
+  if (value.includes("portfolio") && value.includes("slides")) return "Recommended upload: 1,200 px wide × 1,500 px high (portrait 4:5, matching the carousel card ratio 0.8). Square images also work — the carousel crops the center to portrait, so keep the subject centered.";
   if (value.includes("projects") || value.includes("project.image")) return "Recommended upload: 1,264 px wide × 624 px high (about 2:1) for project listing cards.";
   if (value.includes("privacy") || value.includes("background")) return "Recommended upload: 1,920 px wide × 1,080 px high (16:9). For a page background, choose a subtle image.";
   if (value.includes("servicespage") && value.includes("overview")) return "Recommended upload: 1,200 px wide × 1,200 px high. The responsive service hero crops to its image frame.";
@@ -146,14 +146,38 @@ function imageDimensionGuidance(path: (string | number)[]): string {
   return "Recommended upload: 1,600 px wide × 900 px high (landscape, 16:9). The page may crop the image to fit its frame.";
 }
 
+function measureImageFile(file: File): Promise<string> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const img = new window.Image();
+    img.onload = () => {
+      const { naturalWidth: w, naturalHeight: h } = img;
+      URL.revokeObjectURL(url);
+      if (!w || !h) { resolve(""); return; }
+      let a = w, b = h;
+      while (b) { [a, b] = [b, a % b]; }
+      const ratio = a > 1 ? `${Math.round(w / a)}:${Math.round(h / a)}` : `${w}:${h}`;
+      resolve(`${w.toLocaleString()} px wide × ${h.toLocaleString()} px high (${ratio})`);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(""); };
+    img.src = url;
+  });
+}
+
 function ImageUpload({ src, onUploaded, onDeleted, guidance = "Recommended upload: 1,600 px wide × 900 px high (landscape, 16:9). The page may crop the image to fit its frame." }: { src: string; onUploaded: (src: string) => void; onDeleted: (src: string, deleted: boolean) => void; guidance?: string }) {
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState("");
   const [actualDimensions, setActualDimensions] = useState("");
+  const [selectedDimensions, setSelectedDimensions] = useState("");
   const upload = async (file?: File) => {
     if (!file) return;
     setActualDimensions("");
+    setSelectedDimensions("");
+    // Measure the chosen file first so its exact pixel size is visible
+    // immediately, before and while it uploads.
+    const measured = await measureImageFile(file);
+    if (measured) setSelectedDimensions(measured);
     const form = new FormData(); form.set("image", file);
     setUploading(true); setMessage("");
     try {
@@ -170,6 +194,7 @@ function ImageUpload({ src, onUploaded, onDeleted, guidance = "Recommended uploa
     if (!match) {
       onDeleted(src, false);
       setActualDimensions("");
+      setSelectedDimensions("");
       setMessage("Image removed from this field. Save changes to publish.");
       return;
     }
@@ -181,16 +206,18 @@ function ImageUpload({ src, onUploaded, onDeleted, guidance = "Recommended uploa
       if (!response.ok) throw new Error(result.error ?? "Could not delete the image.");
       onDeleted(src, true);
       setActualDimensions("");
+      setSelectedDimensions("");
       setMessage("Uploaded image deleted and removed from saved content.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not delete the image."); }
     finally { setDeleting(false); }
   };
+  // Plain <img> preview (not next/image) so the reported natural size is the original file's, not an optimized variant's.
   return <div className="mt-2 flex flex-wrap items-center gap-3">
-    {src && <Image src={src} alt="Current image preview" width={224} height={128} className="max-h-32 max-w-56 rounded-md border border-border object-contain" onLoad={(event) => {
+    {src && <img src={src} alt="Current image preview" className="max-h-32 max-w-56 rounded-md border border-border object-contain" onLoad={(event) => {
       const { naturalWidth, naturalHeight } = event.currentTarget;
       if (naturalWidth && naturalHeight) setActualDimensions(`${naturalWidth.toLocaleString()} px wide × ${naturalHeight.toLocaleString()} px high`);
     }} />}
-    <p className="basis-full text-xs font-normal leading-5 text-muted-foreground">{guidance}{actualDimensions && src && <><br />Current image: {actualDimensions}.</>}</p>
+    <p className="basis-full text-xs font-normal leading-5 text-muted-foreground">{guidance}{selectedDimensions && <><br /><span className="font-semibold text-foreground">Selected image: {selectedDimensions}.</span></>}{actualDimensions && src && <><br />Current image: {actualDimensions}.</>}</p>
     <label className="inline-flex cursor-pointer items-center rounded-md border border-border px-3 py-2 text-xs font-medium hover:bg-accent has-[input:disabled]:cursor-wait has-[input:disabled]:opacity-60">{uploading ? "Uploading…" : "Upload image"}<input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={uploading || deleting} onChange={(event) => { void upload(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} /></label>
     {src && <button type="button" disabled={uploading || deleting} onClick={remove} className="inline-flex items-center rounded-md border border-destructive/40 px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10 disabled:cursor-wait disabled:opacity-60">{deleting ? "Deleting…" : /^\/api\/media\/images\//i.test(src) ? "Delete image" : "Remove image"}</button>}
     {message && <span role="status" className={`text-xs ${message.includes("uploaded") || message.includes("deleted") || message.includes("removed") ? "text-emerald-600" : "text-destructive"}`}>{message}</span>}
@@ -264,6 +291,114 @@ function RichTextEditor({ value, onChange, label = "Rich text editor", variant =
       onBlur={(event) => onChange(event.currentTarget.innerHTML)}
       aria-label={label}
     />
+  </div>;
+}
+
+const prismSlideGuidance = "Recommended upload: 1,200 px wide × 1,500 px high (portrait 4:5, matching the carousel card ratio 0.8). Square images also work — the carousel crops the center to portrait, so keep the subject centered. JPG, PNG or WebP.";
+
+function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  const valid = /^#[0-9a-f]{6}$/i.test(value);
+  return <label className="block text-sm font-medium">{label}<span className="mt-1.5 flex items-center gap-2"><input aria-label={`${label} color picker`} type="color" value={valid ? value : "#e5e5e1"} onChange={(event) => onChange(event.target.value)} className="size-9 shrink-0 cursor-pointer rounded-md border border-input bg-background p-0.5" /><input aria-label={`${label} hex value`} className={inputClass} value={value} onChange={(event) => onChange(event.target.value)} placeholder="#e5e5e1" /></span><span className="mt-1 block text-xs font-normal text-muted-foreground">Backdrop {label === "Ground color" ? "behind" : "glow accent"}{label === "Ground color" ? " the card" : " tint"} — used while the photo loads and for the aura.</span></label>;
+}
+
+function PortfolioSlideCard({ slide, index, total, onChange, onMove, onDelete, onImageDeleted }: { slide: { [key: string]: JsonValue }; index: number; total: number; onChange: (patch: { [key: string]: JsonValue }) => void; onMove: (delta: number) => void; onDelete: () => void; onImageDeleted: (src: string) => void }) {
+  const [dimensions, setDimensions] = useState("");
+  const src = String(slide.src ?? "");
+  const title = String(slide.title ?? "") || "Untitled slide";
+  const set = (key: string, value: JsonValue) => onChange({ [key]: value });
+  return <details data-admin-slide className="group rounded-xl border border-border bg-card shadow-sm">
+    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 [&::-webkit-details-marker]:hidden md:px-5">
+      <span className="flex min-w-0 items-center gap-3">
+        {src ? <img src={src} alt="" className="h-16 w-12 shrink-0 rounded-md border border-border object-cover" onLoad={(event) => { const { naturalWidth: w, naturalHeight: h } = event.currentTarget; if (w && h) { let a = w, b = h; while (b) { [a, b] = [b, a % b]; } setDimensions(`${w.toLocaleString()} × ${h.toLocaleString()} px (${a > 1 ? `${Math.round(w / a)}:${Math.round(h / a)}` : "1:1"})`); } }} onError={() => setDimensions("Image could not be loaded")} /> : <span className="grid h-16 w-12 shrink-0 place-items-center rounded-md border border-dashed border-border text-xs font-semibold text-muted-foreground">{index + 1}</span>}
+        <span className="min-w-0">
+          <span className="block truncate font-semibold">{String(index + 1).padStart(2, "0")} · {title}</span>
+          <span className="mt-0.5 block truncate text-xs text-muted-foreground">{src ? (dimensions || "Loading size…") : "No image yet — expand to upload"} · {String(slide.tag ?? "")}</span>
+        </span>
+      </span>
+      <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition group-open:rotate-45">+</span>
+    </summary>
+    <div className="space-y-5 border-t border-border p-4 md:p-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground">This slide is card {index + 1} of {total} in the public carousel.</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" aria-label={`Move ${title} earlier`} disabled={index === 0} onClick={() => onMove(-1)} className="rounded-md border border-border px-2.5 py-1.5 text-sm hover:bg-accent disabled:opacity-40">↑ Earlier</button>
+          <button type="button" aria-label={`Move ${title} later`} disabled={index === total - 1} onClick={() => onMove(1)} className="rounded-md border border-border px-2.5 py-1.5 text-sm hover:bg-accent disabled:opacity-40">↓ Later</button>
+          <button type="button" onClick={onDelete} className="rounded-md border border-destructive/40 px-3 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10">Delete slide</button>
+        </div>
+      </header>
+      <div>
+        <p className="text-sm font-medium">Slide image</p>
+        <ImageUpload src={src} guidance={prismSlideGuidance} onUploaded={(nextSrc) => set("src", nextSrc)} onDeleted={(deletedSrc, deleted) => { if (deleted) onImageDeleted(deletedSrc); else set("src", ""); }} />
+      </div>
+      <label className="block text-sm font-medium">Image URL or path<input className={inputClass} value={src} onChange={(event) => set("src", event.target.value)} placeholder="/images/... or https://…" /></label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block text-sm font-medium">Caption title<input className={inputClass} value={String(slide.title ?? "")} onChange={(event) => set("title", event.target.value)} placeholder="e.g. Cobalt Visor" /></label>
+        <label className="block text-sm font-medium">Caption tag<input className={inputClass} value={String(slide.tag ?? "")} onChange={(event) => set("tag", event.target.value)} placeholder="e.g. 01 · Optical Portrait" /></label>
+        <label className="block text-sm font-medium">Image alt text<input className={inputClass} value={String(slide.alt ?? "")} onChange={(event) => set("alt", event.target.value)} placeholder="Describe the image for accessibility" /></label>
+        <label className="block text-sm font-medium">Study kind<select className={inputClass} value={String(slide.kind ?? "Generated Study")} onChange={(event) => set("kind", event.target.value)}><option value="Generated Study">Generated Study</option><option value="Editorial Graphic">Editorial Graphic</option></select></label>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <ColorField label="Ground color" value={String(slide.ground ?? "#e5e5e1")} onChange={(value) => set("ground", value)} />
+        <ColorField label="Accent color" value={String(slide.accent ?? "#244bff")} onChange={(value) => set("accent", value)} />
+      </div>
+      <label className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-2.5 text-sm"><span>Editorial crop<span className="mt-0.5 block text-xs font-normal text-muted-foreground">Use for graphics and typography artwork so the full design maps into the portrait card without distortion.</span></span><input type="checkbox" className="size-4 shrink-0 accent-primary" checked={Boolean(slide.isEditorial)} onChange={(event) => set("isEditorial", event.target.checked)} /></label>
+    </div>
+  </details>;
+}
+
+function PortfolioCarouselEditor({ value, path, onChange, onImageDeleted }: { value: JsonValue; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; onImageDeleted: (src: string) => void }) {
+  const data = isObject(value) ? value : {};
+  const rawSlides = Array.isArray(data.slides) ? data.slides : [];
+  const slides = rawSlides.map((slide) => isObject(slide) ? slide : { src: "", title: "", tag: "", kind: "Generated Study", ground: "#e5e5e1", accent: "#244bff", isEditorial: false, alt: "" });
+  const listRef = useRef<HTMLDivElement>(null);
+  const update = (key: string, nextValue: JsonValue) => onChange([...path, key], nextValue);
+  const updateSlide = (index: number, patch: { [key: string]: JsonValue }) => update("slides", slides.map((slide, slideIndex) => slideIndex === index ? { ...slide, ...patch } : slide));
+  const moveSlide = (index: number, delta: number) => {
+    const target = index + delta;
+    if (target < 0 || target >= slides.length) return;
+    const next = [...slides];
+    [next[index], next[target]] = [next[target], next[index]];
+    update("slides", next);
+  };
+  const deleteSlide = (index: number) => {
+    if (!window.confirm(`Delete slide ${index + 1} (“${String(slides[index]?.title ?? "Untitled slide")}”)? Save changes to publish the deletion.`)) return;
+    update("slides", slides.filter((_, slideIndex) => slideIndex !== index));
+  };
+  const addSlide = () => update("slides", [...slides, { src: "", title: "New slide", tag: `${String(slides.length + 1).padStart(2, "0")} · New caption`, kind: "Generated Study", ground: "#e5e5e1", accent: "#244bff", isEditorial: false, alt: "" }]);
+
+  return <div className="space-y-8">
+    <section className="space-y-4 rounded-lg border border-border p-4 md:p-5">
+      <div><h3 className="font-semibold">Section text</h3><p className="mt-1 text-xs text-muted-foreground">Shown above the carousel on the homepage.</p></div>
+      <div className="grid gap-4">
+        <label className="block text-sm font-medium">Heading<input className={inputClass} value={String(data.heading ?? "")} onChange={(event) => update("heading", event.target.value)} /></label>
+        <label className="block text-sm font-medium">Description<textarea className={`${inputClass} min-h-20 resize-y`} value={String(data.description ?? "")} onChange={(event) => update("description", event.target.value)} /></label>
+      </div>
+    </section>
+
+    <section className="space-y-4">
+      <div className="rounded-lg border border-primary/25 bg-primary/[0.04] p-4">
+        <h3 className="text-sm font-semibold">Image size guide for this carousel</h3>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-md bg-background px-3 py-2.5 text-xs leading-5"><span className="block text-sm font-semibold">1,200 × 1,500 px</span>Recommended upload — portrait 4:5, matching the 0.8 card ratio. Sharp on large screens.</div>
+          <div className="rounded-md bg-background px-3 py-2.5 text-xs leading-5"><span className="block text-sm font-semibold">800 × 1,000 px</span>Minimum for a crisp center card. Bigger is fine; the site stores and serves your file.</div>
+          <div className="rounded-md bg-background px-3 py-2.5 text-xs leading-5"><span className="block text-sm font-semibold">Square also works</span>e.g. 1,200 × 1,200 px — the carousel crops the center to portrait, so keep the subject centered.</div>
+        </div>
+        <p className="mt-3 text-xs leading-5 text-muted-foreground">When you choose a file, its exact width × height appears right away under the upload button — compare it with the guide above before saving. Each slide in the list also shows its current size next to the thumbnail. JPG, PNG or WebP.</p>
+      </div>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div><h3 className="font-semibold">Carousel slides ({slides.length})</h3><p className="mt-1 text-xs text-muted-foreground">Order here is the order on the homepage. Upload, replace or paste a path for each card, then edit its caption and colors.</p></div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => listRef.current?.querySelectorAll<HTMLDetailsElement>("details[data-admin-slide]").forEach((item) => { item.open = true; })} className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Expand all</button>
+          <button type="button" onClick={() => listRef.current?.querySelectorAll<HTMLDetailsElement>("details[data-admin-slide]").forEach((item) => { item.open = false; })} className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Collapse all</button>
+          <button type="button" onClick={addSlide} className="rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">Add slide</button>
+        </div>
+      </div>
+      <div ref={listRef} className="space-y-4">
+        {slides.map((slide, index) => <PortfolioSlideCard key={index} slide={slide} index={index} total={slides.length} onChange={(patch) => updateSlide(index, patch)} onMove={(delta) => moveSlide(index, delta)} onDelete={() => deleteSlide(index)} onImageDeleted={onImageDeleted} />)}
+      </div>
+      {!slides.length && <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No slides yet. Add a slide and upload its image (1,200 × 1,500 px portrait recommended).</div>}
+      <p className="text-xs leading-5 text-muted-foreground">Deleting a slide removes it from the carousel when you save. To also delete an uploaded file from the server, use “Delete image” inside that slide first. Click “Save changes” at the top to publish everything.</p>
+    </section>
   </div>;
 }
 
@@ -664,7 +799,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
     ? content.servicePage.services.items.filter(isObject).map((item) => ({ title: String(item.title ?? ""), description: String(item.description ?? ""), bullets: Array.isArray(item.bullets) ? item.bullets.filter((bullet): bullet is string => typeof bullet === "string") : [], imageSrc: String(item.imageSrc ?? ""), imageAlt: String(item.imageAlt ?? "") }))
     : [];
   const servicePreviewSlug = serviceItems[0] ? serviceSlug(serviceItems[0].title) : "";
-  const previewHref = activeSection.id === "termsConditions" ? "/terms-and-conditions" : activeSection.id === "bookingUrl" ? "/booking" : activeSection.group === "legal" ? "/privacy-policy" : activeSection.group === "serviceDetails" && servicePreviewSlug ? `/services/${servicePreviewSlug}` : activeSection.group === "servicesPage" ? "/services" : activeSection.group === "projectsPage" ? "/projects" : activeSection.group === "aboutPage" ? "/about" : "/home";
+  const previewHref = activeSection.id === "portfolio" ? "/home#projects" : activeSection.id === "termsConditions" ? "/terms-and-conditions" : activeSection.id === "bookingUrl" ? "/booking" : activeSection.group === "legal" ? "/privacy-policy" : activeSection.group === "serviceDetails" && servicePreviewSlug ? `/services/${servicePreviewSlug}` : activeSection.group === "servicesPage" ? "/services" : activeSection.group === "projectsPage" ? "/projects" : activeSection.group === "aboutPage" ? "/about" : "/home";
 
   return <div className="min-h-screen bg-background text-foreground">
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur md:px-8">
@@ -706,7 +841,9 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
           </div>}
           <div className="space-y-5">{activeSection.id === "projectsPage.gallery"
             ? <ProjectPageEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
-            : activeSection.id === "servicePage.details"
+            : activeSection.id === "portfolio"
+              ? <PortfolioCarouselEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
+              : activeSection.id === "servicePage.details"
               ? <ServiceDetailsEditor value={activeValue ?? {}} services={serviceItems} path={activeSection.path} onChange={updateAtPath} />
               : activeSection.id !== "privacyPolicy" && activeSection.id !== "termsConditions" && activeSection.id !== "bookingUrl" && activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload onImageDeleted={clearDeletedImageReferences} />}</div>
         </section>}

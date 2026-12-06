@@ -52,7 +52,11 @@ const CSS = `
 }
 `;
 
-export default function PrismWingCarousel() {
+/**
+ * @param {{ slides?: Array<{ src: string, title: string, tag: string, kind: string, ground: string, accent: string, isEditorial: boolean }> }} [props]
+ * Admin-managed slides (site content → portfolio.slides); falls back to the built-in artwork when omitted.
+ */
+export default function PrismWingCarousel({ slides: slidesProp } = {}) {
   const __root = useRef(null);
 
   useLayoutEffect(() => {
@@ -1545,7 +1549,7 @@ export default function PrismWingCarousel() {
 
     const root = __q('.pw-root');
     const carousel = buildPrismWingCarousel(root, {
-      "slides": [
+      "slides": Array.isArray(slidesProp) && slidesProp.length ? slidesProp : [
         {
           "src": "/images/tools/prism-edge-slider/visor-cobalto-v20261029.webp",
           "title": "Cobalt Visor",
@@ -1656,6 +1660,7 @@ export default function PrismWingCarousel() {
       "preview": false
     });
     return () => carousel.destroy();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the carousel engine is built once on mount from the initial slides
   }, []);
 
   return (
