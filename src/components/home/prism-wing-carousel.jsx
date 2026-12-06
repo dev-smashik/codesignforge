@@ -579,12 +579,24 @@ export default function PrismWingCarousel() {
     uniform float uMotion;
     uniform vec2 uPointer;
     uniform vec2 uResolution;
+    uniform vec2 uCenterHalfSize;
+    uniform float uCenterCorner;
+    uniform float uCornerBleed;
     uniform float uIsLight;
 
     float hash12(vec2 p) {
       vec3 p3 = fract(vec3(p.xyx) * 0.1031);
       p3 += dot(p3, p3.yzx + 33.33);
       return fract((p3.x + p3.y) * p3.z);
+    }
+
+    float centerCardCornerGap(vec2 uv) {
+      vec2 p = (uv - vec2(0.5)) * vec2(uAspect, 1.0);
+      vec2 q = abs(p) - uCenterHalfSize + vec2(uCenterCorner);
+      float distanceToCard = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uCenterCorner;
+      float inBounds = step(abs(p.x), uCenterHalfSize.x + uCornerBleed) * step(abs(p.y), uCenterHalfSize.y + uCornerBleed);
+      float nearCorner = step(uCenterHalfSize.x - uCenterCorner - uCornerBleed, abs(p.x)) * step(uCenterHalfSize.y - uCenterCorner - uCornerBleed, abs(p.y));
+      return inBounds * nearCorner * smoothstep(-1.2 / uResolution.y, 1.2 / uResolution.y, distanceToCard);
     }
 
     vec3 computePureBackdrop(vec2 uv) {
@@ -637,7 +649,8 @@ export default function PrismWingCarousel() {
       if (wing * uIntensity <= 0.001) {
         vec4 sharpSample = texture2D(uSharp, vUv);
         vec3 baseCol = sharpSample.rgb;
-        gl_FragColor = vec4(clamp(baseCol + grain, 0.0, 1.0), sharpSample.a);
+        float cornerSafeAlpha = sharpSample.a * (1.0 - centerCardCornerGap(vUv));
+        gl_FragColor = vec4(clamp(baseCol + grain, 0.0, 1.0), cornerSafeAlpha);
         return;
       }
 
@@ -702,7 +715,8 @@ export default function PrismWingCarousel() {
       vec3 blended = mix(opticalCol, cleanBg, clamp(outerDissolve * 0.84, 0.0, 0.94));
       vec3 finalCol = mix(cleanBg, blended, smoothstep(0.0, 0.18, refractedPresence));
 
-      gl_FragColor = vec4(clamp(finalCol + grain, 0.0, 1.0), refractedPresence);
+      float cornerSafePresence = refractedPresence * (1.0 - centerCardCornerGap(vUv));
+      gl_FragColor = vec4(clamp(finalCol + grain, 0.0, 1.0), cornerSafePresence);
     }
     `;
 
@@ -1152,7 +1166,7 @@ export default function PrismWingCarousel() {
           gl.uniform2f(gl.getUniformLocation(progCard, 'uQuadSize'), shadowQuadW, shadowQuadH);
           gl.uniform2f(gl.getUniformLocation(progCard, 'uCardSize'), pose.w, pose.h);
           gl.uniform1f(gl.getUniformLocation(progCard, 'uRadius'), cornerRadius);
-          gl.uniform1f(gl.getUniformLocation(progCard, 'uOpacity'), pose.opacity * (isLight > 0.499999 ? 0.17 : 0.480001));
+          gl.uniform1f(gl.getUniformLocation(progCard, 'uOpacity'), cfg.showCardShadow === false ? 0.0 : pose.opacity * (isLight > 0.499999 ? 0.17 : 0.480001));
           gl.uniform1f(gl.getUniformLocation(progCard, 'uIsShadow'), 0.99999);
           gl.uniform1f(gl.getUniformLocation(progCard, 'uIsRim'), 0.0);
           gl.uniform1f(gl.getUniformLocation(progCard, 'uShadowSoftness'), idealCardH * 0.0949999);
@@ -1180,7 +1194,7 @@ export default function PrismWingCarousel() {
           gl.uniform1f(gl.getUniformLocation(progCard, 'uIsRim'), 0.0);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-          if (Math.abs(pose.rotY) > 0.05 && pose.rimW > 0.000500001) {
+          if (cfg.showCardRim !== false && Math.abs(pose.rotY) > 0.05 && pose.rimW > 0.000500001) {
             const edgeSign = pose.rotY < 0 ? 1 : -1;
             const cosY = Math.cos(pose.rotY);
             const sinY = Math.sin(pose.rotY);
@@ -1212,6 +1226,7 @@ export default function PrismWingCarousel() {
         bindQuad(progComp, fsQuadBuf);
 
         const heroProjectedHalfW = (idealCardW * 0.499999) / halfViewW;
+        const heroProjectedHalfH = (idealCardH * 0.499999) / halfViewH;
         const outerWingSpan = cfg.wingSpread + 0.499999 * (cfg.wingSpread / 0.76) + 0.459999;
         const stackProjectedOuterW = Math.min(0.959999, (idealCardW * outerWingSpan) / halfViewW);
         const motionNorm = Math.min(1.00001, Math.abs(velocity) * 0.350001);
@@ -1244,6 +1259,9 @@ export default function PrismWingCarousel() {
         gl.uniform1f(gl.getUniformLocation(progComp, 'uMotion'), motionNorm);
         gl.uniform2f(gl.getUniformLocation(progComp, 'uPointer'), smoothPointer[0], smoothPointer[1]);
         gl.uniform2f(gl.getUniformLocation(progComp, 'uResolution'), width, height);
+        gl.uniform2f(gl.getUniformLocation(progComp, 'uCenterHalfSize'), heroProjectedHalfW * 0.499999 * aspect, heroProjectedHalfH * 0.499999);
+        gl.uniform1f(gl.getUniformLocation(progComp, 'uCenterCorner'), cornerRadius / (2.0 * halfViewH));
+        gl.uniform1f(gl.getUniformLocation(progComp, 'uCornerBleed'), 0.05);
         gl.uniform1f(gl.getUniformLocation(progComp, 'uIsLight'), isLight);
 
         gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -1648,6 +1666,8 @@ export default function PrismWingCarousel() {
       "wingSpread": 0.76,
       "cardRadius": 0.056,
       "showChrome": true,
+      "showCardRim": false,
+      "showCardShadow": false,
       "autoplay": true,
       "interval": 1.6,
       "wheel": false,
