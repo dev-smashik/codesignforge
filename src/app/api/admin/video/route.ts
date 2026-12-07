@@ -2,17 +2,9 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { isAdminSessionValid } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
+import { MAX_VIDEO_BYTES, safeVideoFileName, videoTypeFromSignature } from "@/lib/video-upload";
 
 export const runtime = "nodejs";
-
-const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
-
-function videoTypeFromSignature(bytes: Uint8Array) {
-  if (bytes.length >= 12 && String.fromCharCode(...bytes.slice(4, 8)) === "ftyp") return "video/mp4";
-  if (bytes.length >= 4 && bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) return "video/webm";
-  if (bytes.length >= 4 && String.fromCharCode(...bytes.slice(0, 4)) === "OggS") return "video/ogg";
-  return null;
-}
 
 export async function POST(request: Request) {
   if (!(await isAdminSessionValid())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -31,7 +23,7 @@ export async function POST(request: Request) {
   if (!mimeType) return NextResponse.json({ error: "Use an MP4, WebM, or Ogg video file." }, { status: 415 });
 
   const id = randomUUID();
-  const fileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120) || `intro-video.${mimeType.split("/")[1]}`;
+  const fileName = safeVideoFileName(file.name, mimeType);
   try {
     await prisma.videoAsset.create({ data: { id, fileName, mimeType, data: bytes } });
     return NextResponse.json({ src: `/api/media/videos/${id}`, fileName, size: file.size });

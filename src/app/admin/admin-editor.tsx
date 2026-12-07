@@ -75,20 +75,67 @@ const cardClass = "rounded-xl border border-border bg-card text-card-foreground 
 function titleFor(key: string) { return key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]/g, " ").replace(/^./, (s) => s.toUpperCase()); }
 function isObject(value: JsonValue): value is { [key: string]: JsonValue } { return Boolean(value) && typeof value === "object" && !Array.isArray(value); }
 
+// Reads an API response that may not be JSON: proxies and hosting layers answer
+// oversized uploads with a plain-text "Request Entity Too Large" page, and calling
+// response.json() on that used to surface as "Unexpected token 'R' ... is not valid JSON".
+async function readApiPayload(response: Response): Promise<{ [key: string]: unknown }> {
+  const text = await response.text();
+  try {
+    const parsed: unknown = JSON.parse(text);
+    return parsed && typeof parsed === "object" ? parsed as { [key: string]: unknown } : { value: parsed };
+  } catch {
+    const detail = text.trim().replace(/\s+/g, " ").slice(0, 200);
+    return { error: `Request failed (HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""})${detail ? `: ${detail}` : "."}` };
+  }
+}
+function payloadError(payload: { [key: string]: unknown }, fallback: string) {
+  return typeof payload.error === "string" ? payload.error : fallback;
+}
+
+const MAX_VIDEO_MB = 50;
+// Keep each request under the 1 MB body limit common to hosting proxies.
+const VIDEO_CHUNK_BYTES = 512 * 1024;
+const VIDEO_SINGLE_REQUEST_LIMIT = 900 * 1024;
+
 function VideoUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: (src: string) => void; onDeleted: () => void }) {
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState("");
   const upload = async (file?: File) => {
     if (!file) return;
-    const form = new FormData(); form.set("video", file);
     setUploading(true); setMessage("");
     try {
-      const response = await fetch("/api/admin/video", { method: "POST", body: form });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error ?? "Upload failed.");
-      onUploaded(result.src);
-      setMessage(`${result.fileName} uploaded. Save changes to publish it.`);
+      if (file.size > MAX_VIDEO_MB * 1024 * 1024) throw new Error(`Video must be ${MAX_VIDEO_MB} MB or smaller.`);
+      let result: { [key: string]: unknown };
+      if (file.size <= VIDEO_SINGLE_REQUEST_LIMIT) {
+        const form = new FormData(); form.set("video", file);
+        const response = await fetch("/api/admin/video", { method: "POST", body: form });
+        result = await readApiPayload(response);
+        if (!response.ok) throw new Error(payloadError(result, "Upload failed."));
+      } else {
+        const uploadId = crypto.randomUUID();
+        const total = Math.ceil(file.size / VIDEO_CHUNK_BYTES);
+        result = {};
+        try {
+          for (let index = 0; index < total; index += 1) {
+            const chunkForm = new FormData();
+            chunkForm.set("uploadId", uploadId);
+            chunkForm.set("index", String(index));
+            chunkForm.set("total", String(total));
+            chunkForm.set("fileName", file.name);
+            chunkForm.set("chunk", file.slice(index * VIDEO_CHUNK_BYTES, Math.min(file.size, (index + 1) * VIDEO_CHUNK_BYTES)), file.name);
+            const response = await fetch("/api/admin/video/chunk", { method: "POST", body: chunkForm });
+            result = await readApiPayload(response);
+            if (!response.ok) throw new Error(payloadError(result, "Upload failed."));
+            setMessage(`Uploading ${file.name}… ${Math.round(((index + 1) / total) * 100)}%`);
+          }
+        } catch (error) {
+          void fetch(`/api/admin/video/chunk?uploadId=${uploadId}`, { method: "DELETE" }).catch(() => {});
+          throw error;
+        }
+      }
+      onUploaded(String(result.src ?? ""));
+      setMessage(`${String(result.fileName ?? file.name)} uploaded. Save changes to publish it.`);
     } catch (error) { setMessage(error instanceof Error ? error.message : "Upload failed."); }
     finally { setUploading(false); }
   };
@@ -103,8 +150,8 @@ function VideoUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: 
     setDeleting(true); setMessage("");
     try {
       const response = await fetch(`/api/admin/video/${match[1]}`, { method: "DELETE" });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error ?? "Could not delete the video.");
+      const result = await readApiPayload(response);
+      if (!response.ok) throw new Error(payloadError(result, "Could not delete the video."));
       onDeleted();
       setMessage(result.unpublished ? "Video deleted and removed from the homepage." : "Uploaded video deleted.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not delete the video."); }
@@ -116,7 +163,7 @@ function VideoUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: 
       <label className="inline-flex cursor-pointer items-center rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 has-[input:disabled]:cursor-wait has-[input:disabled]:opacity-60">{uploading ? "Uploading…" : "Choose video"}<input className="sr-only" type="file" accept="video/mp4,video/webm,video/ogg,.mp4,.webm,.ogg" disabled={uploading || deleting} onChange={(event) => { void upload(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} /></label>
       {src && <button type="button" disabled={uploading || deleting} onClick={remove} className="inline-flex items-center rounded-md border border-destructive/40 px-3 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 disabled:cursor-wait disabled:opacity-60">{deleting ? "Deleting…" : "Delete video"}</button>}
     </div>
-    {message && <p role="status" className={`text-sm ${message.includes("uploaded") || message.includes("deleted") || message.includes("removed") ? "text-emerald-600" : "text-destructive"}`}>{message}</p>}
+    {message && <p role="status" className={`text-sm ${message.includes("uploaded") || message.includes("deleted") || message.includes("removed") ? "text-emerald-600" : message.startsWith("Uploading") ? "text-muted-foreground" : "text-destructive"}`}>{message}</p>}
     {src && <div><p className="mb-2 text-xs font-medium text-muted-foreground">Current selection preview</p><video className="max-h-72 w-full rounded-lg bg-black" src={src} controls playsInline preload="metadata" /></div>}
   </section>;
 }
@@ -182,10 +229,10 @@ function ImageUpload({ src, onUploaded, onDeleted, guidance = "Recommended uploa
     setUploading(true); setMessage("");
     try {
       const response = await fetch("/api/admin/image", { method: "POST", body: form });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error ?? "Image upload failed.");
-      onUploaded(result.src);
-      setMessage(`${result.fileName} uploaded. Save changes to publish it.`);
+      const result = await readApiPayload(response);
+      if (!response.ok) throw new Error(payloadError(result, "Image upload failed."));
+      onUploaded(String(result.src ?? ""));
+      setMessage(`${String(result.fileName ?? file.name)} uploaded. Save changes to publish it.`);
     } catch (error) { setMessage(error instanceof Error ? error.message : "Image upload failed."); }
     finally { setUploading(false); }
   };
@@ -202,8 +249,8 @@ function ImageUpload({ src, onUploaded, onDeleted, guidance = "Recommended uploa
     setDeleting(true); setMessage("");
     try {
       const response = await fetch(`/api/admin/image/${match[1]}`, { method: "DELETE" });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error ?? "Could not delete the image.");
+      const result = await readApiPayload(response);
+      if (!response.ok) throw new Error(payloadError(result, "Could not delete the image."));
       onDeleted(src, true);
       setActualDimensions("");
       setSelectedDimensions("");
@@ -242,8 +289,8 @@ function RichTextEditor({ value, onChange, label = "Rich text editor", variant =
     const form = new FormData(); form.set("image", file);
     try {
       const response = await fetch("/api/admin/image", { method: "POST", body: form });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error ?? "Image upload failed.");
+      const result = await readApiPayload(response);
+      if (!response.ok) throw new Error(payloadError(result, "Image upload failed."));
       const editor = editorRef.current;
       if (!editor) throw new Error("The text editor is no longer available.");
       editor.focus();
@@ -255,7 +302,7 @@ function RichTextEditor({ value, onChange, label = "Rich text editor", variant =
       const safeSrc = String(result.src).replaceAll("&", "&amp;").replaceAll('"', "&quot;");
       document.execCommand("insertHTML", false, `<img src="${safeSrc}" alt="${file.name.replace(/[<>"&]/g, " ")}" style="max-width:100%;height:auto">`);
       onChange(editor.innerHTML);
-      setImageStatus(`${result.fileName} inserted. Save changes to publish it.`);
+      setImageStatus(`${String(result.fileName ?? file.name)} inserted. Save changes to publish it.`);
     } catch (error) {
       setImageStatus(error instanceof Error ? error.message : "Image upload failed.");
     }
