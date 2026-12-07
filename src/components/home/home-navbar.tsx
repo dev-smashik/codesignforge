@@ -2,20 +2,32 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { AnimatedLightStroke } from "@/components/home/animated-light-stroke";
 import { useSiteContent } from "@/components/home/site-content-provider";
+import ShinyButton from "@/components/ui/shiny-button";
 
 function TalkButton({ label, onClick }: { label: string; onClick?: () => void }) {
   return (
-    <a
-      className="nav-talk-button"
+    <ShinyButton
+      className="nav-shiny-cta"
       href="/booking"
+      label={label}
       onClick={onClick}
-    >
-      <span>{label}</span>
-      <AnimatedLightStroke />
-      <Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
-    </a>
+      cornerRadius={8}
+      fillColor="#000000"
+      labelColor="#ffffff"
+      accentColor="#f27f24"
+      accentSoftColor="#ffdca6"
+      arcWidth={6}
+      sweepDuration={3.2}
+      style={{
+        width: "var(--talk-w, 133px)",
+        height: "var(--talk-h, 48px)",
+        padding: 0,
+        fontSize: "var(--talk-fs, 16px)",
+        lineHeight: "28px",
+        fontFamily: "var(--font-bricolage), sans-serif",
+      }}
+    />
   );
 }
 

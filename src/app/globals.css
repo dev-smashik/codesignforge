@@ -381,6 +381,9 @@ input {
 .nav-talk-button:hover::before,.nav-talk-button:focus-visible::before { opacity:0; }
 .nav-talk-button:hover::after,.nav-talk-button:focus-visible::after { opacity:1; }
 .nav-talk-button:focus-visible { outline:2px solid #ffdda6;outline-offset:3px; }
+.nav-shiny-cta { display:inline-flex;align-items:center;justify-content:center;flex:none; }
+.nav-shiny-cta:focus-visible { outline:2px solid #ffdda6;outline-offset:3px; }
+@media(max-width:760px) { .home-nav .nav-shiny-cta { --talk-w:112px; --talk-h:42px; --talk-fs:12px; } .home-nav .nav-mobile-cta .nav-shiny-cta { --talk-w:100%; --talk-h:46px; --talk-fs:14px; } }
 .nav-mobile-cta,.nav-menu-toggle { display:none; }
 .home-nav.is-compact { display:grid;grid-template-columns:48px max-content 133px;column-gap:4px;width:max-content;max-width:calc(100% - 24px);height:52px;margin:0 auto;padding:2px;overflow:hidden;border:0;border-radius:10px;background:rgba(0,0,0,.9);backdrop-filter:blur(24px);box-shadow:none; }
 .home-nav.is-compact .wordmark { width:48px;height:48px;justify-content:center;gap:0;border-radius:8px;background:rgba(255,255,255,.05);backdrop-filter:blur(2px); }
