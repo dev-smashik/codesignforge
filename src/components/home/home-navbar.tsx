@@ -22,7 +22,7 @@ function TalkButton({ label, onClick }: { label: string; onClick?: () => void })
       style={{
         width: "var(--talk-w, 133px)",
         height: "var(--talk-h, 48px)",
-        padding: 0,
+        padding: "var(--talk-pad, 0px)",
         fontSize: "var(--talk-fs, 16px)",
         lineHeight: "28px",
         fontFamily: "var(--font-bricolage), sans-serif",
