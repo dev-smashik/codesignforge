@@ -256,7 +256,7 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
 
       return {
         x: dir * xMulCanon * cardW + 0,
-        y: 0,
+        y: (cfg.liftY || 0),
         z: zCanon + 0,
         rotY: finalRotY + 0,
         rotX: rotX + 0,
@@ -1092,6 +1092,10 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
         const cornerRadius = Math.min(idealCardW, idealCardH) * cfg.cardRadius;
 
         const proj = mat4Perspective(fovRad, aspect, 0.2, 20.0001);
+        // The stage keeps a 16:9 box while the cards sit centered in it, leaving a
+        // large gap under the section heading on desktop; lift the fan on wide stages
+        // only (compact phone stages already fill the height).
+        const liftY = halfViewH * 0.23 * smoothstepJS(1.45, 1.78, aspect);
 
         const visible = [];
         for (let i = 0; i < slideRecords.length; i++) {
@@ -1102,7 +1106,8 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
               wingTilt: cfg.wingTilt,
               travelDir,
               reducedMotion: reducedMotion && !cfg.preview,
-              pointer: smoothPointer
+              pointer: smoothPointer,
+              liftY
             });
             if (pose.opacity > 0.00499999) {
               visible.push({ slide: slideRecords[i], index: i, d, pose });
