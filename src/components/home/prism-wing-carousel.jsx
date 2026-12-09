@@ -1679,17 +1679,6 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
             <div className="pw-gl" aria-hidden="true"></div>
             <div className="pw-fallback" aria-hidden="true"></div>
           </div>
-          <footer className="pw-hud">
-            <div className="pw-meta" aria-hidden="true">
-              <strong className="pw-meta__title">
-                Card 01
-              </strong>
-              <span className="pw-meta__dot"></span>
-              <span className="pw-meta__tag">
-                01 · Custom Artwork
-              </span>
-            </div>
-          </footer>
           <p className="pw-live" role="status" aria-live="polite"></p>
         </section>
       </div>

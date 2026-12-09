@@ -465,8 +465,10 @@ input {
 
 /* Responsive Prism Wing Carousel replacing the former project card arc. */
 .portfolio { position:relative;height:auto;min-height:0;padding:100px 0 88px;overflow:hidden;background:#ffffff;color:#1d1f2c;scroll-margin-top:100px;text-align:center; }
-.portfolio-prism-stage { position:relative;width:min(1920px,100%);aspect-ratio:1920/1080;margin:28px auto 0;overflow:hidden;background:#ffffff; }
-@media(max-width:760px) { .portfolio { padding:52px 0 40px; }.portfolio .section-heading h2 { width:calc(100% - 36px);font-size:32px;line-height:1.2;letter-spacing:-.96px; }.portfolio .section-heading p { width:calc(100% - 36px);margin:16px auto 0;font-size:14px;line-height:1.44; }.portfolio-prism-stage { width:100%;min-height:300px;margin-top:24px; } }
+.portfolio-prism-stage { position:relative;width:min(1920px,100%);aspect-ratio:1920/840;margin:28px auto 0;overflow:hidden;background:#ffffff; }
+/* Clip the empty lower band of the 16:9 carousel canvas without shrinking its cards. */
+.portfolio-prism-stage>.pw-export-host { height:calc(100% * 1080 / 840); }
+@media(max-width:760px) { .portfolio { padding:52px 0 40px; }.portfolio .section-heading h2 { width:calc(100% - 36px);font-size:32px;line-height:1.2;letter-spacing:-.96px; }.portfolio .section-heading p { width:calc(100% - 36px);margin:16px auto 0;font-size:14px;line-height:1.44; }.portfolio-prism-stage { width:100%;min-height:300px;margin-top:24px;aspect-ratio:1920/1080; }.portfolio-prism-stage>.pw-export-host { height:100%; } }
 
 /* Services overview: Figma layout, with the original project image and responsive accordion. */
 .services-section { padding:100px 24px; background:#0b0b0b; color:#fff; }
