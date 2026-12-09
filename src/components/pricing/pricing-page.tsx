@@ -107,7 +107,7 @@ function PricingHero() {
       <div className="pricing-statistics" aria-label="Company statistics">
         <div><strong>Since 2026</strong><span>Founded</span></div><i />
         <div><strong>10+</strong><span>Product Launched</span></div><i />
-        <div><strong>4.9/5</strong><span>Average Client Rating</span></div><i />
+        <div><strong>4.8/5</strong><span>Average Client Rating</span></div><i />
         <div><strong>6+</strong><span>Countries our clients ship from</span></div>
       </div>
     </div>
