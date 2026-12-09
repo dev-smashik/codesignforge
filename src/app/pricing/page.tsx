@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: "Pricing | CoDesign Forge",
+    title: "Pricing | Codesign Forge",
     description: "Explore clear monthly and yearly pricing for product design and development support.",
   };
 }

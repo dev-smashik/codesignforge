@@ -11,8 +11,8 @@ type PageProps = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const [{ slug }, content] = await Promise.all([params, getWebsiteContent()]);
   const project = content.projectsPage.items.find((item) => item.id === slug || (item as OverviewProject).slug === slug);
-  if (!project) return { title: "Project Not Found | CoDesign Forge" };
-  return { title: `${project.title} | CoDesign Forge`, description: project.description.replace(/<[^>]*>/g, " ").trim() };
+  if (!project) return { title: "Project Not Found | Codesign Forge" };
+  return { title: `${project.title} | Codesign Forge`, description: project.description.replace(/<[^>]*>/g, " ").trim() };
 }
 
 export default async function Page({ params }: PageProps) {

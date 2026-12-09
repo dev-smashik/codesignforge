@@ -30,11 +30,11 @@ const playfair = Playfair_Display({
 
 
 export const metadata: Metadata = {
-  title: "CoDesign Forge | Digital Product Design & Engineering",
+  title: "Codesign Forge | Digital Product Design & Engineering",
   description:
-    "CoDesign Forge partners with ambitious businesses to design, engineer, and scale digital products that drive business growth.",
+    "Codesign Forge partners with ambitious businesses to design, engineer, and scale digital products that drive business growth.",
   openGraph: {
-    title: "CoDesign Forge | Digital Product Design & Engineering",
+    title: "Codesign Forge | Digital Product Design & Engineering",
     description:
       "Strategic product design, modern engineering, and AI powered solutions for ambitious businesses.",
     type: "website",

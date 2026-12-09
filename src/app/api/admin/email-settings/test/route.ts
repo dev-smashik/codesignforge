@@ -13,8 +13,8 @@ export async function POST() {
 
     await sendSmtpMail(settings, {
       to: settings.username,
-      subject: "CoDesign Forge SMTP test",
-      text: "SMTP delivery is configured for the CoDesign Forge website contact form.",
+      subject: "Codesign Forge SMTP test",
+      text: "SMTP delivery is configured for Codesign Forge website contact form.",
     });
     return NextResponse.json({ ok: true, message: `Test email accepted by SMTP for ${settings.username}.` }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {

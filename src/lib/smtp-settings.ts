@@ -129,7 +129,7 @@ export async function sendSmtpMail(settings: SmtpSettings, message: SendMailOpti
     socketTimeout: 20_000,
   });
   try {
-    return await transporter.sendMail({ from: { name: "CoDesign Forge", address: settings.fromAddress }, ...message });
+    return await transporter.sendMail({ from: { name: "Codesign Forge", address: settings.fromAddress }, ...message });
   } finally {
     transporter.close();
   }

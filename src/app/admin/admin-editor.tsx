@@ -918,7 +918,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
 
   return <div className="min-h-screen bg-background text-foreground">
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur md:px-8">
-      <div className="flex items-center gap-3"><div className="grid size-9 place-items-center rounded-lg bg-primary font-bold text-primary-foreground">CF</div><div><p className="text-sm font-semibold">CoDesign Forge</p><p className="text-xs text-muted-foreground">Website content</p></div></div>
+      <div className="flex items-center gap-3"><div className="grid size-9 place-items-center rounded-lg bg-primary font-bold text-primary-foreground">CF</div><div><p className="text-sm font-semibold">Codesign Forge</p><p className="text-xs text-muted-foreground">Website content</p></div></div>
       <div className="flex items-center gap-2"><a className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" href={previewHref} target="_blank" rel="noreferrer">Preview site ↗</a><button className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" onClick={logout}>Sign out</button></div>
     </header>
     <div className="mx-auto grid max-w-[1440px] gap-6 p-4 md:grid-cols-[240px_minmax(0,1fr)] md:p-8">

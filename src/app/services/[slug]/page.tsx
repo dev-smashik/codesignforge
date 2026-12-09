@@ -11,9 +11,9 @@ type PageProps = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const [{ slug }, content] = await Promise.all([params, getWebsiteContent()]);
   const service = findServiceBySlug(content, slug);
-  if (!service) return { title: "Service Not Found | CoDesign Forge" };
+  if (!service) return { title: "Service Not Found | Codesign Forge" };
   const details = getServiceDetailCopy(service, content.serviceDetails.overrides[serviceSlug(service.title)]);
-  return { title: `${service.title} | CoDesign Forge`, description: details.heroDescription };
+  return { title: `${service.title} | Codesign Forge`, description: details.heroDescription };
 }
 
 export default async function Page({ params }: PageProps) {

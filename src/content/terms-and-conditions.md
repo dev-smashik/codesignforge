@@ -23,7 +23,7 @@ Please read these terms carefully before using our website or engaging our servi
 
 ## 1. Acceptance of Terms
 
-By accessing or using the Codesign Forge website or engaging any of our services, you agree to these Terms & Conditions and any additional terms applicable to the services you purchase.
+By accessing or using Codesign Forge website or engaging any of our services, you agree to these Terms & Conditions and any additional terms applicable to the services you purchase.
 
 If you are accessing our services or entering into an agreement on behalf of a company, organization, or other legal entity, you confirm that you have the authority to represent and bind that entity to these terms.
 
@@ -425,7 +425,7 @@ Where ongoing support is agreed, its scope, availability, response times, fees, 
 
 ## 15. Website Use & Acceptable Conduct
 
-You may access and use the Codesign Forge website for lawful, personal, informational, and legitimate business purposes.
+You may access and use Codesign Forge website for lawful, personal, informational, and legitimate business purposes.
 
 When using our website, you agree not to:
 

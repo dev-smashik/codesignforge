@@ -5,7 +5,7 @@ import { getWebsiteContent } from "@/lib/website-content";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Redirecting to Cal.com | CoDesign Forge",
+  title: "Redirecting to Cal.com | Codesign Forge",
 };
 
 export default async function Page() {

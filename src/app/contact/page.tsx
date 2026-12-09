@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getWebsiteContent();
   return {
-    title: "Contact Us | CoDesign Forge",
+    title: "Contact Us | Codesign Forge",
     description: content.contact.description,
   };
 }

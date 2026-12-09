@@ -9,8 +9,8 @@ import { getWebsiteContent } from "@/lib/website-content";
 import { privacyMarkdownToHtml } from "@/lib/privacy-policy";
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions | CoDesign Forge",
-  description: "Read the terms that govern the use of the CoDesign Forge website and services.",
+  title: "Terms & Conditions | Codesign Forge",
+  description: "Read the terms that govern the use of Codesign Forge website and services.",
 };
 
 export default async function TermsAndConditionsPage() {

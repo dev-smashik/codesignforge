@@ -63,7 +63,7 @@ export function HomeNavbar({ page = "home" }: { page?: "home" | "services" | "pr
   return (
     <header className={`home-nav-shell${page !== "home" ? " service-nav-shell" : ""}${mobileHidden ? " is-hidden-mobile" : ""}`}>
       <div className={`home-nav${page !== "home" ? " service-nav" : ""}${page === "contact" ? " contact-nav" : ""}${page === "service-detail" ? " service-detail-nav" : ""}${page === "projects" ? " project-nav" : ""}${compact ? " is-compact" : ""}`}>
-        <a className="wordmark" href={page === "home" ? "#home" : "/home"} aria-label="CoDesign Forge home">
+        <a className="wordmark" href={page === "home" ? "#home" : "/home"} aria-label="Codesign Forge home">
           {page !== "home" ? <span className="service-nav-mark" aria-hidden="true">
             <Image className="service-nav-mark-light" src={content.navigation.brandMark} alt="" width={32} height={32} />
             <Image className="service-nav-mark-dark" src="/assets/navbar-mark-dark.svg" alt="" width={32} height={32} />

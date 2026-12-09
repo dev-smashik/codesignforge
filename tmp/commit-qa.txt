@@ -1,0 +1,7 @@
+fix(content): QA copy fixes — unify brand name, en dashes, review label
+
+- Standardize brand name to "Codesign Forge" everywhere (was also
+  written "CoDesign Forge" and "The Codesign Forge")
+- Process timeline: hyphen ranges to en dash (Weeks 1–2, Weeks 3–6,
+  Weeks 6–12) and "Weeks 12 and on" to "Week 12 onward"
+- Testimonials: "Over 10+ Reviews" to "10+ Reviews" (drops redundancy)

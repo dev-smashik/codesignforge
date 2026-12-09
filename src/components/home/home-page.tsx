@@ -651,10 +651,10 @@ function ServiceAccordion() {
 }
 
 const projectSteps = [
-  ["Weeks 1 - 2", "Discover", "Workshops, interviews and a teardown of what you have. You get a written plan and a fixed quote."],
-  ["Weeks 3 - 6", "Design", "Flows first, then the interface, in weekly reviews. Every screen comes from one shared design system."],
-  ["Weeks 6-12", "Build", "Production code from week six, on a staging link you can open every Friday."],
-  ["Weeks 12 and on", "Launch and stay", "We launch with you, watch the numbers and stay on a monthly retainer if you want us to."],
+  ["Weeks 1–2", "Discover", "Workshops, interviews and a teardown of what you have. You get a written plan and a fixed quote."],
+  ["Weeks 3–6", "Design", "Flows first, then the interface, in weekly reviews. Every screen comes from one shared design system."],
+  ["Weeks 6–12", "Build", "Production code from week six, on a staging link you can open every Friday."],
+  ["Week 12 onward", "Launch and stay", "We launch with you, watch the numbers and stay on a monthly retainer if you want us to."],
 ];
 
 function ServicesOverview() {

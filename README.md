@@ -57,7 +57,7 @@ The contact form posts to `/api/contact`. The server sends submissions to `hello
 - `SMTP_PORT` — `465` for secure SSL/TLS SMTP.
 - `SMTP_USER` — `hello@codesignforge.com`.
 - `SMTP_PASSWORD` — the mailbox password (set only in private environment/hosting settings).
-- `CONTACT_FROM_EMAIL` — for example `CoDesign Forge <hello@codesignforge.com>`.
+- `CONTACT_FROM_EMAIL` — for example `Codesign Forge <hello@codesignforge.com>`.
 
 If SMTP settings are missing, the form reports that delivery is not configured and provides the direct email address instead. Keep mailbox passwords in the admin settings or private environment settings; do not commit them. Apply the latest migration before using the admin email settings.
 

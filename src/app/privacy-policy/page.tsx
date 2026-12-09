@@ -9,8 +9,8 @@ import { getWebsiteContent } from "@/lib/website-content";
 import { privacyMarkdownToHtml } from "@/lib/privacy-policy";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | CoDesign Forge",
-  description: "Learn how CoDesign Forge collects, uses, stores, and protects personal information.",
+  title: "Privacy Policy | Codesign Forge",
+  description: "Learn how Codesign Forge collects, uses, stores, and protects personal information.",
 };
 
 export default async function PrivacyPolicyPage() {

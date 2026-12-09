@@ -38,7 +38,7 @@ function Header() {
           <Image src={`${assets}bb64d.svg`} width={32} height={32} alt="" />
         </span>
         <span className="whitespace-nowrap font-brand text-2xl font-normal tracking-[-0.288px] max-md:text-xl max-md:tracking-[-0.24px] max-[359px]:text-lg">
-          CoDesign Forge
+          Codesign Forge
         </span>
       </Link>
       <SocialLinks />
