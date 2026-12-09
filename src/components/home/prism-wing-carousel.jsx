@@ -430,7 +430,8 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
     uniform float uRadius;
     uniform float uOpacity;
     uniform float uCardAspect;
-    uniform float uIsEditorial;
+    uniform float uTexAspect;
+    uniform float uFit;
     uniform vec3 uGround;
     uniform vec3 uAccent;
     uniform float uTurnGlow;
@@ -478,35 +479,27 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
       float mask = 1.0 - smoothstep(-aa, aa, dist);
       if (mask <= 0.001) discard;
 
-      vec3 texCol;
-      if (uCardAspect > 1.02) {
-        if (uIsEditorial > 0.5) {
-          float mappedX = (vUv.x - 0.5) * uCardAspect + 0.5;
-          if (mappedX < 0.003 || mappedX > 0.997) {
-            texCol = uGround;
-          } else {
-            texCol = texture2D(uTex, vec2(clamp(mappedX, 0.003, 0.997), vUv.y)).rgb;
-          }
+      // Map the texture onto the card using the image's real aspect ratio so it is
+      // never stretched: uFit 0 covers the card (crops the excess), uFit 1 contains
+      // the whole image and letterboxes the rest with the slide ground color.
+      vec2 texUv = vUv;
+      float imageMask = 1.0;
+      if (uFit > 0.5) {
+        if (uTexAspect > uCardAspect) {
+          texUv.y = (vUv.y - 0.5) * (uTexAspect / uCardAspect) + 0.5;
         } else {
-          float invA = 1.0 / uCardAspect;
-          float mappedY = (vUv.y - 0.44) * invA + 0.44;
-          texCol = texture2D(uTex, vec2(vUv.x, clamp(mappedY, 0.0, 1.0))).rgb;
+          texUv.x = (vUv.x - 0.5) * (uCardAspect / uTexAspect) + 0.5;
         }
-      } else if (uCardAspect < 0.98) {
-        if (uIsEditorial > 0.5) {
-          float mappedY = (vUv.y - 0.5) / uCardAspect + 0.5;
-          if (mappedY < 0.003 || mappedY > 0.997) {
-            texCol = uGround;
-          } else {
-            texCol = texture2D(uTex, vec2(vUv.x, clamp(mappedY, 0.003, 0.997))).rgb;
-          }
-        } else {
-          float mappedX = (vUv.x - 0.5) * uCardAspect + 0.5;
-          texCol = texture2D(uTex, vec2(clamp(mappedX, 0.0, 1.0), vUv.y)).rgb;
-        }
+        float uvAa = max(0.0015, 1.2 / uCardSize.y);
+        imageMask =
+          smoothstep(-uvAa, uvAa, texUv.x) * smoothstep(-uvAa, uvAa, 1.0 - texUv.x) *
+          smoothstep(-uvAa, uvAa, texUv.y) * smoothstep(-uvAa, uvAa, 1.0 - texUv.y);
+      } else if (uTexAspect > uCardAspect) {
+        texUv.x = (vUv.x - 0.5) * (uCardAspect / uTexAspect) + 0.5;
       } else {
-        texCol = texture2D(uTex, vUv).rgb;
+        texUv.y = (vUv.y - 0.5) * (uTexAspect / uCardAspect) + 0.5;
       }
+      vec3 texCol = mix(uGround, texture2D(uTex, clamp(texUv, 0.0, 1.0)).rgb, imageMask);
 
       texCol *= mix(1.0, 0.78, uDim);
 
@@ -967,7 +960,7 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
-          const entry = { tex, settled: false };
+          const entry = { tex, settled: false, width: 0, height: 0 };
           textureCache.set(sl.src, entry);
 
           const img = new Image();
@@ -978,6 +971,8 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
             gl.bindTexture(gl.TEXTURE_2D, tex);
             gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+            entry.width = img.width;
+            entry.height = img.height;
             const isPot = (v) => (v & (v - 1)) === 0;
             const canMip =
               (typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext) ||
@@ -1008,9 +1003,13 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
           get settled() {
             return cached.settled;
           },
+          get texAspect() {
+            return cached.width && cached.height ? cached.width / cached.height : 1;
+          },
           groundRgb: hexToRgb01(sl.ground),
           accentRgb: hexToRgb01(sl.accent),
-          isEditorial: sl.isEditorial ? 0.99999 : 0.0
+          // Editorial artwork is shown whole (contain); everything else fills the card (cover).
+          fit: sl.isEditorial ? 0.99999 : 0.0
         };
       }
 
@@ -1174,7 +1173,8 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
           gl.uniform1f(gl.getUniformLocation(progCard, 'uRadius'), cornerRadius);
           gl.uniform1f(gl.getUniformLocation(progCard, 'uOpacity'), pose.opacity);
           gl.uniform1f(gl.getUniformLocation(progCard, 'uCardAspect'), cardAspect);
-          gl.uniform1f(gl.getUniformLocation(progCard, 'uIsEditorial'), slide.isEditorial);
+          gl.uniform1f(gl.getUniformLocation(progCard, 'uTexAspect'), slide.texAspect);
+          gl.uniform1f(gl.getUniformLocation(progCard, 'uFit'), slide.fit);
           gl.uniform3fv(gl.getUniformLocation(progCard, 'uGround'), slide.groundRgb);
           gl.uniform3fv(gl.getUniformLocation(progCard, 'uAccent'), slide.accentRgb);
           gl.uniform1f(gl.getUniformLocation(progCard, 'uTurnGlow'), pose.turnGlow);
