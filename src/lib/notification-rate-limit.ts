@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 const maxRequests = 20;
 let lastCleanupAt = 0;
 
-export async function checkNotificationRateLimit(ipAddress: string) {
+export async function checkNotificationRateLimit(ipAddress: string, max = maxRequests) {
   const secret = process.env.RATE_LIMIT_SECRET;
   if (!secret) throw new Error("RATE_LIMIT_SECRET is not configured.");
 
@@ -39,5 +39,5 @@ export async function checkNotificationRateLimit(ipAddress: string) {
     RETURNING "requestCount"
   `;
 
-  return result.requestCount <= maxRequests;
+  return result.requestCount <= max;
 }

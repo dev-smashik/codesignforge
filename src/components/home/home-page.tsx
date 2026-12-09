@@ -693,6 +693,32 @@ export function ContactForm({ contentOverride }: { contentOverride?: SiteContent
   const [ref, setRef] = useState("Google"), [budget, setBudget] = useState("Not Sure");
   const [status, setStatus] = useState<{ kind: "success" | "error"; message: string } | null>(null);
   const [isSending, setIsSending] = useState(false);
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const captchaBoxRef = useRef<HTMLDivElement>(null);
+  const captchaTokenRef = useRef("");
+  const captchaWidgetRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!turnstileSiteKey || !captchaBoxRef.current) return;
+    type Turnstile = { render: (el: HTMLElement, opts: Record<string, unknown>) => string; reset: (id?: string) => void; remove: (id?: string) => void };
+    const getTurnstile = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
+    const render = () => {
+      const turnstile = getTurnstile();
+      if (!turnstile || !captchaBoxRef.current || captchaWidgetRef.current) return;
+      captchaWidgetRef.current = turnstile.render(captchaBoxRef.current, {
+        sitekey: turnstileSiteKey,
+        callback: (token: string) => { captchaTokenRef.current = token; },
+        "expired-callback": () => { captchaTokenRef.current = ""; },
+        "error-callback": () => { captchaTokenRef.current = ""; },
+      });
+    };
+    if (getTurnstile()) { render(); return; }
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.onload = render;
+    document.head.appendChild(script);
+    return () => { script.remove(); };
+  }, [turnstileSiteKey]);
   const choices = (values: string[], active: string, set: (v: string) => void) => <div className="pills">{values.map((value) => <button type="button" className={active === value ? "selected" : ""} aria-pressed={active === value} onClick={() => set(value)} key={value}>{value}</button>)}</div>;
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -714,11 +740,14 @@ export function ContactForm({ contentOverride }: { contentOverride?: SiteContent
           project: values.get("project"),
           budget,
           companySiteCheck: values.get("companySiteCheck"),
+          captchaToken: captchaTokenRef.current,
         }),
       });
       const data = await result.json() as { success?: boolean; message?: string };
       if (!result.ok || !data.success) throw new Error(data.message || "We couldn't send your message. Please try again.");
       form.reset();
+      captchaTokenRef.current = "";
+      (window as unknown as { turnstile?: { reset: (id?: string) => void } }).turnstile?.reset(captchaWidgetRef.current);
       setRef("Google");
       setBudget("Not Sure");
       setStatus({ kind: "success", message: data.message || "Thanks, your message has been sent." });
@@ -739,6 +768,7 @@ export function ContactForm({ contentOverride }: { contentOverride?: SiteContent
       <label>{contactContent.form.subjectLabel}<input required name="subject" maxLength={180} placeholder={contactContent.form.subjectPlaceholder} /></label>
       <label>{contactContent.form.projectLabel}<textarea required name="project" placeholder={contactContent.form.projectPlaceholder} /></label>
       <fieldset><legend>{contactContent.form.budgetLabel}</legend>{choices(contactContent.form.budgetOptions, budget, setBudget)}</fieldset>
+      {turnstileSiteKey && <div ref={captchaBoxRef} className="turnstile-box" />}
     </div>
     <div className="form-bottom">
       <SignalSubmitButton sent={status?.kind === "success"} label={isSending ? "Sending..." : contactContent.form.submitLabel} sentLabel={contactContent.form.sentLabel} disabled={isSending} />

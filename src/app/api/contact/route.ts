@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hasExcessiveLinks, isDisposableOrPlaceholderEmail } from "@/lib/contact-validation";
 import { checkNotificationRateLimit } from "@/lib/notification-rate-limit";
 import { getSmtpSettingsForDelivery, sendSmtpMail } from "@/lib/smtp-settings";
 
@@ -9,10 +10,31 @@ const contactSchema = z.object({
   email: z.string().trim().email().max(254),
   source: z.string().trim().max(120).optional().default("Not specified"),
   subject: z.string().trim().min(3).max(180),
-  project: z.string().trim().min(10).max(5000),
+  project: z.string().trim().min(20).max(5000),
   budget: z.string().trim().max(80).optional().default("Not specified"),
   companySiteCheck: z.string().max(200).optional().default(""),
+  captchaToken: z.string().max(4000).optional().default(""),
 });
+
+// Cloudflare Turnstile verification. Skipped entirely when the secret key
+// is not configured, so the form keeps working until the widget is created.
+async function verifyTurnstile(token: string, ipAddress: string): Promise<boolean> {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return true;
+  if (!token) return false;
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ secret, response: token, remoteip: ipAddress }),
+    });
+    const data = await response.json() as { success?: boolean; hostname?: string };
+    if (!data.success) return false;
+    return !data.hostname || data.hostname.endsWith("codesignforge.com");
+  } catch {
+    return false;
+  }
+}
 
 function response(success: boolean, message: string, status: number) {
   return Response.json(
@@ -43,14 +65,26 @@ export async function POST(request: Request) {
     return response(false, "We couldn't send your message. Please try again or email us directly.", 400);
   }
 
+  if (isDisposableOrPlaceholderEmail(parsed.data.email)) {
+    return response(false, "Please use a real work email so we can reply to you.", 400);
+  }
+
+  if (hasExcessiveLinks(parsed.data.subject, parsed.data.project)) {
+    return response(false, "Your message contains too many links. Please remove some and try again.", 400);
+  }
+
   try {
     const ipAddress =
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       request.headers.get("x-real-ip") ||
       "unknown";
-    const withinLimit = await checkNotificationRateLimit(ipAddress);
+    const withinLimit = await checkNotificationRateLimit(ipAddress, 5);
     if (!withinLimit) {
       return response(false, "Too many attempts. Please wait a little and try again.", 429);
+    }
+
+    if (!(await verifyTurnstile(parsed.data.captchaToken, ipAddress))) {
+      return response(false, "Captcha verification failed. Please complete the check and try again.", 400);
     }
 
     const smtp = await getSmtpSettingsForDelivery();
