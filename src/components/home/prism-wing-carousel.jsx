@@ -1084,7 +1084,10 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
         const cardAspect = cfg.cardAspect;
         const maxSpanW = halfViewW * 1.99999 * 0.849999;
         const baseSpanFactor = 1.44999 + cfg.wingSpread * 1.95001;
-        const idealCardH = Math.min(halfViewH * 0.840001, maxSpanW / (cardAspect * baseSpanFactor)) * cfg.cardScale;
+        // Narrow (phone) stages keep the same world-space card, which reads tiny on a
+        // short viewport; scale it up smoothly below ~1.55 aspect (16:9 desktop stays 1).
+        const compactScale = 1 + Math.min(0.45, Math.max(0, (1.55 - aspect) * 1.8));
+        const idealCardH = Math.min(halfViewH * 0.840001, maxSpanW / (cardAspect * baseSpanFactor)) * cfg.cardScale * compactScale;
         const idealCardW = idealCardH * cardAspect;
         const cornerRadius = Math.min(idealCardW, idealCardH) * cfg.cardRadius;
 
