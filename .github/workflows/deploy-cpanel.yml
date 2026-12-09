@@ -24,6 +24,9 @@ jobs:
       RATE_LIMIT_SECRET: ci-build-placeholder
       ADMIN_PASSWORD: ci-build-placeholder
       ADMIN_SESSION_SECRET: ci-build-placeholder
+      # Public Turnstile site key (optional). Set as a repo variable:
+      # Settings -> Secrets and variables -> Actions -> Variables.
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
     steps:
       - name: Check out main
         uses: actions/checkout@v7
