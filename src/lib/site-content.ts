@@ -169,7 +169,7 @@ export const projectSteps = [
 ];;
 
 const servicePageFaqs = [
-  { question: "How much does a project cost?", answer: "Most projects start between $15k and $40k, depending on the services. You get a fixed quote at the end of week two, before any design or build work starts." },
+  { question: "How much does a project cost?", answer: "We offer two ways to work together. Our monthly subscription plans start at $2,900/month for ongoing design and development support. For a fixed-scope project, most engagements start between $15k and $40k depending on the services, and you get a fixed quote at the end of week two, before any design or build work starts. Smaller tasks can start from $2K — tell us your budget in the contact form and we will recommend the right fit." },
   { question: "How long does a project take?", answer: "Most engagements take around twelve weeks from kickoff to launch. The exact schedule depends on the scope, feedback cycles, and the features your product needs." },
   { question: "Do you work with startups?", answer: "Yes. We partner with ambitious startups, SaaS teams, and established businesses, shaping the team and project scope around your stage and goals." },
   { question: "Where are you based?", answer: "We are based in Dhaka, Bangladesh and work with teams and businesses around the world." },
