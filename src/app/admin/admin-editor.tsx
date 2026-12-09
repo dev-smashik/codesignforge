@@ -41,6 +41,7 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
   { id: "servicesPage", label: "Services page", sections: [
     { id: "servicePage.seo", label: "SEO & metadata", path: ["servicePage", "seo"], group: "servicesPage" },
     { id: "servicePage.overview", label: "Overview", path: ["servicePage", "overview"], group: "servicesPage", allowImageUpload: true },
+    { id: "servicePage.images", label: "Images", path: ["servicePage"], group: "servicesPage", allowImageUpload: true },
     { id: "servicePage.services", label: "Service list", path: ["servicePage", "services"], group: "servicesPage", allowImageUpload: true },
     { id: "servicePage.process", label: "Project process", path: ["servicePage", "process"], group: "servicesPage" },
     { id: "servicePage.cta", label: "CTA & socials", path: ["servicePage", "cta"], group: "servicesPage", allowImageUpload: true },
@@ -184,6 +185,8 @@ function imageDimensionGuidance(path: (string | number)[]): string {
   if (value.includes("portfolio") && value.includes("slides")) return "Recommended upload: 1,200 px wide × 1,500 px high (portrait 4:5, matching the carousel card ratio 0.8). Square images also work — the carousel crops the center to portrait, so keep the subject centered.";
   if (value.includes("projects") || value.includes("project.image")) return "Recommended upload: 1,264 px wide × 624 px high (about 2:1) for project listing cards.";
   if (value.includes("privacy") || value.includes("background")) return "Recommended upload: 1,920 px wide × 1,080 px high (16:9). For a page background, choose a subtle image.";
+  if (value.includes("servicepage") && value.includes("overview")) return "Recommended upload: 1,920 px wide × 540 px high (about 3.5:1). The hero is 360 px tall on desktop and crops the sides on narrow screens, so keep the subject centered.";
+  if (value.includes("servicepage") && value.includes("services") && value.includes("items")) return "Recommended upload: 1,600 px wide × 640 px high (about 2.5:1). The card image is 480 px tall on desktop (240 px on mobile) and fills the width.";
   if (value.includes("servicespage") && value.includes("overview")) return "Recommended upload: 1,200 px wide × 1,200 px high. The responsive service hero crops to its image frame.";
   if (value.includes("service") || value.includes("services")) return "Recommended upload: 1,200 px wide × 1,400 px high (portrait). The page crops the image to fit its card.";
   if (value.includes("hero") && value.includes("gallery")) return "Recommended upload: 1,200 px wide × 1,900 px high (portrait project screenshot). Keep important details near the center.";
@@ -445,6 +448,53 @@ function PortfolioCarouselEditor({ value, path, onChange, onImageDeleted }: { va
       </div>
       {!slides.length && <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No slides yet. Add a slide and upload its image (1,200 × 1,500 px portrait recommended).</div>}
       <p className="text-xs leading-5 text-muted-foreground">Deleting a slide removes it from the carousel when you save. To also delete an uploaded file from the server, use “Delete image” inside that slide first. Click “Save changes” at the top to publish everything.</p>
+    </section>
+  </div>;
+}
+
+const servicesImageGuidance = {
+  hero: "Recommended upload: 1,920 px wide × 540 px high (about 3.5:1). The hero is 360 px tall on desktop and crops the sides on narrow screens, so keep the subject centered.",
+  card: "Recommended upload: 1,600 px wide × 640 px high (about 2.5:1). The card image is 480 px tall on desktop (240 px on mobile) and fills the width.",
+};
+
+function ServicesImagesEditor({ value, path, onChange, onImageDeleted }: { value: JsonValue; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; onImageDeleted: (src: string) => void }) {
+  const data = isObject(value) ? value : {};
+  const overview = isObject(data.overview) ? data.overview : {};
+  const services = isObject(data.services) ? data.services : {};
+  const items = Array.isArray(services.items) ? services.items : [];
+  const removeOrClear = (imagePath: (string | number)[]) => (src: string, deleted: boolean) => {
+    if (deleted) onImageDeleted(src);
+    else onChange(imagePath, "");
+  };
+
+  return <div className="space-y-8">
+    <div className="rounded-lg border border-primary/25 bg-primary/[0.04] p-4 text-xs leading-5 text-muted-foreground">
+      Every image shown on the /services page, in one place. Upload a replacement, or remove one and save. The CTA collage and footer brand images live in their own CTA and Footer sections.
+    </div>
+
+    <section className="space-y-4 rounded-lg border border-border p-4 md:p-5">
+      <div><h3 className="font-semibold">Hero image</h3><p className="mt-1 text-xs text-muted-foreground">The wide banner under the Services intro.</p></div>
+      <ImageUpload
+        src={String(overview.imageSrc ?? "")}
+        guidance={servicesImageGuidance.hero}
+        onUploaded={(src) => onChange([...path, "overview", "imageSrc"], src)}
+        onDeleted={removeOrClear([...path, "overview", "imageSrc"])}
+      />
+      <label className="block text-sm font-medium">Hero image alt text<input className={inputClass} value={String(overview.imageAlt ?? "")} onChange={(event) => onChange([...path, "overview", "imageAlt"], event.target.value)} placeholder="Describe the image for accessibility" /></label>
+    </section>
+
+    <section className="space-y-4">
+      <div><h3 className="font-semibold">Service card images ({items.length})</h3><p className="mt-1 text-xs text-muted-foreground">Each image appears inside its service row when a visitor expands it. The service titles come from Service list.</p></div>
+      {items.map((item, index) => {
+        if (!isObject(item)) return null;
+        const imagePath = [...path, "services", "items", index, "imageSrc"];
+        return <div key={`${String(item.title ?? "service")}-${index}`} className="rounded-lg border border-border p-4">
+          <p className="text-sm font-semibold">{String(index + 1).padStart(2, "0")} · {String(item.title ?? "Service")}</p>
+          <ImageUpload src={String(item.imageSrc ?? "")} guidance={servicesImageGuidance.card} onUploaded={(src) => onChange(imagePath, src)} onDeleted={removeOrClear(imagePath)} />
+          <label className="mt-3 block text-sm font-medium">Image alt text<input className={inputClass} value={String(item.imageAlt ?? "")} onChange={(event) => onChange([...path, "services", "items", index, "imageAlt"], event.target.value)} placeholder="Describe the image for accessibility" /></label>
+        </div>;
+      })}
+      {!items.length && <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No services yet. Add them in the Service list section first.</div>}
     </section>
   </div>;
 }
@@ -890,7 +940,9 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
             ? <ProjectPageEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
             : activeSection.id === "portfolio"
               ? <PortfolioCarouselEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
-              : activeSection.id === "servicePage.details"
+              : activeSection.id === "servicePage.images"
+                ? <ServicesImagesEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
+                : activeSection.id === "servicePage.details"
               ? <ServiceDetailsEditor value={activeValue ?? {}} services={serviceItems} path={activeSection.path} onChange={updateAtPath} />
               : activeSection.id !== "privacyPolicy" && activeSection.id !== "termsConditions" && activeSection.id !== "bookingUrl" && activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload onImageDeleted={clearDeletedImageReferences} />}</div>
         </section>}
