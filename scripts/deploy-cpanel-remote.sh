@@ -5,8 +5,8 @@ action="${1:?action required: deploy, rollback, or finalize}"
 app_root="${2:?cPanel application root required}"
 revision="${3:?Git revision required}"
 
-if [[ ! "$app_root" =~ ^/home/[a-zA-Z0-9._-]+/[a-zA-Z0-9._/-]+$ || "$app_root" == /home/*/public_html* ]]; then
-  echo "Refusing an unsafe or public_html application root." >&2
+if [[ ! "$app_root" =~ ^/home/[a-zA-Z0-9._-]+/[a-zA-Z0-9._/-]+$ || "${app_root%/}" == /home/*/public_html ]]; then
+  echo "Refusing an unsafe application root (the public_html document root itself is not allowed)." >&2
   exit 2
 fi
 if [[ "$app_root" =~ (^|/)\.\.?(/|$) ]]; then

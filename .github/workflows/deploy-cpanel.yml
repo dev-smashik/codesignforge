@@ -70,7 +70,10 @@ jobs:
           [[ "$CPANEL_SSH_USER" =~ ^[a-zA-Z0-9._-]+$ ]]
           [[ "$CPANEL_SSH_PORT" =~ ^[0-9]{1,5}$ ]]
           [[ "$CPANEL_APP_ROOT" =~ ^/home/[a-zA-Z0-9._-]+/[a-zA-Z0-9._/-]+$ ]]
-          [[ "$CPANEL_APP_ROOT" != /home/*/public_html* ]]
+          # A Node app may live in a subfolder of public_html (as on this cPanel
+          # account, where Passenger points at public_html/codesignforge), but
+          # never at the public_html document root itself.
+          [[ "${CPANEL_APP_ROOT%/}" != /home/*/public_html ]]
           test -s cpanel-deploy.tar.gz
           echo "enabled=true" >> "$GITHUB_OUTPUT"
 
