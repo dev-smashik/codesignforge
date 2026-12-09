@@ -221,7 +221,7 @@ export const defaultSiteContent = {
     heading:'Our Work Speaks for Itself.',
     description:"Explore a selection of digital products, brands, and experiences we've brought to life through thoughtful design, strategic thinking, and modern engineering.",
     action:'Book a free strategy call',
-    actionHref:'/home#contact',
+    actionHref:'/#contact',
     statValue:'10+',
     statLabel:'Product Launched',
     filters:['All Projects','Branding','Mobile Apps','SaaS','UI/UX Design','Web Development','Webflow','Framer','Custom Software Development'],

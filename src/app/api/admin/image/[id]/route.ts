@@ -50,7 +50,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     });
 
     if (!deleted) return NextResponse.json({ error: "Image not found." }, { status: 404 });
-    revalidatePath("/home");
+    revalidatePath("/");
     revalidatePath("/projects");
     revalidatePath("/projects/[slug]", "page");
     revalidatePath("/services");

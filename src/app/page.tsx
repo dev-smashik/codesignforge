@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getWebsiteContent();
-  return { title: content.seo.title, description: content.seo.description };
+  return { title: content.seo.title, description: content.seo.description, alternates: { canonical: "/" } };
 }
 
 export default async function Page() {

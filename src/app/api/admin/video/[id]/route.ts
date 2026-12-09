@@ -28,7 +28,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
       await tx.videoAsset.deleteMany({ where: { id } });
       return { unpublished: isPublished };
     });
-    revalidatePath("/home");
+    revalidatePath("/");
     return NextResponse.json({ ok: true, unpublished: result.unpublished });
   } catch {
     return NextResponse.json({ error: "Could not remove the unused video." }, { status: 503 });

@@ -30,6 +30,7 @@ const playfair = Playfair_Display({
 
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://codesignforge.com"),
   title: "Codesign Forge | Digital Product Design & Engineering",
   description:
     "Codesign Forge partners with ambitious businesses to design, engineer, and scale digital products that drive business growth.",

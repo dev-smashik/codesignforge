@@ -48,7 +48,7 @@ export async function PUT(request: Request) {
       create: { id: "home", content: parsed.data as Prisma.InputJsonValue },
       update: { content: parsed.data as Prisma.InputJsonValue },
     });
-    revalidatePath("/home");
+    revalidatePath("/");
     revalidatePath("/privacy-policy");
     revalidatePath("/terms-and-conditions");
     revalidatePath("/booking");
