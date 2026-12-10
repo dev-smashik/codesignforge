@@ -69,7 +69,7 @@ function ContactUsContent() {
             <div className="contact-us-card-copy"><h2>{content.contact.heading}</h2><p>{content.contact.description}</p></div>
             <ContactDetails />
           </div>
-          <ContactForm />
+          <ContactForm hideSubject />
         </section>
       </section>
       <ContactPartners />

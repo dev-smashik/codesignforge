@@ -687,7 +687,7 @@ function ServicesOverview() {
   </section>;
 }
 
-export function ContactForm({ contentOverride }: { contentOverride?: SiteContent["contact"] } = {}) {
+export function ContactForm({ contentOverride, hideSubject = false }: { contentOverride?: SiteContent["contact"]; hideSubject?: boolean } = {}) {
   const content = useSiteContent();
   const contactContent = contentOverride || content.contact;
   const [ref, setRef] = useState("Google"), [budget, setBudget] = useState("Not Sure");
@@ -736,7 +736,7 @@ export function ContactForm({ contentOverride }: { contentOverride?: SiteContent
           name: values.get("name"),
           email: values.get("email"),
           source: ref,
-          subject: values.get("subject"),
+          subject: hideSubject ? "New project inquiry" : values.get("subject"),
           project: values.get("project"),
           budget,
           companySiteCheck: values.get("companySiteCheck"),
@@ -765,7 +765,7 @@ export function ContactForm({ contentOverride }: { contentOverride?: SiteContent
         <label>{contactContent.form.emailLabel}<input required name="email" type="email" autoComplete="email" placeholder={contactContent.form.emailPlaceholder} /></label>
       </div>
       <fieldset><legend>{contactContent.form.sourceLabel}</legend>{choices(contactContent.form.sourceOptions, ref, setRef)}</fieldset>
-      <label>{contactContent.form.subjectLabel}<input required name="subject" maxLength={180} placeholder={contactContent.form.subjectPlaceholder} /></label>
+      {!hideSubject && <label>{contactContent.form.subjectLabel}<input required name="subject" maxLength={180} placeholder={contactContent.form.subjectPlaceholder} /></label>}
       <label>{contactContent.form.projectLabel}<textarea required name="project" placeholder={contactContent.form.projectPlaceholder} /></label>
       <fieldset><legend>{contactContent.form.budgetLabel}</legend>{choices(contactContent.form.budgetOptions, budget, setBudget)}</fieldset>
       {turnstileSiteKey && <div ref={captchaBoxRef} className="turnstile-box" />}
