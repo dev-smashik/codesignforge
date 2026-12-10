@@ -1948,3 +1948,11 @@ input {
   .contact-us-logo-row { justify-content:center;gap:18px 28px; }
   .contact-us-text-logo,.contact-us-brand { font-size:24px; }
 }
+/* Contact page: navbar readable on dark hero + static gradient */
+.contact-page .service-nav,.contact-page .service-nav .wordmark,.contact-page .service-nav nav a { color:#fff; }
+.contact-page .service-nav .wordmark .service-nav-mark-dark { opacity:0; }
+.contact-page .service-nav .wordmark .service-nav-mark-light { opacity:1; }
+.contact-page .service-nav.is-compact,.contact-page .service-nav.is-compact .wordmark,.contact-page .service-nav.is-compact nav a { color:#fff; }
+.contact-page .service-nav.is-compact .wordmark .service-nav-mark-dark { opacity:0; }
+.contact-page .service-nav.is-compact .wordmark .service-nav-mark-light { opacity:1; }
+.contact-us-hero-art .hero-glow { inset:-400px -10% auto;height:1060px;width:auto;left:-10%;right:-10%;transform:none;background:radial-gradient(ellipse at 50% 100%,rgba(220,83,44,.82) 0%,rgba(220,83,44,.48) 24%,rgba(226,54,54,.19) 42%,transparent 70%),radial-gradient(ellipse at 50% 3%,#0b0b0b 0%,#0b0b0b 54%,transparent 75%);filter:blur(48px);animation:none; }

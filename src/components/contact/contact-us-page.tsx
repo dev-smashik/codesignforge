@@ -52,7 +52,7 @@ function ContactPartners() {
 
 function ContactUsContent() {
   const content = useSiteContent();
-  return <>
+  return <div className="contact-page">
     <HomeNavbar page="contact" />
     <main className="contact-us-page">
       <section className="contact-us-hero" aria-labelledby="contact-us-heading">
@@ -83,7 +83,7 @@ function ContactUsContent() {
       <ServiceFaq />
     </main>
     <ServiceFooter />
-  </>;
+  </div>;
 }
 
 export function ContactUsPage({ content }: { content: SiteContent }) {
