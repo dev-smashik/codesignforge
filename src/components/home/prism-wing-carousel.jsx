@@ -1023,7 +1023,7 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
 
       function syncViewport() {
         const rect = stageEl.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         const fallbackW = cfg.viewportWidth || 1280;
         const fallbackH = cfg.viewportHeight || 800;
         const cssW = rect.width > 2 ? rect.width : fallbackW;
@@ -1261,6 +1261,11 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
       }
 
       let rafId = 0;
+      let lastDrawNow = 0;
+      let stageVisible = true;
+      if (typeof IntersectionObserver !== 'undefined') {
+        new IntersectionObserver((entries) => { stageVisible = entries[0]?.isIntersecting ?? true; }, { threshold: 0.02 }).observe(stageEl);
+      }
       let lastNow = typeof performance !== 'undefined' ? performance.now() : 0;
 
       function tick(now) {
@@ -1326,6 +1331,9 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
           smoothPointer[1] += (pointerNorm[1] - smoothPointer[1]) * Math.min(1, dt * 8);
         }
 
+        if (!stageVisible || document.hidden) { rafId = requestAnimationFrame(tick); return; }
+        if (!isDragging && now - lastDrawNow < 33) { rafId = requestAnimationFrame(tick); return; }
+        lastDrawNow = now;
         drawNow();
         rafId = requestAnimationFrame(tick);
       }
@@ -1487,7 +1495,12 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
       syncHud(true);
       drawNow();
       lastNow = typeof performance !== 'undefined' ? performance.now() : 0;
-      rafId = requestAnimationFrame(tick);
+      const startLoop = () => { if (!destroyed) rafId = requestAnimationFrame(tick); };
+      if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+        window.requestIdleCallback(startLoop, { timeout: 1500 });
+      } else {
+        setTimeout(startLoop, 600);
+      }
 
       return {
         setConfig(next) {
