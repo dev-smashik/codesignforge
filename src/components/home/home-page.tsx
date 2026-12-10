@@ -7,7 +7,9 @@ import { AnimatedLightStroke } from "@/components/home/animated-light-stroke";
 import { ProjectGallery } from "@/components/home/project-gallery";
 import { IntroSection } from "@/components/home/intro-section";
 import { PortfolioOrbit } from "@/components/home/portfolio-orbit";
-import { ImmersiveMotionCTA } from "@/components/home/immersive-motion-cta";
+import dynamic from "next/dynamic";
+
+const ImmersiveMotionCTA = dynamic(() => import("@/components/home/immersive-motion-cta").then((m) => m.ImmersiveMotionCTA), { ssr: false });
 import { SignalSubmitButton } from "@/components/home/signal-submit-button";
 import { MotionBtn } from "@/components/ui/motion-btn";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
@@ -250,21 +252,21 @@ const caseStudies = [
     title: "SiteAssist - AI Powered Agents for Smarter Business Automation.",
     tags: ["SiteAssist", "AI / SAAS"],
     results: ["Intelligent AI-powered assistance", "Streamlined business workflows", "Enhanced customer support", "Secure, scalable AI integration"],
-    image: "fae0a.png",
+    image: "fae0a.webp",
   },
   {
     category: "SaaS Platform",
     title: "Taskflow - Smarter Task & Workflow Management.",
     tags: ["Taskflow", "Productivity"],
     results: ["Intuitive and user-friendly interface", "Streamlined task and project management", "Smarter task prioritization and organization", "Improved workflow visibility and productivity"],
-    image: "d0e6c.png",
+    image: "d0e6c.webp",
   },
   {
     category: "AI and Robotics",
     title: "Matrix-3 - Next Generation Humanoid Robotics & AI.",
     tags: ["Matrix 3", "Landing Page"],
     results: ["Biomimetic Skin & Tactile Perception", "Vision Language Model Integration", "Natural Human Robot Overview", "Autonomous Physical Intelligence"],
-    image: "37090.png",
+    image: "37090.webp",
   },
 ];
 
@@ -659,6 +661,21 @@ const projectSteps = [
   ["Week 12 onward", "Launch and stay", "We launch with you, watch the numbers and stay on a monthly retainer if you want us to."],
 ];
 
+function LazyVisible({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || visible) return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting) { setVisible(true); io.disconnect(); }
+    }, { rootMargin: "900px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [visible]);
+  return <div ref={ref}>{visible ? children : null}</div>;
+}
+
 function ServicesOverview() {
   const content = useSiteContent();
   const [active, setActive] = useState(0);
@@ -875,7 +892,7 @@ function HomePageContent() {
 
     <ServicesOverview />
 
-    <ImmersiveMotionCTA />
+    <LazyVisible><ImmersiveMotionCTA /></LazyVisible>
 
     <section className="video-section"><h2>{content.video.title}</h2>{content.video.src ? <video className="intro-video-player" src={content.video.src} controls playsInline preload="metadata" aria-label={content.video.playLabel} /> : <button aria-label={content.video.playLabel} className="play-button" type="button">▶</button>}</section>
 

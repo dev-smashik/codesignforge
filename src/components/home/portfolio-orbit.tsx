@@ -1,7 +1,12 @@
 "use client";
 
 import { useSiteContent } from "@/components/home/site-content-provider";
-import PrismWingCarousel from "@/components/home/prism-wing-carousel";
+import dynamic from "next/dynamic";
+
+const PrismWingCarousel = dynamic(() => import("@/components/home/prism-wing-carousel"), {
+  ssr: false,
+  loading: () => <div className="portfolio-prism-stage" style={{ minHeight: 480 }} aria-hidden="true" />,
+});
 
 export function PortfolioOrbit() {
   const content = useSiteContent();

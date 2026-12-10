@@ -1023,7 +1023,7 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
 
       function syncViewport() {
         const rect = stageEl.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.25) * 0.85;
         const fallbackW = cfg.viewportWidth || 1280;
         const fallbackH = cfg.viewportHeight || 800;
         const cssW = rect.width > 2 ? rect.width : fallbackW;
@@ -1332,7 +1332,7 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
         }
 
         if (!stageVisible || document.hidden) { rafId = requestAnimationFrame(tick); return; }
-        if (!isDragging && now - lastDrawNow < 33) { rafId = requestAnimationFrame(tick); return; }
+        if (!isDragging && now - lastDrawNow < 40) { rafId = requestAnimationFrame(tick); return; }
         lastDrawNow = now;
         drawNow();
         rafId = requestAnimationFrame(tick);
@@ -1497,7 +1497,7 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
       lastNow = typeof performance !== 'undefined' ? performance.now() : 0;
       const startLoop = () => { if (!destroyed) rafId = requestAnimationFrame(tick); };
       if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-        window.requestIdleCallback(startLoop, { timeout: 1500 });
+        window.requestIdleCallback(startLoop, { timeout: 3000 });
       } else {
         setTimeout(startLoop, 600);
       }

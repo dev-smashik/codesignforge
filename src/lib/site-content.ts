@@ -143,21 +143,21 @@ export const caseStudies = [
     title: "SiteAssist - AI Powered Agents for Smarter Business Automation.",
     tags: ["SiteAssist", "AI / SAAS"],
     results: ["Intelligent AI-powered assistance", "Streamlined business workflows", "Enhanced customer support", "Secure, scalable AI integration"],
-    image: "fae0a.png",
+    image: "fae0a.webp",
   },
   {
     category: "SaaS Platform",
     title: "Taskflow - Smarter Task & Workflow Management.",
     tags: ["Taskflow", "Productivity"],
     results: ["Intuitive and user-friendly interface", "Streamlined task and project management", "Smarter task prioritization and organization", "Improved workflow visibility and productivity"],
-    image: "d0e6c.png",
+    image: "d0e6c.webp",
   },
   {
     category: "AI and Robotics",
     title: "Matrix-3 - Next Generation Humanoid Robotics & AI.",
     tags: ["Matrix 3", "Landing Page"],
     results: ["Biomimetic Skin & Tactile Perception", "Vision Language Model Integration", "Natural Human Robot Overview", "Autonomous Physical Intelligence"],
-    image: "37090.png",
+    image: "37090.webp",
   },
 ];;
 
@@ -189,7 +189,7 @@ export const defaultSiteContent = {
     seo: { title:'Services | Codesign Forge', description:"Explore Codesign Forge's product design, software development, branding, Webflow, and Framer services." },
     overview: { eyebrow:'Services', availableLabel:'Services available', heading:'What We Do', description:'We bring strategy, creativity, and technology together to transform ambitious ideas into meaningful digital experiences.', impactHeading:'Ideas Into Impact', proof:'Branding · UI/UX Design · Software Development · Webflow & Framer', imageSrc:'/assets/services/36f20.png', imageAlt:'Featured service work' },
     services: { heading:'Our Services', itemAction:'See the service', items:services.map((service)=>({ ...service, imageSrc:'', imageAlt:`${service.title} project preview` })) },
-    caseStudies: { eyebrow:'Featured Case studies', headline:'Explore how we combine strategic thinking, thoughtful design, and intelligent engineering to turn ambitious ideas into impactful digital products.', showMore:'Show More', showMoreHref:'/projects', resultsLabel:'Results', action:'Explore Now', actionHref:'/projects', items:[{id:'siteassist',category:'Product Design',title:'SiteAssist - AI Powered Agents for Smarter Business Automation.',tags:['SiteAssist','AI / SAAS'],results:['Intelligent AI-powered assistance','Streamlined business workflows','Enhanced customer support','Secure, scalable AI integration'],imageSrc:'/assets/case-studies/fae0a.png',imageAlt:'SiteAssist AI business automation product'}] },
+    caseStudies: { eyebrow:'Featured Case studies', headline:'Explore how we combine strategic thinking, thoughtful design, and intelligent engineering to turn ambitious ideas into impactful digital products.', showMore:'Show More', showMoreHref:'/projects', resultsLabel:'Results', action:'Explore Now', actionHref:'/projects', items:[{id:'siteassist',category:'Product Design',title:'SiteAssist - AI Powered Agents for Smarter Business Automation.',tags:['SiteAssist','AI / SAAS'],results:['Intelligent AI-powered assistance','Streamlined business workflows','Enhanced customer support','Secure, scalable AI integration'],imageSrc:'/assets/case-studies/fae0a.webp',imageAlt:'SiteAssist AI business automation product'}] },
     process: { heading:'How a project runs', description:'Twelve weeks from kickoff to launch for most products, with a fixed quote after week two.', steps:projectSteps.map(([timeframe,title,description])=>({timeframe,title,description})) },
     cta: { heading:'Get a Dedicated SaaS Design & Development Team Without the Cost of Hiring In House.', description:'We bring designers and engineers together to design, build, and launch exceptional SaaS products faster and more efficiently.', button:'See pricing & availability', socialLabel:'We are available on socials', socials:[{label:'Facebook',src:'/assets/cta/61f43.svg',href:'https://www.facebook.com/CoDesignForge'},{label:'Instagram',src:'/assets/cta/98f84.svg',href:'https://www.instagram.com/codesignforge/'},{label:'X',src:'/assets/cta/f5ae5.svg',href:'https://x.com/CoDesignForge'},{label:'LinkedIn',src:'/assets/cta/ce7cf.svg',href:'https://www.linkedin.com/company/codesignforge'}], artPieces:Array.from({length:30},(_,index)=>`/assets/immersive-motion/piece-${String(index+1).padStart(2,'0')}.webp`) },
     faq: { heading:'Common questions', items:servicePageFaqs },
