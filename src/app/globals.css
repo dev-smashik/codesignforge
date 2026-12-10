@@ -1965,3 +1965,7 @@ input {
 .case-explore-motion { height:48px;justify-content:center;font:500 16px/24px var(--font-bricolage),sans-serif;letter-spacing:.02em; }
 .case-explore-motion img { width:24px;height:24px;flex:none; }
 @media (max-width:760px) { .case-explore-motion { width:100%; } }
+
+/* Body copy should not show the I-beam text cursor on hover */
+p,h1,h2,h3,h4,h5,h6,li,td,th,figcaption,blockquote { cursor:default; }
+p a,p button,h1 a,h2 a,h3 a,h4 a,h5 a,h6 a,li a,li button { cursor:pointer; }
