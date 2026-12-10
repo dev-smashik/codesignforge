@@ -71,7 +71,7 @@ export const MotionBtn = ({
       animate={state}
       whileHover={isTapped ? "tap" : "hover"}
       onTap={handleTap}
-      className="relative inline-block cursor-pointer [--pattern:var(--color-neutral-200)]"
+      className="relative inline-block w-fit max-w-full cursor-pointer [--pattern:var(--color-neutral-200)]"
     >
       {/* Corner brackets */}
       {[
