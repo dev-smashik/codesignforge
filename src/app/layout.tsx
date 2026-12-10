@@ -31,6 +31,15 @@ const playfair = Playfair_Display({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://codesignforge.com"),
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+    shortcut: "/favicon.ico",
+  },
   title: "Codesign Forge | Digital Product Design & Engineering",
   description:
     "Codesign Forge partners with ambitious businesses to design, engineer, and scale digital products that drive business growth.",
