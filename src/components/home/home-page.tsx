@@ -621,9 +621,11 @@ export function Accordion() {
   </div>;
 }
 
-function ServiceAccordion() {
+function ServiceAccordion({ active: activeProp, onActiveChange }: { active?: number; onActiveChange?: (index: number) => void } = {}) {
   const content = useSiteContent();
-  const [active, setActive] = useState(0);
+  const [internalActive, setInternalActive] = useState(0);
+  const active = activeProp ?? internalActive;
+  const setActive = (index: number) => { onActiveChange?.(index); if (activeProp === undefined) setInternalActive(index); };
   return <div className="service-accordion" aria-label="Our services">
     {content.services.items.map((service, index) => {
       const open = active === index;
@@ -659,6 +661,13 @@ const projectSteps = [
 
 function ServicesOverview() {
   const content = useSiteContent();
+  const [active, setActive] = useState(0);
+  const [imageIndex, setImageIndex] = useState(0);
+  const items = content.services.items;
+  const activeItem = items[Math.min(imageIndex, Math.max(items.length - 1, 0))];
+  const pageItem = content.servicePage?.services?.items?.find((item) => item.title === activeItem?.title);
+  const imageSrc = activeItem?.imageSrc || pageItem?.imageSrc || content.services.image;
+  const imageAlt = activeItem?.imageAlt || pageItem?.imageAlt || `${activeItem?.title ?? "Service"} project preview`;
   return <section className="services-section" id="services">
     <div className="services-inner">
       <div className="services-feature">
@@ -667,9 +676,9 @@ function ServicesOverview() {
             <h2>{content.services.heading}</h2>
             <p>{content.services.description}</p>
           </div>
-          <div className="service-image"><Image src={content.services.image} alt="Screen Skinz design project" width={960} height={1110} /></div>
+          <div className="service-image"><Image key={imageSrc} src={imageSrc} alt={imageAlt} width={960} height={1110} /></div>
         </div>
-        <ServiceAccordion />
+        <ServiceAccordion active={active} onActiveChange={(index) => { setActive(index); if (index >= 0) setImageIndex(index); }} />
       </div>
       <div className="project-process">
         <div className="project-process-header">
