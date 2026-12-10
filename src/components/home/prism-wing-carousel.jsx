@@ -1495,11 +1495,15 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
       syncHud(true);
       drawNow();
       lastNow = typeof performance !== 'undefined' ? performance.now() : 0;
-      const startLoop = () => { if (!destroyed) rafId = requestAnimationFrame(tick); };
+      let loopStarted = false;
+      const startLoop = () => { if (loopStarted || destroyed) return; loopStarted = true; rafId = requestAnimationFrame(tick); };
+      stageEl.addEventListener('pointerdown', startLoop, { once: true });
+      stageEl.addEventListener('wheel', startLoop, { once: true, passive: true });
+      stageEl.addEventListener('touchstart', startLoop, { once: true, passive: true });
       if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-        window.requestIdleCallback(startLoop, { timeout: 3000 });
+        window.requestIdleCallback(startLoop, { timeout: 6000 });
       } else {
-        setTimeout(startLoop, 600);
+        setTimeout(startLoop, 1500);
       }
 
       return {
