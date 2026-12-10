@@ -1875,3 +1875,56 @@ input {
   .about-page .why-scroll-stage { height:auto; }
   .about-contact { padding-top:68px!important;padding-bottom:72px!important; }
 }
+/* Contact page (/contact) */
+.contact-us-page { background:#0b0b0b;color:#fff; }
+.contact-us-hero { position:relative;overflow:hidden;isolation:isolate;padding:150px 0 84px; }
+.contact-us-hero-art { position:absolute;inset:0;z-index:-1;pointer-events:none; }
+.contact-us-reeded-glass { position:absolute;inset:0;display:flex;opacity:.25; }
+.contact-us-reeded-glass span { position:relative;flex:1 1 0;min-width:0;background:linear-gradient(100deg,rgba(255,255,255,.035),transparent 42%,rgba(0,0,0,.12));border-left:1px solid rgba(255,255,255,.07); }
+.contact-us-reeded-glass span::after { position:absolute;inset:0 3px 0 auto;width:1px;background:rgba(0,0,0,.18);content:""; }
+.contact-us-hero-copy { width:min(1280px,calc(100% - 48px));margin:0 auto; }
+.contact-us-eyebrow { display:inline-flex;align-items:center;gap:8px;color:#fff;font:400 18px/26px var(--font-inter-tight),sans-serif; }
+.contact-us-eyebrow>span { width:12px;height:12px;background:#dc532c; }
+.contact-us-heading-row { display:grid;grid-template-columns:minmax(0,576px) minmax(0,514px);justify-content:space-between;gap:42px;margin-top:36px; }
+.contact-us-heading-row h1 { max-width:576px;margin:0;color:#fff;font:500 56px/1.1 var(--font-bricolage),sans-serif;letter-spacing:-2.8px; }
+.contact-us-heading-row p { margin:6px 0 0;color:#e5e5e5;font:400 18px/1.44 var(--font-inter),sans-serif; }
+.contact-us-card { width:min(1280px,calc(100% - 48px));margin:60px auto 0;padding:40px;border:1px solid #ffffff1f;border-radius:16px;background:rgba(18,18,18,.72);backdrop-filter:blur(12px); }
+.contact-us-card-intro { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:start;margin-bottom:38px; }
+.contact-us-card-copy h2 { margin:0 0 14px;color:#fff;font:500 36px/1.15 var(--font-bricolage),sans-serif;letter-spacing:-.8px; }
+.contact-us-card-copy p { max-width:520px;margin:0;color:#a5a5ab;font-size:18px;line-height:1.5; }
+.contact-us-details { display:flex;flex-direction:column;gap:14px;min-width:262px;padding-top:6px; }
+.contact-us-detail-row { display:flex;align-items:center;gap:10px; }
+.contact-us-detail-row a { display:inline-flex;align-items:center;gap:10px;color:#fff;font-size:16px;text-decoration:none; }
+.contact-us-detail-row a:hover { color:#ff906f; }
+.contact-us-detail-row>button { display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid #ffffff28;border-radius:7px;background:#121212;cursor:pointer; }
+.contact-us-detail-row>button:hover { border-color:#dc532c; }
+.contact-us-copy-status { min-height:20px;color:#ff906f;font-size:14px; }
+.contact-us-card .turnstile-box { min-height:65px; }
+.contact-us-trusted { padding:74px 24px 8px; }
+.contact-us-logo-row { display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:30px 44px;max-width:1280px;margin:0 auto; }
+.contact-us-logo { width:auto;max-width:190px;height:auto;opacity:.9; }
+.contact-us-text-logo,.contact-us-brand { display:inline-flex;align-items:center;gap:9px;color:#fff;font:500 21px/1 var(--font-bricolage),sans-serif;letter-spacing:-.4px;white-space:nowrap; }
+.contact-us-text-logo { color:#c9c9cd; }
+.contact-us-connect { width:min(1280px,calc(100% - 48px));margin:0 auto;padding:84px 0 10px; }
+.contact-us-connect h2 { max-width:920px;margin:0;color:#fff;font:500 40px/1.2 var(--font-bricolage),sans-serif;letter-spacing:-1px; }
+.contact-us-connect-meta { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin-top:26px;color:#a5a5ab;font-size:17px; }
+.contact-us-connect-meta a { display:inline-flex;align-items:center;gap:10px;color:#ff906f;font-size:18px;text-decoration:none; }
+.contact-us-connect-meta a:hover { color:#fff; }
+@media (max-width:900px) {
+  .contact-us-hero { padding:128px 0 64px; }
+  .contact-us-heading-row { grid-template-columns:minmax(0,1fr);gap:22px; }
+  .contact-us-heading-row h1 { font-size:42px;letter-spacing:-1.8px; }
+  .contact-us-card { padding:28px 22px;margin-top:44px; }
+  .contact-us-card-intro { grid-template-columns:minmax(0,1fr);gap:22px; }
+  .contact-us-details { min-width:0; }
+  .contact-us-connect { padding:64px 0 4px; }
+  .contact-us-connect h2 { font-size:32px; }
+}
+@media (max-width:560px) {
+  .contact-us-hero-copy,.contact-us-card,.contact-us-connect { width:calc(100% - 32px); }
+  .contact-us-heading-row h1 { font-size:34px;letter-spacing:-1.4px; }
+  .contact-us-eyebrow { font-size:15px; }
+  .contact-us-card-copy h2 { font-size:28px; }
+  .contact-us-connect h2 { font-size:26px; }
+  .contact-us-logo-row { gap:20px 26px; }
+}
