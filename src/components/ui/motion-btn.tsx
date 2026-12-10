@@ -48,7 +48,7 @@ export const MotionBtn = ({
       {/* Text */}
       <motion.span
         variants={{
-          rest: { color: "var(--color-foreground)" },
+          rest: { color: "#171717" },
           hover: { color: "#ffffff" },
           tap: { color: "#0a2926" },
         }}
@@ -71,7 +71,7 @@ export const MotionBtn = ({
       animate={state}
       whileHover={isTapped ? "tap" : "hover"}
       onTap={handleTap}
-      className="relative inline-block cursor-pointer [--pattern:var(--color-neutral-200)] dark:[--pattern:var(--color-neutral-900)]"
+      className="relative inline-block cursor-pointer [--pattern:var(--color-neutral-200)]"
     >
       {/* Corner brackets */}
       {[
