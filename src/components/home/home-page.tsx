@@ -293,7 +293,7 @@ function CaseStudiesSection() {
                 <p className="results-label">{content.caseStudies.resultsLabel}</p>
                 <ul>{project.results.map((result) => <li key={result}>{result}</li>)}</ul>
               </div>
-              <a className="case-explore" href="#contact">
+              <a className="case-explore" href={project.link?.trim() || "/projects"} {...(project.link?.trim().startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                 <span>{content.caseStudies.action}</span><Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
                 <AnimatedLightStroke />
               </a>
