@@ -1960,3 +1960,8 @@ input {
 /* Home services: animate left image when the active service changes */
 @keyframes service-image-in { from { opacity:.35; transform:scale(1.045); } to { opacity:1; transform:scale(1); } }
 .service-image img { animation:service-image-in .45s ease; }
+
+/* Case study Explore buttons (MotionBtn) */
+.case-explore-motion { height:48px;justify-content:center;font:500 16px/24px var(--font-bricolage),sans-serif;letter-spacing:.02em; }
+.case-explore-motion img { width:24px;height:24px;flex:none; }
+@media (max-width:760px) { .case-explore-motion { width:100%; } }
