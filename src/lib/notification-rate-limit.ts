@@ -5,11 +5,11 @@ import { prisma } from "@/lib/prisma";
 const maxRequests = 20;
 let lastCleanupAt = 0;
 
-export async function checkNotificationRateLimit(ipAddress: string, max = maxRequests) {
+export async function checkNotificationRateLimit(ipAddress: string, max = maxRequests, key = "notification") {
   const secret = process.env.RATE_LIMIT_SECRET;
   if (!secret) throw new Error("RATE_LIMIT_SECRET is not configured.");
 
-  const ipHash = createHmac("sha256", secret).update(ipAddress).digest("hex");
+  const ipHash = createHmac("sha256", secret).update(`${key}:${ipAddress}`).digest("hex");
   const now = Date.now();
 
   if (now - lastCleanupAt > 60_000) {
