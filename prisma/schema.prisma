@@ -33,6 +33,13 @@ model WebsiteContent {
   @@map("website_content")
 }
 
+model RevokedAdminToken {
+  tokenHash String   @id
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@map("revoked_admin_tokens")
+}
+
 model VideoAsset {
   id        String   @id @db.VarChar(36)
   fileName  String   @db.VarChar(120)

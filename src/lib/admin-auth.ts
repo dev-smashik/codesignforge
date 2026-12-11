@@ -1,6 +1,7 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { prisma } from "@/lib/prisma";
 
 const COOKIE = "codesign-admin-session";
 const MAX_AGE = 60 * 60 * 12;
@@ -32,20 +33,51 @@ export async function createAdminSession() {
   });
 }
 
-export async function destroyAdminSession() {
-  (await cookies()).delete(COOKIE);
-}
-
-export async function isAdminSessionValid() {
-  const value = (await cookies()).get(COOKIE)?.value;
-  if (!value) return false;
+function verifyTokenValue(value: string | undefined): { expires: number } | null {
+  if (!value) return null;
   const split = value.lastIndexOf(".");
-  if (split < 0) return false;
+  if (split < 0) return null;
   const payload = value.slice(0, split);
   const supplied = Buffer.from(value.slice(split + 1));
   const expected = Buffer.from(signature(payload));
   const [, expiresText] = payload.split(":");
   const expires = Number(expiresText);
-  return payload.startsWith("admin:") && Number.isFinite(expires) && expires > Date.now() / 1000
+  const valid = payload.startsWith("admin:") && Number.isFinite(expires) && expires > Date.now() / 1000
     && supplied.length === expected.length && timingSafeEqual(supplied, expected);
+  return valid ? { expires } : null;
+}
+
+function tokenHash(value: string) {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+export async function destroyAdminSession() {
+  const jar = await cookies();
+  const value = jar.get(COOKIE)?.value;
+  const verified = value ? verifyTokenValue(value) : null;
+  if (value && verified) {
+    try {
+      await prisma.revokedAdminToken.upsert({
+        where: { tokenHash: tokenHash(value) },
+        create: { tokenHash: tokenHash(value), expiresAt: new Date(verified.expires * 1000) },
+        update: {},
+      });
+      await prisma.revokedAdminToken.deleteMany({ where: { expiresAt: { lt: new Date() } } });
+    } catch {
+      // Revocation is best-effort here; the cookie is deleted regardless and
+      // the token still expires on its own. Failure is retried next logout.
+    }
+  }
+  jar.delete(COOKIE);
+}
+
+export async function isAdminSessionValid() {
+  const value = (await cookies()).get(COOKIE)?.value;
+  if (!verifyTokenValue(value)) return false;
+  try {
+    const revoked = await prisma.revokedAdminToken.findUnique({ where: { tokenHash: tokenHash(value as string) } });
+    return !revoked;
+  } catch {
+    return false;
+  }
 }
