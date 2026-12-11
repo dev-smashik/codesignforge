@@ -56,6 +56,7 @@ export async function PUT(request: Request) {
     revalidatePath("/projects/[slug]", "page");
     revalidatePath("/services");
     revalidatePath("/services/[slug]", "page");
+    console.info(`[admin] website content updated at ${row.updatedAt.toISOString()}`);
     return NextResponse.json({ ok: true, updatedAt: row.updatedAt });
   } catch {
     return NextResponse.json({ error: "Could not save content. Check database connection and migration." }, { status: 503 });
