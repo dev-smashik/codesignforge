@@ -1498,13 +1498,12 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
       let loopStarted = false;
       const startLoop = () => { if (loopStarted || destroyed) return; loopStarted = true; rafId = requestAnimationFrame(tick); };
       stageEl.addEventListener('pointerdown', startLoop, { once: true });
-      stageEl.addEventListener('wheel', startLoop, { once: true, passive: true });
-      stageEl.addEventListener('touchstart', startLoop, { once: true, passive: true });
-      if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-        window.requestIdleCallback(startLoop, { timeout: 6000 });
-      } else {
-        setTimeout(startLoop, 1500);
-      }
+      window.addEventListener('pointermove', startLoop, { once: true });
+      window.addEventListener('pointerdown', startLoop, { once: true });
+      window.addEventListener('wheel', startLoop, { once: true, passive: true });
+      window.addEventListener('touchstart', startLoop, { once: true, passive: true });
+      window.addEventListener('touchmove', startLoop, { once: true, passive: true });
+      window.addEventListener('keydown', startLoop, { once: true });
 
       return {
         setConfig(next) {
