@@ -4,6 +4,7 @@ set -Eeuo pipefail
 action="${1:?action required: deploy, rollback, or finalize}"
 app_root="${2:?cPanel application root required}"
 revision="${3:?Git revision required}"
+mode="${4:-tar}"
 
 if [[ ! "$app_root" =~ ^/home/[a-zA-Z0-9._-]+/[a-zA-Z0-9._/-]+$ || "${app_root%/}" == /home/*/public_html ]]; then
   echo "Refusing an unsafe application root (the public_html document root itself is not allowed)." >&2
@@ -29,18 +30,47 @@ archive="$HOME/.codesignforge-${revision}.tar.gz"
 
 case "$action" in
   deploy)
-    [[ -f "$archive" ]] || { echo "Deployment archive not found: $archive" >&2; exit 3; }
     if [[ -e "$stage" ]]; then
       echo "Staging path already exists; refusing to overwrite it: $stage" >&2
       exit 3
     fi
     mkdir -p "$parent" "$stage"
-    tar -xzf "$archive" -C "$stage"
-    rm -f -- "$archive"
-    [[ -f "$stage/server.js" && -f "$stage/startup.js" && -f "$stage/.codesignforge-managed" ]] || {
-      echo "The artifact is incomplete; application root was not changed." >&2
-      exit 4
-    }
+    if [[ "$mode" == "overlay" ]]; then
+      core_archive="$HOME/.codesignforge-${revision}-core.tar.gz"
+      deps_archive="$HOME/.codesignforge-${revision}-deps.tar.gz"
+      assets_archive="$HOME/.codesignforge-${revision}-assets.tar.gz"
+      [[ -f "$core_archive" ]] || { echo "Core overlay archive not found: $core_archive" >&2; rm -rf -- "$stage"; exit 3; }
+      if [[ -d "$app_root" ]]; then
+        cp -a "$app_root/." "$stage/"
+        rm -rf -- "$stage/.next"
+      fi
+      tar -xzf "$core_archive" -C "$stage"
+      rm -f -- "$core_archive"
+      if [[ -f "$deps_archive" ]]; then
+        rm -rf -- "$stage/node_modules"
+        tar -xzf "$deps_archive" -C "$stage"
+        rm -f -- "$deps_archive"
+      fi
+      if [[ -f "$assets_archive" ]]; then
+        rm -rf -- "$stage/public"
+        tar -xzf "$assets_archive" -C "$stage"
+        rm -f -- "$assets_archive"
+      fi
+      [[ -f "$stage/server.js" && -f "$stage/startup.js" && -f "$stage/.codesignforge-managed" && -d "$stage/node_modules" && -d "$stage/public" ]] || {
+        echo "The overlay artifact is incomplete; application root was not changed." >&2
+        rm -rf -- "$stage"
+        exit 4
+      }
+    else
+      [[ -f "$archive" ]] || { echo "Deployment archive not found: $archive" >&2; rm -rf -- "$stage"; exit 3; }
+      tar -xzf "$archive" -C "$stage"
+      rm -f -- "$archive"
+      [[ -f "$stage/server.js" && -f "$stage/startup.js" && -f "$stage/.codesignforge-managed" ]] || {
+        echo "The artifact is incomplete; application root was not changed." >&2
+        rm -rf -- "$stage"
+        exit 4
+      }
+    fi
     if [[ -e "$app_root" ]]; then
       [[ -f "$app_root/server.js" ]] || { echo "Existing application root is not a recognizable Node app; refusing to replace it." >&2; exit 4; }
       if [[ -e "$backup" ]]; then

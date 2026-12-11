@@ -48,6 +48,10 @@ jobs:
           npm run deploy:cpanel
           npm install --prefix cpanel-deploy --omit=dev --no-audit --no-fund
           tar -czf cpanel-deploy.tar.gz -C cpanel-deploy .
+          # Overlay parts: core (code only), deps (node_modules), assets (public).
+          tar -czf overlay-core.tar.gz --exclude=node_modules --exclude=public -C cpanel-deploy .
+          tar -czf overlay-deps.tar.gz -C cpanel-deploy node_modules
+          tar -czf overlay-assets.tar.gz -C cpanel-deploy public
 
       - name: Check deployment configuration
         id: deploy_config
@@ -92,8 +96,48 @@ jobs:
           printf '%s\n' "$CPANEL_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-      - name: Upload built release
+      - name: Plan overlay parts
         if: steps.deploy_config.outputs.enabled == 'true'
+        id: overlay_plan
+        env:
+          CPANEL_SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
+          CPANEL_SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
+          CPANEL_SSH_PORT: ${{ secrets.CPANEL_SSH_PORT }}
+          DEPLOY_OVERLAY: ${{ vars.CPANEL_DEPLOY_OVERLAY }}
+        run: |
+          if [ "$DEPLOY_OVERLAY" = "false" ]; then
+            echo "mode=tar" >> "$GITHUB_OUTPUT"
+            echo "deps_changed=false" >> "$GITHUB_OUTPUT"
+            echo "assets_changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "mode=overlay" >> "$GITHUB_OUTPUT"
+          deps_hash=$(sha256sum package.json package-lock.json | sha256sum | cut -d' ' -f1)
+          assets_hash=$(cd cpanel-deploy/public && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+          remote_deps=$(ssh -i ~/.ssh/cpanel_deploy_key -p "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}" "cat ~/deploy-state/deps.hash 2>/dev/null || true")
+          remote_assets=$(ssh -i ~/.ssh/cpanel_deploy_key -p "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}" "cat ~/deploy-state/assets.hash 2>/dev/null || true")
+          echo "deps_hash=$deps_hash" >> "$GITHUB_OUTPUT"
+          echo "assets_hash=$assets_hash" >> "$GITHUB_OUTPUT"
+          if [ "$deps_hash" != "$remote_deps" ]; then echo "deps_changed=true" >> "$GITHUB_OUTPUT"; else echo "deps_changed=false" >> "$GITHUB_OUTPUT"; fi
+          if [ "$assets_hash" != "$remote_assets" ]; then echo "assets_changed=true" >> "$GITHUB_OUTPUT"; else echo "assets_changed=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Upload overlay parts
+        if: steps.deploy_config.outputs.enabled == 'true' && steps.overlay_plan.outputs.mode == 'overlay'
+        env:
+          CPANEL_SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
+          CPANEL_SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
+          CPANEL_SSH_PORT: ${{ secrets.CPANEL_SSH_PORT }}
+        run: |
+          scp -i ~/.ssh/cpanel_deploy_key -P "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes overlay-core.tar.gz "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}:~/.codesignforge-${GITHUB_SHA}-core.tar.gz"
+          if [ "${{ steps.overlay_plan.outputs.deps_changed }}" = "true" ]; then
+            scp -i ~/.ssh/cpanel_deploy_key -P "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes overlay-deps.tar.gz "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}:~/.codesignforge-${GITHUB_SHA}-deps.tar.gz"
+          fi
+          if [ "${{ steps.overlay_plan.outputs.assets_changed }}" = "true" ]; then
+            scp -i ~/.ssh/cpanel_deploy_key -P "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes overlay-assets.tar.gz "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}:~/.codesignforge-${GITHUB_SHA}-assets.tar.gz"
+          fi
+
+      - name: Upload built release
+        if: steps.deploy_config.outputs.enabled == 'true' && steps.overlay_plan.outputs.mode == 'tar'
         env:
           CPANEL_SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
           CPANEL_SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
@@ -110,7 +154,7 @@ jobs:
           CPANEL_APP_ROOT: ${{ secrets.CPANEL_APP_ROOT }}
         run: |
           ssh -i ~/.ssh/cpanel_deploy_key -p "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}" \
-            "bash -s -- $(printf '%q' deploy) $(printf '%q' "$CPANEL_APP_ROOT") $(printf '%q' "$GITHUB_SHA")" \
+            "bash -s -- $(printf '%q' deploy) $(printf '%q' "$CPANEL_APP_ROOT") $(printf '%q' "$GITHUB_SHA") $(printf '%q' "${{ steps.overlay_plan.outputs.mode }}")" \
             < scripts/deploy-cpanel-remote.sh
 
       - name: Verify production site
@@ -139,4 +183,8 @@ jobs:
           ssh -i ~/.ssh/cpanel_deploy_key -p "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}" \
             "bash -s -- $(printf '%q' finalize) $(printf '%q' "$CPANEL_APP_ROOT") $(printf '%q' "$GITHUB_SHA")" \
             < scripts/deploy-cpanel-remote.sh
+          if [ "${{ steps.overlay_plan.outputs.mode }}" = "overlay" ]; then
+            ssh -i ~/.ssh/cpanel_deploy_key -p "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}" \
+              "mkdir -p ~/deploy-state && printf %s '${{ steps.overlay_plan.outputs.deps_hash }}' > ~/deploy-state/deps.hash && printf %s '${{ steps.overlay_plan.outputs.assets_hash }}' > ~/deploy-state/assets.hash"
+          fi
           echo "Production health check passed."
