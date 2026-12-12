@@ -82,7 +82,7 @@ export function ProjectGallery() {
                 key={index}
                 style={{ "--card-index": index } as React.CSSProperties}
               >
-                <Image src={project.src} alt={project.alt} fill sizes="(max-width: 760px) 190px, (max-width: 1100px) 32vw, 33vw" />
+                <Image src={project.src} alt={project.alt} fill sizes="(max-width: 760px) 210px, (max-width: 1100px) 32vw, 33vw" />
               </article>
             );
           })}
