@@ -54,7 +54,7 @@ export async function PUT(request: Request) {
   } catch (error) {
     console.error("Could not save SMTP settings.", error instanceof Error ? error.message : "Unknown error");
     const missingPassword = error instanceof Error && error.message.includes("password");
-    const message = missingPassword ? error.message : databaseFailure(error, "save");
+    const message = missingPassword ? "Enter the SMTP mailbox password before saving settings." : databaseFailure(error, "save");
     return NextResponse.json({ error: message }, { status: missingPassword ? 400 : 503 });
   }
 }

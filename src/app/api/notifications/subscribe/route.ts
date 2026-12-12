@@ -79,6 +79,7 @@ export async function POST(request: Request) {
       );
     }
 
+    console.error("Subscribe failed.", error instanceof Error ? error.message : "Unknown error");
     return jsonResponse(
       { success: false, message: "Something went wrong. Please try again." },
       500,
