@@ -122,10 +122,10 @@ function PlanCard({ plan, yearly }: { plan: Plan; yearly: boolean }) {
         <div className="pricing-plan-title"><h3>{plan.name}</h3>{plan.popular && <span className="pricing-popular">Popular</span>}</div>
         <p>{plan.description}</p>
         <div className="pricing-price"><strong>${displayPrice.toLocaleString("en-US")}</strong><span>/ month</span></div>
-        <p className="pricing-billing-note">Cancel anytime</p>
+        <p className="pricing-billing-note">{yearly ? "Billed yearly · cancel anytime" : "Billed monthly · cancel anytime"}</p>
       </header>
       <ul className="pricing-benefits">
-        {plan.benefits.map((benefit) => <li key={benefit}><Image src="/assets/pricing/pricing-asset-1.svg" alt="" width={20} height={20} />{benefit}</li>)}
+        {plan.benefits.map((benefit) => <li key={benefit}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.33398 11.2499L7.08398 15L16.2507 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>{benefit}</li>)}
       </ul>
     </div>
     <a className="pricing-plan-action" href="#contact"><span>{plan.action}</span><Image src={plan.popular ? "/assets/pricing/pricing-asset-7.svg" : "/assets/pricing/pricing-asset-2.svg"} alt="" width={24} height={24} /></a>
