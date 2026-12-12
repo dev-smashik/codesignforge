@@ -40,8 +40,8 @@ export function sanitizeRichTextHtml(value: string) {
     if (!allowedTags.has(tag)) continue;
 
     const closing = match[0].startsWith("</");
-    if (tag === "br" || tag === "hr" || tag === "img") {
-      if (!closing && (tag === "br" || tag === "hr")) safe += `<${tag}>`;
+    if (tag === "br" || tag === "hr") {
+      if (!closing) safe += `<${tag}>`;
       continue;
     }
 
