@@ -1012,10 +1012,10 @@ input {
   .home-hero .hero-details { height:auto;gap:40px; }
   .home-hero .hero-details p { width:100%;max-width:100%;margin:0;color:#a5a5ab;font:400 16px/1.4 var(--font-inter),sans-serif;text-align:center; }
   .home-page .home-hero a.forge-button.hero-action { height:48px;padding:11px 16px 11px 20px;font:500 16px/28px var(--font-bricolage),sans-serif; }
-  .home-hero .hero-ring-showcase { --ring-radius:300px;--ring-card-width:210px;position:absolute;top:575px;left:0;width:100%;height:300px;overflow:hidden;perspective:1100px;perspective-origin:50% 40%;transform:none; }
+  .home-hero .hero-ring-showcase { --ring-radius:680px;--ring-card-width:420px;position:absolute;top:575px;left:0;width:100%;height:300px;overflow:hidden;perspective:1600px;perspective-origin:50% 40%;transform:none; }
   .home-hero .hero-ring-drag-surface { display:block;touch-action:pan-y; }
-  .home-hero .hero-ring-card { height:auto;aspect-ratio:10/7;margin-top:calc(var(--ring-card-width)*-.35);border-radius:8px; }
-  .home-hero .hero-ring-card::after { inset:6px;border-radius:6px; }
+  .home-hero .hero-ring-card { height:auto;aspect-ratio:10/7;margin-top:calc(var(--ring-card-width)*-.35);border-radius:4px; }
+  .home-hero .hero-ring-card::after { inset:6px;border-radius:2px; }
   .home-hero .role-badge { display:block;z-index:3;padding:0;border:0;border-radius:0;box-shadow:none;animation:none; }
   .home-hero .role-left { top:480px;left:13px;width:110px;height:34px; }
   .home-hero .role-left .role-pointer { position:absolute;top:-1.47px;left:76.09px;right:auto;width:16.5164px;height:17.6472px;transform:scaleX(-1); }
