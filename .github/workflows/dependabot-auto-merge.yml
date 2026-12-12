@@ -1,0 +1,31 @@
+name: Dependabot auto-merge
+
+# Auto-merges Dependabot PRs that belong to the approved groups defined in
+# .github/dependabot.yml (dev patch/minor, production patch, GitHub Actions).
+# Group membership is the gate: major and production-minor updates arrive as
+# ungrouped PRs and are never auto-merged. Merge still waits for the
+# required status checks on main.
+on: pull_request_target
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@21025c705c08248db411dc16f3619e6b5f9ea21a # v2
+        with:
+          github-token: "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: Approve and enable auto-merge for approved groups
+        if: contains(fromJSON('["development-patch-minor", "production-patch", "github-actions"]'), steps.meta.outputs.dependency-group)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          gh pr review --approve "$PR_URL"
+          gh pr merge --auto --squash "$PR_URL"

@@ -5,8 +5,23 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    groups:
+      # Development-only patch/minor updates land as one weekly PR and are
+      # auto-merged by the Dependabot auto-merge workflow after CI passes.
+      development-patch-minor:
+        patterns: ["*"]
+        dependency-type: "development"
+        update-types: ["patch", "minor"]
+      # Production patch updates only; production minors stay manual.
+      production-patch:
+        patterns: ["*"]
+        dependency-type: "production"
+        update-types: ["patch"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns: ["*"]
