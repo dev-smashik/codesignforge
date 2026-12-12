@@ -1086,8 +1086,9 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
         const baseSpanFactor = 1.44999 + cfg.wingSpread * 1.95001;
         // Narrow (phone) stages keep the same world-space card, which reads tiny on a
         // short viewport; scale it up smoothly below ~1.55 aspect (16:9 desktop stays 1).
-        const compactScale = 1 + Math.min(0.45, Math.max(0, (1.55 - aspect) * 1.8));
-        const idealCardH = Math.min(halfViewH * 0.840001, maxSpanW / (cardAspect * baseSpanFactor)) * cfg.cardScale * compactScale;
+        const compactScale = 1 + Math.min(0.75, Math.max(0, (1.55 - aspect) * 2.2));
+        const heightCap = aspect < 1.55 ? 0.92 : 0.84;
+        const idealCardH = Math.min(halfViewH * heightCap, maxSpanW / (cardAspect * baseSpanFactor)) * cfg.cardScale * compactScale;
         const idealCardW = idealCardH * cardAspect;
         const cornerRadius = Math.min(idealCardW, idealCardH) * cfg.cardRadius;
 
@@ -1247,7 +1248,7 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
         gl.uniform1f(gl.getUniformLocation(progComp, 'uAspect'), aspect);
         gl.uniform1f(gl.getUniformLocation(progComp, 'uHeroHalfW'), heroProjectedHalfW);
         gl.uniform1f(gl.getUniformLocation(progComp, 'uStackOuterW'), stackProjectedOuterW);
-        gl.uniform1f(gl.getUniformLocation(progComp, 'uIntensity'), cfg.lateralIntensity);
+        gl.uniform1f(gl.getUniformLocation(progComp, 'uIntensity'), cfg.lateralIntensity * (aspect < 1.55 ? 0.55 : 1));
         gl.uniform1f(gl.getUniformLocation(progComp, 'uWingReach'), cfg.wingReach);
         gl.uniform1f(gl.getUniformLocation(progComp, 'uAmbientGlow'), cfg.ambientGlow);
         gl.uniform1f(gl.getUniformLocation(progComp, 'uMode'), modeIdx);
