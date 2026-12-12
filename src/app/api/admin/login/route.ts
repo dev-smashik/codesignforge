@@ -17,8 +17,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "The password is incorrect." }, { status: 401 });
     }
     const withinLimit = await checkNotificationRateLimit(ipAddress, 10, "admin-login");
-    if (!withinLimit) {
-      console.warn(`[admin] login rate-limited ip=${ipAddress}`);
+    const withinGlobalLimit = withinLimit
+      ? await checkNotificationRateLimit("global", 100, "admin-login-global")
+      : false;
+    if (!withinLimit || !withinGlobalLimit) {
+      console.warn(`[admin] login rate-limited ip=${ipAddress} global=${!withinGlobalLimit}`);
       return NextResponse.json({ error: "Too many login attempts. Please wait a little and try again." }, { status: 429 });
     }
     if (!passwordIsValid(body.data.password)) {

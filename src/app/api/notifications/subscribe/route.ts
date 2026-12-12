@@ -1,4 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
+import { auditWarn, clientIp } from "@/lib/audit-log";
+import { isDisposableOrPlaceholderEmail } from "@/lib/contact-validation";
 import { subscribeEmailSchema } from "@/lib/notification-schema";
 import { checkNotificationRateLimit } from "@/lib/notification-rate-limit";
 import { prisma } from "@/lib/prisma";
@@ -35,14 +37,20 @@ export async function POST(request: Request) {
     );
   }
 
+  if (isDisposableOrPlaceholderEmail(parsed.data.email)) {
+    auditWarn("subscribe.rejected", { reason: "disposable-email", ip: clientIp(request), domain: parsed.data.email.split("@")[1] || "" });
+    return jsonResponse(
+      { success: false, message: "Please enter a valid email address." },
+      400,
+    );
+  }
+
   try {
-    const ipAddress =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      request.headers.get("x-real-ip") ||
-      "unknown";
-    const withinLimit = await checkNotificationRateLimit(ipAddress);
+    const ipAddress = clientIp(request);
+    const withinLimit = await checkNotificationRateLimit(ipAddress, 20, "subscribe");
 
     if (!withinLimit) {
+      auditWarn("subscribe.rejected", { reason: "rate-limited", ip: ipAddress });
       return jsonResponse(
         { success: false, message: "Too many attempts. Please try again later." },
         429,
