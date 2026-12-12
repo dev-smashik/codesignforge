@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminSessionValid } from "@/lib/admin-auth";
+import { auditLog } from "@/lib/audit-log";
 import { getPublicSmtpSettings, saveSmtpSettings } from "@/lib/smtp-settings";
 
 export const runtime = "nodejs";
@@ -48,6 +49,7 @@ export async function PUT(request: Request) {
 
   try {
     const settings = await saveSmtpSettings(parsed.data);
+    auditLog("admin.email-settings.update", { host: settings.host, port: settings.port, username: settings.username });
     return NextResponse.json({ settings }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Could not save SMTP settings.", error instanceof Error ? error.message : "Unknown error");

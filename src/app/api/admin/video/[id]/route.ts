@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { isAdminSessionValid } from "@/lib/admin-auth";
+import { auditLog } from "@/lib/audit-log";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 
@@ -29,6 +30,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
       return { unpublished: isPublished };
     });
     revalidatePath("/");
+    auditLog("admin.video.delete", { id, unpublished: result.unpublished });
     return NextResponse.json({ ok: true, unpublished: result.unpublished });
   } catch {
     return NextResponse.json({ error: "Could not remove the unused video." }, { status: 503 });

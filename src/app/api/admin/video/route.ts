@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { isAdminSessionValid } from "@/lib/admin-auth";
+import { auditLog } from "@/lib/audit-log";
 import { prisma } from "@/lib/prisma";
 import { MAX_VIDEO_BYTES, safeVideoFileName, videoTypeFromSignature } from "@/lib/video-upload";
 
@@ -26,6 +27,7 @@ export async function POST(request: Request) {
   const fileName = safeVideoFileName(file.name, mimeType);
   try {
     await prisma.videoAsset.create({ data: { id, fileName, mimeType, data: bytes } });
+    auditLog("admin.video.upload", { id, fileName, size: file.size });
     return NextResponse.json({ src: `/api/media/videos/${id}`, fileName, size: file.size });
   } catch (error) {
     console.error("Could not store uploaded video.", error);

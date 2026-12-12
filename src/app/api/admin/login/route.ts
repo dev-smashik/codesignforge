@@ -1,15 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createAdminSession, passwordIsValid } from "@/lib/admin-auth";
+import { clientIp } from "@/lib/audit-log";
 import { checkNotificationRateLimit } from "@/lib/notification-rate-limit";
 
 const bodySchema = z.object({ password: z.string().min(1).max(256) });
 
 export async function POST(request: Request) {
-  const ipAddress =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown";
+  const ipAddress = clientIp(request);
   try {
     let raw: unknown;
     try { raw = await request.json(); } catch { raw = null; }

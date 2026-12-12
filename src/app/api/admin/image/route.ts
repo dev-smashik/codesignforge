@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { isAdminSessionValid } from "@/lib/admin-auth";
+import { auditLog } from "@/lib/audit-log";
 import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
   const fileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 110) || `service-image.${extension}`;
   try {
     await prisma.imageAsset.create({ data: { id, fileName, mimeType, data: bytes } });
+    auditLog("admin.image.upload", { id, fileName, size: file.size });
     return NextResponse.json({ src: `/api/media/images/${id}`, fileName, size: file.size });
   } catch (error) {
     console.error("Could not store uploaded image.", error);

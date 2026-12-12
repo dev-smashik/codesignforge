@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { isAdminSessionValid } from "@/lib/admin-auth";
+import { auditLog } from "@/lib/audit-log";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 
@@ -50,6 +51,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     });
 
     if (!deleted) return NextResponse.json({ error: "Image not found." }, { status: 404 });
+    auditLog("admin.image.delete", { id });
     revalidatePath("/");
     revalidatePath("/projects");
     revalidatePath("/projects/[slug]", "page");

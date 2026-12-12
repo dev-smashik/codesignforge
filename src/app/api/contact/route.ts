@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { auditLog, auditWarn, clientIp } from "@/lib/audit-log";
 import { hasExcessiveLinks, isDisposableOrPlaceholderEmail } from "@/lib/contact-validation";
 import { checkNotificationRateLimit } from "@/lib/notification-rate-limit";
 import { getSmtpSettingsForDelivery, sendSmtpMail } from "@/lib/smtp-settings";
@@ -62,28 +63,30 @@ export async function POST(request: Request) {
 
   // Never tell the sender a message was delivered when the spam trap was filled.
   if (parsed.data.companySiteCheck) {
+    auditWarn("contact.rejected", { reason: "honeypot", ip: clientIp(request) });
     return response(false, "We couldn't send your message. Please try again or email us directly.", 400);
   }
 
   if (isDisposableOrPlaceholderEmail(parsed.data.email)) {
+    auditWarn("contact.rejected", { reason: "disposable-email", ip: clientIp(request), domain: parsed.data.email.split("@")[1] || "" });
     return response(false, "Please use a real work email so we can reply to you.", 400);
   }
 
   if (hasExcessiveLinks(parsed.data.subject, parsed.data.project)) {
+    auditWarn("contact.rejected", { reason: "too-many-links", ip: clientIp(request) });
     return response(false, "Your message contains too many links. Please remove some and try again.", 400);
   }
 
   try {
-    const ipAddress =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      request.headers.get("x-real-ip") ||
-      "unknown";
+    const ipAddress = clientIp(request);
     const withinLimit = await checkNotificationRateLimit(ipAddress, 5);
     if (!withinLimit) {
+      auditWarn("contact.rejected", { reason: "rate-limited", ip: ipAddress });
       return response(false, "Too many attempts. Please wait a little and try again.", 429);
     }
 
     if (!(await verifyTurnstile(parsed.data.captchaToken, ipAddress))) {
+      auditWarn("contact.rejected", { reason: "captcha-failed", ip: ipAddress });
       return response(false, "Captcha verification failed. Please complete the check and try again.", 400);
     }
 
@@ -111,6 +114,7 @@ export async function POST(request: Request) {
       ].join("\n"),
     });
 
+    auditLog("contact.accepted", { ip: ipAddress, domain: email.split("@")[1] || "" });
     return response(true, "Thanks, your message has been sent to our team.", 200);
   } catch (error) {
     console.error("Contact form SMTP delivery failed.", error instanceof Error ? error.message : "Unknown SMTP error");
