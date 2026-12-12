@@ -6,6 +6,7 @@ import { ContactForm } from "@/components/home/home-page";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
 import { ServiceFooter } from "@/components/services/service-page";
+import ShinyButton from "@/components/ui/shiny-button";
 import type { SiteContent } from "@/lib/site-content";
 
 type Plan = {
@@ -128,7 +129,23 @@ function PlanCard({ plan, yearly }: { plan: Plan; yearly: boolean }) {
         {plan.benefits.map((benefit) => <li key={benefit}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.33398 11.2499L7.08398 15L16.2507 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>{benefit}</li>)}
       </ul>
     </div>
-    <a className="pricing-plan-action" href="#contact"><span>{plan.action}</span><Image src={plan.popular ? "/assets/pricing/pricing-asset-7.svg" : "/assets/pricing/pricing-asset-2.svg"} alt="" width={24} height={24} /></a>
+    {plan.popular ? (
+      <ShinyButton
+        href="#contact"
+        label={plan.action}
+        icon={<Image src="/assets/pricing/pricing-asset-7.svg" alt="" width={24} height={24} />}
+        cornerRadius={8}
+        fillColor="#000000"
+        labelColor="#ffffff"
+        accentColor="#dc532c"
+        accentSoftColor="#fdba74"
+        arcWidth={6}
+        sweepDuration={3.2}
+        style={{ width: "100%", height: 48, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, lineHeight: "28px", fontFamily: "var(--font-bricolage), sans-serif", textDecoration: "none" }}
+      />
+    ) : (
+      <a className="pricing-plan-action" href="#contact"><span>{plan.action}</span><Image src="/assets/pricing/pricing-asset-2.svg" alt="" width={24} height={24} /></a>
+    )}
   </article>;
 }
 

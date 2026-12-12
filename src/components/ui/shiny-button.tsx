@@ -31,6 +31,7 @@ function usePrefersReducedMotion() {
 
 interface ShinyButtonProps {
   label?: string;
+  icon?: React.ReactNode;
   onClick?: () => void;
   className?: string;
   /** Optional destination: renders an anchor instead of a button. */
@@ -52,6 +53,7 @@ interface ShinyButtonProps {
 
 export function ShinyButton({
   label = "Get Started",
+  icon,
   onClick,
   className = "",
   href,
@@ -287,11 +289,11 @@ export function ShinyButton({
       <style>{css}</style>
       {href ? (
         <a {...shared} href={href}>
-          <span>{label}</span>
+          <span className="inline-flex items-center gap-1">{label}{icon}</span>
         </a>
       ) : (
         <button {...shared} type="button">
-          <span>{label}</span>
+          <span className="inline-flex items-center gap-1">{label}{icon}</span>
         </button>
       )}
     </>
