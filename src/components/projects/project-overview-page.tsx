@@ -58,7 +58,7 @@ function ProjectStoryPanels({ project }: { project: Project }) {
       {(block.layout === "text-image" || block.layout === "text") && <div className="project-overview-panel-copy">{block.heading && <h2>{block.heading}</h2>}<div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(block.body) }} /></div>}
       {block.image && <Image src={block.image} alt={block.imageAlt || block.heading || project.title} width={1280} height={900} sizes="(max-width: 760px) calc(100vw - 32px), min(1280px, calc(100vw - 48px))" unoptimized={block.image.startsWith("/api/")} />}
       {block.layout === "image-text" && <div className="project-overview-panel-copy">{block.heading && <h2>{block.heading}</h2>}<div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(block.body) }} /></div>}
-      {block.layout === "image" && block.heading && <figcaption className="sr-only">{block.heading}</figcaption>}
+      {block.layout === "image" && (block.heading || block.body) && <figcaption className="project-overview-panel-copy">{block.heading && <h2>{block.heading}</h2>}{block.body && <div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(block.body) }} />}</figcaption>}
     </figure>)}
   </div>;
 }

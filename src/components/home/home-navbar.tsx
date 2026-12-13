@@ -73,9 +73,9 @@ export function HomeNavbar({ page = "home" }: { page?: "home" | "services" | "pr
         <nav className={menuOpen ? "is-open" : ""} aria-label="Main navigation">
           {content.navigation.links.map(({ label, href }) => (
             <a className={(page === "projects" && label === "Projects") || (page === "about" && label === "About Us") || (page === "pricing" && label === "Pricing") ? "is-active" : undefined} href={page !== "home"
-              ? ({ Services: "/services", Projects: "/projects", "About Us": "/about", Insights: "/about", "Case Study": "/about", Pricing: "/pricing", More: "/home#more" } as Record<string, string>)[label] ?? href
-              : label === "Services" ? "/services" : label === "Projects" ? "/projects" : label === "Pricing" ? "/pricing" : label === "About Us" || label === "Insights" || label === "Case Study" ? "/about" : href} key={label} onClick={() => setMenuOpen(false)}>
-              <span>{label === "Insights" || label === "Case Study" ? "About Us" : label}</span>
+              ? ({ Services: "/services", Projects: "/projects", "About Us": "/about", Insights: "/blog", Blog: "/blog", "Case Study": "/projects", "Case Studies": "/projects", Pricing: "/pricing", More: "/home#more" } as Record<string, string>)[label] ?? href
+              : label === "Services" ? "/services" : label === "Projects" ? "/projects" : label === "Pricing" ? "/pricing" : label === "Insights" || label === "Blog" ? "/blog" : label === "Case Study" || label === "Case Studies" ? "/projects" : label === "About Us" ? "/about" : href} key={label} onClick={() => setMenuOpen(false)}>
+              <span>{label === "Insights" ? "Blog" : label === "Case Study" ? "Case Studies" : label}</span>
             </a>
           ))}
           <div className="nav-mobile-cta"><TalkButton label={content.navigation.cta} onClick={() => setMenuOpen(false)} /></div>

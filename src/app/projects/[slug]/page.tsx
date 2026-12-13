@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ProjectOverviewPage } from "@/components/projects/project-overview-page";
 import { getWebsiteContent } from "@/lib/website-content";
 import type { OverviewProject } from "@/lib/project-overview";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -25,5 +25,36 @@ export default async function Page({ params }: PageProps) {
   const [{ slug }, content] = await Promise.all([params, getWebsiteContent()]);
   const project = content.projectsPage.items.find((item) => item.id === slug || (item as OverviewProject).slug === slug);
   if (!project) notFound();
-  return <ProjectOverviewPage content={content} project={project} />;
+  const caseStudyJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        name: project.title,
+        description: project.description.replace(/<[^>]*>/g, " ").trim(),
+        author: { "@id": `${SITE_URL}/#organization` },
+        creator: { "@id": `${SITE_URL}/#organization` },
+        url: `${SITE_URL}/projects/${encodeURIComponent((project as OverviewProject).slug?.trim() || project.id)}`,
+        ...(project.image?.startsWith("http") || project.image?.startsWith("/") ? { image: project.image.startsWith("http") ? project.image : `${SITE_URL}${project.image}` } : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Projects", item: `${SITE_URL}/projects` },
+          { "@type": "ListItem", position: 3, name: project.title, item: `${SITE_URL}/projects/${encodeURIComponent((project as OverviewProject).slug?.trim() || project.id)}` },
+        ],
+      },
+    ],
+  };
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(caseStudyJsonLd) }}
+      />
+      <ProjectOverviewPage content={content} project={project} />
+    </>
+  );
 }

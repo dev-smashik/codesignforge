@@ -3,6 +3,7 @@ import { SITE_URL } from "@/lib/seo";
 import { getWebsiteContent } from "@/lib/website-content";
 import { serviceSlug } from "@/lib/service-detail-content";
 import type { OverviewProject } from "@/lib/project-overview";
+import { getBlogPosts } from "@/lib/blog";
 
 export const revalidate = 60;
 
@@ -53,5 +54,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       };
     });
 
-  return [...staticPages, ...servicePages, ...projectPages];
+  const blogPosts = await getBlogPosts();
+  const blogPages: MetadataRoute.Sitemap = [
+    { url: `${SITE_URL}/blog`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.8 },
+    ...blogPosts.map((post) => ({
+      url: `${SITE_URL}/blog/${post.slug}`,
+      lastModified: post.date ? new Date(`${post.date}T00:00:00`) : now,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+  ];
+
+  return [...staticPages, ...servicePages, ...projectPages, ...blogPages];
 }
