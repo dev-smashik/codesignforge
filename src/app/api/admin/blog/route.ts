@@ -1,0 +1,59 @@
+import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { isAdminSessionValid } from "@/lib/admin-auth";
+import { prisma } from "@/lib/prisma";
+import { auditLog } from "@/lib/audit-log";
+
+export const dynamic = "force-dynamic";
+
+const postSchema = z.object({
+  slug: z.string().trim().max(120).optional(),
+  title: z.string().trim().min(3).max(200),
+  description: z.string().trim().max(500).default(""),
+  tags: z.string().trim().max(300).default(""),
+  bodyHtml: z.string().min(10).max(200_000),
+  published: z.boolean().default(true),
+});
+
+export function slugify(input: string): string {
+  return input
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^\w\s-]/g, "")
+    .trim()
+    .replace(/[\s_]+/g, "-")
+    .replace(/-+/g, "-")
+    .slice(0, 120) || "post";
+}
+
+export function revalidateBlog(slug?: string) {
+  revalidatePath("/blog");
+  revalidatePath("/sitemap.xml");
+  if (slug) revalidatePath(`/blog/${slug}`);
+}
+
+export async function GET() {
+  if (!(await isAdminSessionValid())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const posts = await prisma.blogPost.findMany({ orderBy: { createdAt: "desc" } });
+  return NextResponse.json({ posts });
+}
+
+export async function POST(request: Request) {
+  if (!(await isAdminSessionValid())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const raw = await request.text();
+  if (raw.length > 1_000_000) return NextResponse.json({ error: "Post exceeds the 1 MB limit." }, { status: 413 });
+  let json: unknown;
+  try { json = JSON.parse(raw); } catch { return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 }); }
+  const parsed = postSchema.safeParse(json);
+  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid post data." }, { status: 400 });
+  const slug = slugify(parsed.data.slug?.trim() ? parsed.data.slug : parsed.data.title);
+  const existing = await prisma.blogPost.findUnique({ where: { slug } });
+  if (existing) return NextResponse.json({ error: `A post with slug "${slug}" already exists.` }, { status: 409 });
+  const post = await prisma.blogPost.create({
+    data: { ...parsed.data, slug },
+  });
+  revalidateBlog(slug);
+  await auditLog(`[admin] blog post created: ${slug}`);
+  return NextResponse.json({ post }, { status: 201 });
+}

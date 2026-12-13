@@ -60,6 +60,21 @@ model ImageAsset {
   @@map("image_assets")
 }
 
+model BlogPost {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String   @default("")
+  tags        String   @default("")
+  bodyHtml    String   @db.Text
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([published, createdAt])
+  @@map("blog_posts")
+}
+
 model SmtpConfiguration {
   id                String   @id @db.VarChar(32)
   host              String   @db.VarChar(255)

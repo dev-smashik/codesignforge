@@ -30,7 +30,53 @@ function parseFrontmatter(raw: string): { data: Record<string, string>; body: st
   return { data, body };
 }
 
+async function getDbBlogPosts(): Promise<BlogPost[]> {
+  try {
+    const { prisma } = await import("@/lib/prisma");
+    const rows = await prisma.blogPost.findMany({
+      where: { published: true },
+      orderBy: { createdAt: "desc" },
+    });
+    return rows.map((row) => ({
+      slug: row.slug,
+      title: row.title,
+      description: row.description,
+      date: row.createdAt.toISOString().slice(0, 10),
+      tags: row.tags.split(",").map((t) => t.trim()).filter(Boolean),
+      bodyHtml: row.bodyHtml,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export async function getAllBlogPostsIncludingDrafts(): Promise<BlogPost[]> {
+  try {
+    const { prisma } = await import("@/lib/prisma");
+    const rows = await prisma.blogPost.findMany({ orderBy: { createdAt: "desc" } });
+    return rows.map((row) => ({
+      slug: row.slug,
+      title: row.title,
+      description: row.description,
+      date: row.createdAt.toISOString().slice(0, 10),
+      tags: row.tags.split(",").map((t) => t.trim()).filter(Boolean),
+      bodyHtml: row.bodyHtml,
+    }));
+  } catch {
+    return [];
+  }
+}
+
 export async function getBlogPosts(): Promise<BlogPost[]> {
+  const dbPosts = await getDbBlogPosts();
+  const filePosts = await getFileBlogPosts();
+  const bySlug = new Map<string, BlogPost>();
+  for (const post of filePosts) bySlug.set(post.slug, post);
+  for (const post of dbPosts) bySlug.set(post.slug, post);
+  return [...bySlug.values()].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export async function getFileBlogPosts(): Promise<BlogPost[]> {
   let files: string[];
   try {
     files = await readdir(BLOG_DIR);
