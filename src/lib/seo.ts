@@ -1,0 +1,92 @@
+import type { Metadata } from "next";
+
+export const SITE_URL = "https://codesignforge.com";
+export const SITE_NAME = "Codesign Forge";
+
+/** Shared page metadata: canonical + Open Graph + Twitter card for every public page. */
+export function pageMetadata({
+  title,
+  description,
+  path,
+  type = "website",
+}: {
+  title: string;
+  description: string;
+  path: string;
+  type?: "website" | "article";
+}): Metadata {
+  const url = path.startsWith("http") ? path : `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: SITE_NAME,
+      type,
+      locale: "en_US",
+      images: [{ url: `${SITE_URL}/opengraph-image`, width: 1200, height: 630, alt: `${SITE_NAME} — Digital Product Design & Engineering` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [`${SITE_URL}/opengraph-image`],
+    },
+  };
+}
+
+export const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: `${SITE_URL}/favicon-192.png`,
+      email: "hello@codesignforge.com",
+      telephone: "+8801621942031",
+      sameAs: [
+        "https://www.facebook.com/CoDesignForge",
+        "https://www.instagram.com/codesignforge/",
+        "https://x.com/CoDesignForge",
+        "https://www.linkedin.com/company/codesignforge",
+        "https://www.behance.net/codesignforge",
+        "https://dribbble.com/codesignforge",
+      ],
+      contactPoint: {
+        "@type": "ContactPoint",
+        email: "hello@codesignforge.com",
+        telephone: "+8801621942031",
+        contactType: "sales",
+        areaServed: "Worldwide",
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      inLanguage: "en",
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": `${SITE_URL}/#business`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      email: "hello@codesignforge.com",
+      telephone: "+8801621942031",
+      priceRange: "$$",
+      areaServed: "Worldwide",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Dhaka",
+        addressCountry: "BD",
+      },
+    },
+  ],
+};

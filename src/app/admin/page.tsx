@@ -9,6 +9,11 @@ import { LoginForm } from "./login-form";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  title: "Admin | Codesign Forge",
+  robots: { index: false, follow: false },
+};
+
 export default async function AdminPage() {
   if (!(await isAdminSessionValid())) return <LoginForm />;
   const [content, privacyMarkdown, termsMarkdown] = await Promise.all([

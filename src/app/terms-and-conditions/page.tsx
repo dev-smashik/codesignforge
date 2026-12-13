@@ -7,11 +7,13 @@ import { ServiceFooter } from "@/components/services/service-page";
 import { PrivacyPolicyContent } from "@/components/legal/privacy-policy-content";
 import { getWebsiteContent } from "@/lib/website-content";
 import { privacyMarkdownToHtml } from "@/lib/privacy-policy";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms & Conditions | Codesign Forge",
   description: "Read the terms that govern the use of Codesign Forge website and services.",
-};
+  path: "/terms-and-conditions",
+});
 
 export default async function TermsAndConditionsPage() {
   const [content, termsMarkdown] = await Promise.all([

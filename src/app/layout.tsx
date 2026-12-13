@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter, Inter_Tight, Playfair_Display } from "next/font/google";
+import { organizationJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -48,6 +49,14 @@ export const metadata: Metadata = {
     description:
       "Strategic product design, modern engineering, and AI powered solutions for ambitious businesses.",
     type: "website",
+    locale: "en_US",
+    siteName: "Codesign Forge",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Codesign Forge | Digital Product Design & Engineering",
+    description:
+      "Strategic product design, modern engineering, and AI powered solutions for ambitious businesses.",
   },
 };
 
@@ -63,6 +72,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${bricolage.variable} ${inter.variable} ${interTight.variable} ${playfair.variable} bg-background font-body text-foreground antialiased`}>
+        <script
+          type="application/ld+json"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
         {children}
       </body>
     </html>

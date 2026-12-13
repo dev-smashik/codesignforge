@@ -7,11 +7,13 @@ import { ServiceFooter } from "@/components/services/service-page";
 import { PrivacyPolicyContent } from "@/components/legal/privacy-policy-content";
 import { getWebsiteContent } from "@/lib/website-content";
 import { privacyMarkdownToHtml } from "@/lib/privacy-policy";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy | Codesign Forge",
   description: "Learn how Codesign Forge collects, uses, stores, and protects personal information.",
-};
+  path: "/privacy-policy",
+});
 
 export default async function PrivacyPolicyPage() {
   const [content, policyMarkdown] = await Promise.all([

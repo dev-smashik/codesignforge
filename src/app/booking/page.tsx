@@ -6,6 +6,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Redirecting to Cal.com | Codesign Forge",
+  robots: { index: false, follow: false },
 };
 
 export default async function Page() {
