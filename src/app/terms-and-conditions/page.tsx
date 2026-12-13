@@ -9,6 +9,8 @@ import { getWebsiteContent } from "@/lib/website-content";
 import { privacyMarkdownToHtml } from "@/lib/privacy-policy";
 import { pageMetadata } from "@/lib/seo";
 
+export const revalidate = 60;
+
 export const metadata: Metadata = pageMetadata({
   title: "Terms & Conditions | Codesign Forge",
   description: "Read the terms that govern the use of Codesign Forge website and services.",

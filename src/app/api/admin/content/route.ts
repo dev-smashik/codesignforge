@@ -48,7 +48,7 @@ export async function PUT(request: Request) {
       create: { id: "home", content: parsed.data as Prisma.InputJsonValue },
       update: { content: parsed.data as Prisma.InputJsonValue },
     });
-    revalidatePath("/");
+    revalidatePath("/", "layout");
     revalidatePath("/privacy-policy");
     revalidatePath("/terms-and-conditions");
     revalidatePath("/booking");
@@ -56,6 +56,10 @@ export async function PUT(request: Request) {
     revalidatePath("/projects/[slug]", "page");
     revalidatePath("/services");
     revalidatePath("/services/[slug]", "page");
+    revalidatePath("/about");
+    revalidatePath("/contact");
+    revalidatePath("/pricing");
+    revalidatePath("/sitemap.xml");
     console.info(`[admin] website content updated at ${row.updatedAt.toISOString()}`);
     return NextResponse.json({ ok: true, updatedAt: row.updatedAt });
   } catch {

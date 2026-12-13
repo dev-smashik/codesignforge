@@ -3,7 +3,7 @@ import { getWebsiteContent } from "@/lib/website-content";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getWebsiteContent();

@@ -5,7 +5,7 @@ import { findServiceBySlug, getServiceDetailCopy, serviceSlug } from "@/lib/serv
 import { getWebsiteContent } from "@/lib/website-content";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 type PageProps = { params: Promise<{ slug: string }> };
 

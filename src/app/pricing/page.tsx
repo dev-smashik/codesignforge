@@ -3,7 +3,7 @@ import { PricingPage } from "@/components/pricing/pricing-page";
 import { getWebsiteContent } from "@/lib/website-content";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
