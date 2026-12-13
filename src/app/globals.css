@@ -1970,6 +1970,10 @@ input {
 p,h1,h2,h3,h4,h5,h6,li,td,th,figcaption,blockquote { cursor:default; }
 p a,p button,h1 a,h2 a,h3 a,h4 a,h5 a,h6 a,li a,li button { cursor:pointer; }
 
+/* Navbar active page underline (all pages) */
+.home-nav nav a { border-bottom:2px solid transparent; }
+.home-nav nav a.is-active { border-bottom-color:#dc532c;border-radius:0; }
+
 /* Blog */
 .blog-page { background:#fff;color:#0b0b0b;padding:140px 24px 80px; }
 .blog-page>section,.blog-page>article { max-width:1120px;margin-left:auto;margin-right:auto; }
