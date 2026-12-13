@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdminSessionValid } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { auditLog } from "@/lib/audit-log";
-import { revalidateBlog } from "../route";
+import { revalidateBlog } from "@/lib/blog-admin";
 import { getFileBlogPosts } from "@/lib/blog";
 
 /** One-time import: copies the file-based starter articles (src/content/blog) into the database so they become editable in admin. */

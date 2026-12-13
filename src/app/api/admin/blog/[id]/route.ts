@@ -3,7 +3,7 @@ import { z } from "zod";
 import { isAdminSessionValid } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { auditLog } from "@/lib/audit-log";
-import { slugify, revalidateBlog } from "../route";
+import { slugify, revalidateBlog } from "@/lib/blog-admin";
 
 export const dynamic = "force-dynamic";
 

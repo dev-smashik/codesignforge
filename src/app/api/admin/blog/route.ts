@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { isAdminSessionValid } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { auditLog } from "@/lib/audit-log";
+import { slugify, revalidateBlog } from "@/lib/blog-admin";
 
 export const dynamic = "force-dynamic";
 
@@ -15,23 +15,6 @@ const postSchema = z.object({
   bodyHtml: z.string().min(10).max(200_000),
   published: z.boolean().default(true),
 });
-
-export function slugify(input: string): string {
-  return input
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^\w\s-]/g, "")
-    .trim()
-    .replace(/[\s_]+/g, "-")
-    .replace(/-+/g, "-")
-    .slice(0, 120) || "post";
-}
-
-export function revalidateBlog(slug?: string) {
-  revalidatePath("/blog");
-  revalidatePath("/sitemap.xml");
-  if (slug) revalidatePath(`/blog/${slug}`);
-}
 
 export async function GET() {
   if (!(await isAdminSessionValid())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
