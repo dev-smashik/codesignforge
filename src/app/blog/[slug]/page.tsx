@@ -65,7 +65,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <HomeNavbar page="about" />
+      <HomeNavbar page="blog" />
       <main className="blog-page">
         <article className="blog-article">
           <header className="blog-article-header">

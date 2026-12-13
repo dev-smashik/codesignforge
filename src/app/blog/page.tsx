@@ -36,7 +36,7 @@ export default async function BlogPage() {
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <HomeNavbar page="about" />
+      <HomeNavbar page="blog" />
       <main className="blog-page">
         <section className="blog-hero">
           <p className="blog-eyebrow">Codesign Forge Blog</p>
