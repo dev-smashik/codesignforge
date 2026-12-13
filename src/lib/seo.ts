@@ -47,6 +47,21 @@ export const organizationJsonLd = {
       name: SITE_NAME,
       url: SITE_URL,
       logo: `${SITE_URL}/favicon-192.png`,
+      description:
+        "Codesign Forge is a digital product design and engineering agency based in Dhaka, Bangladesh, working worldwide. It partners with startups, SaaS companies, and growing businesses to design, build, and scale digital products — UI/UX design, branding, web and software development, Webflow/Framer builds, and AI-powered solutions.",
+      slogan: "We design, engineer and scale digital products that drive business growth.",
+      knowsAbout: [
+        "UI/UX Product Design",
+        "Branding & Identity",
+        "Web Application Development",
+        "Mobile App Design",
+        "Webflow Development",
+        "Framer Development",
+        "Design Systems",
+        "SaaS Product Design",
+        "AI-powered Products",
+        "UX Audits",
+      ],
       email: "hello@codesignforge.com",
       telephone: "+8801621942031",
       sameAs: [
