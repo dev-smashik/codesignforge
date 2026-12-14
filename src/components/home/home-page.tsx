@@ -741,6 +741,9 @@ export function ContactForm({ contentOverride, hideSubject = false }: { contentO
     const script = document.createElement("script");
     script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     script.async = true;
+    // CSP nonce (set by middleware) so the dynamically-created script is allowed.
+    const nonce = document.querySelector('script[nonce]')?.getAttribute("nonce");
+    if (nonce) script.setAttribute("nonce", nonce);
     script.onload = render;
     document.head.appendChild(script);
     return () => { script.remove(); };
