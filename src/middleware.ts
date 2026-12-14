@@ -32,31 +32,27 @@ function buildCsp(nonce: string) {
   ].join("; ");
 }
 
-function withSecurityHeaders(request: NextRequest, response: NextResponse) {
-  // Per-request nonce: Next.js applies it to its inline scripts automatically
-  // when the CSP header carries a nonce, so no 'unsafe-inline'/'unsafe-eval' needed.
-  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const csp = buildCsp(nonce);
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-nonce", nonce);
-  requestHeaders.set("Content-Security-Policy", csp);
-
-  const proxied = NextResponse.next({ request: { headers: requestHeaders } });
-  proxied.headers.set("Content-Security-Policy", csp);
-  proxied.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
-  proxied.headers.set("X-Content-Type-Options", "nosniff");
-  proxied.headers.set("X-Frame-Options", "SAMEORIGIN");
-  proxied.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  proxied.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-  return proxied;
-}
-
 export function middleware(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith("/api/admin")) {
     const blocked = csrf(request);
     if (blocked.status === 403) return blocked;
   }
-  return withSecurityHeaders(request, NextResponse.next());
+
+  // Fresh nonce per request, forwarded to the app via headers so Next.js
+  // stamps it onto its inline scripts (in layout via headers()).
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const csp = buildCsp(nonce);
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("Content-Security-Policy", csp);
+  response.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("X-Frame-Options", "SAMEORIGIN");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  return response;
 }
 
 export const config = {

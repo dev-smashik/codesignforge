@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Bricolage_Grotesque, Inter, Inter_Tight, Playfair_Display } from "next/font/google";
 import { organizationJsonLd } from "@/lib/seo";
 import "./globals.css";
@@ -66,11 +67,14 @@ export const viewport: Viewport = {
   themeColor: "#101010",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Reading headers() opts the layout into dynamic rendering so the
+  // per-request CSP nonce from middleware is applied to inline scripts.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
-    <html lang="en">
+    <html lang="en" {...(nonce ? { nonce } : {})}>
       <body className={`${bricolage.variable} ${inter.variable} ${interTight.variable} ${playfair.variable} bg-background font-body text-foreground antialiased`}>
         <script
           type="application/ld+json"
