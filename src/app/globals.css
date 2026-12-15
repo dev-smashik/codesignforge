@@ -2039,7 +2039,7 @@ a.blog-tag:hover { border-color:#dc532c;color:#dc532c; }
 .blog-article-body blockquote { margin:32px 0;padding:20px 24px;border-left:4px solid #dc532c;background:#faf5f2;border-radius:0 12px 12px 0; }
 .blog-article-body blockquote p { margin:0; }
 .blog-article-body img { max-width:100%;height:auto;border-radius:12px; }
-.blog-aside { min-width:0; }
+.blog-aside { min-width:0;align-self:stretch; }
 .blog-aside-sticky { position:sticky;top:110px;display:flex;flex-direction:column;gap:20px; }
 .blog-toc { border:1px solid #e5e5e5;border-radius:12px;padding:22px;background:#fafafa; }
 .blog-toc-title { color:#0b0b0b;font:600 15px/1.4 var(--font-bricolage),sans-serif;margin:0 0 12px; }
