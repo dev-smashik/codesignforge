@@ -77,7 +77,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         datePublished: post.date,
         dateModified: post.date,
         author: post.author
-          ? { "@type": "Person", name: post.author }
+          ? { "@type": "Person", name: post.author, ...(post.authorImage ? { image: post.authorImage } : {}) }
           : { "@id": `${SITE_URL}/#organization` },
         publisher: { "@id": `${SITE_URL}/#organization` },
         mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
@@ -118,7 +118,15 @@ export default async function BlogPostPage({ params }: PageProps) {
               <h1>{post.title}</h1>
               {post.description && <p className="blog-article-lede">{post.description}</p>}
               <p className="blog-article-meta">
+                <span className="blog-author-byline">
+                {post.authorImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={post.authorImage} alt="" className="blog-author-avatar" />
+                ) : post.author ? (
+                  <span className="blog-author-avatar blog-author-initials" aria-hidden="true">{post.author.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("")}</span>
+                ) : null}
                 <span>By {post.author || "Codesign Forge Team"}</span>
+              </span>
                 <span> · </span>
                 <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
                 <span> · {getReadMinutes(post)} min read</span>

@@ -21,6 +21,7 @@ export async function POST() {
         tags: post.tags.join(", "),
         cover: post.cover ?? "",
         author: post.author ?? "",
+        authorImage: post.authorImage ?? "",
         bodyHtml: post.bodyHtml,
         published: true,
       },

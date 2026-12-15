@@ -2027,6 +2027,9 @@ a.blog-tag:hover { border-color:#dc532c;color:#dc532c; }
 .blog-back:hover { border-color:#0b0b0b; }
 .blog-article-lede { color:#404040;font:400 20px/1.55 var(--font-inter),sans-serif;margin:0 0 20px; }
 .blog-article-meta { color:#737373;font:400 16px/1.5 var(--font-inter),sans-serif;margin:0 0 36px; }
+.blog-author-byline { display:inline-flex;align-items:center;gap:9px;vertical-align:middle; }
+.blog-author-avatar { width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid #e5e5e5; }
+.blog-author-initials { display:inline-grid;place-items:center;background:#14100e;color:#fff;font:600 12px/1 var(--font-inter),sans-serif;letter-spacing:.02em; }
 .blog-article-cover { margin:0 0 40px;border:1px solid #e5e5e5;border-radius:16px;overflow:hidden; }
 .blog-article-cover img { width:100%;height:auto;display:block; }
 .blog-article-body { color:#262626;font:400 19px/1.7 var(--font-inter),sans-serif; }

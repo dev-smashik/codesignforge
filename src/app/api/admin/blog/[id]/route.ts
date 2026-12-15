@@ -14,6 +14,7 @@ const postSchema = z.object({
   tags: z.string().trim().max(300).default(""),
   cover: z.string().trim().max(1000).default(""),
   author: z.string().trim().max(120).default(""),
+  authorImage: z.string().trim().max(1000).default(""),
   bodyHtml: z.string().min(10).max(200_000),
   published: z.boolean().default(true),
 });

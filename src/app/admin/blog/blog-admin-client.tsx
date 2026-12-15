@@ -12,12 +12,13 @@ type Post = {
   tags: string;
   cover: string;
   author: string;
+  authorImage: string;
   bodyHtml: string;
   published: boolean;
   createdAt: string;
 };
 
-const emptyForm = { slug: "", title: "", description: "", tags: "", cover: "", author: "", bodyHtml: "", published: true };
+const emptyForm = { slug: "", title: "", description: "", tags: "", cover: "", author: "", authorImage: "", bodyHtml: "", published: true };
 
 export function BlogAdminClient() {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -75,7 +76,7 @@ export function BlogAdminClient() {
 
   function edit(post: Post) {
     setEditingId(post.id);
-    setForm({ slug: post.slug, title: post.title, description: post.description, tags: post.tags, cover: post.cover ?? "", author: post.author ?? "", bodyHtml: post.bodyHtml, published: post.published });
+    setForm({ slug: post.slug, title: post.title, description: post.description, tags: post.tags, cover: post.cover ?? "", author: post.author ?? "", authorImage: post.authorImage ?? "", bodyHtml: post.bodyHtml, published: post.published });
     setMessage(""); setError(""); setView("editor");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -123,6 +124,20 @@ export function BlogAdminClient() {
   const filteredPosts = posts.filter((p) =>
     !search.trim() || `${p.title} ${p.slug} ${p.tags}`.toLowerCase().includes(search.trim().toLowerCase()),
   );
+
+  async function uploadAuthorImage(file?: File) {
+    if (!file) return;
+    setCoverBusy(true); setError("");
+    const formData = new FormData(); formData.set("image", file);
+    try {
+      const res = await fetch("/api/admin/image", { method: "POST", body: formData });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "Author image upload failed.");
+      setForm((f) => ({ ...f, authorImage: String(data.src ?? "") }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Author image upload failed.");
+    } finally { setCoverBusy(false); }
+  }
 
   const inputClass = "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring";
   const labelClass = "block text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5";
@@ -223,6 +238,27 @@ export function BlogAdminClient() {
                 <label className={labelClass} htmlFor="blog-author">Author name</label>
                 <input id="blog-author" className={inputClass} value={form.author} onChange={set("author")} placeholder="e.g. Smashik Hossain" />
                 <p className="mt-1 text-xs text-muted-foreground">Shown as “By …” on the article. Leave empty for Codesign Forge Team.</p>
+                <div className="mt-3 flex items-center gap-3">
+                  {form.authorImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={form.authorImage} alt="Author preview" className="size-11 shrink-0 rounded-full border border-border object-cover" />
+                  ) : (
+                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold text-muted-foreground" aria-hidden="true">?</span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <label className={labelClass} htmlFor="blog-author-image">Author photo (optional, square works best)</label>
+                    <input id="blog-author-image" className={`${inputClass} font-mono text-xs`} value={form.authorImage} onChange={set("authorImage")} placeholder="Upload or paste image URL…" />
+                  </div>
+                </div>
+                <div className="mt-2 flex gap-2">
+                  <label className="inline-flex flex-1 cursor-pointer items-center justify-center rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-accent has-[input:disabled]:opacity-60">
+                    {coverBusy ? "Uploading…" : "Upload photo"}
+                    <input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={coverBusy} onChange={(e) => { void uploadAuthorImage(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
+                  </label>
+                  {form.authorImage && (
+                    <button type="button" onClick={() => setForm((f) => ({ ...f, authorImage: "" }))} className="rounded-lg border border-destructive/40 px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10">Remove</button>
+                  )}
+                </div>
               </div>
               <button type="submit" className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50" disabled={busy}>
                 {busy ? "Saving…" : editingId ? "Save changes" : "Create post"}

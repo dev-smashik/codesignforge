@@ -9,6 +9,7 @@ export type BlogPost = {
   tags: string[];
   cover?: string;
   author?: string;
+  authorImage?: string;
   bodyHtml: string;
 };
 
@@ -46,6 +47,7 @@ async function getDbBlogPosts(): Promise<BlogPost[]> {
       tags: row.tags.split(",").map((t) => t.trim()).filter(Boolean),
       cover: row.cover || undefined,
       author: row.author || undefined,
+      authorImage: row.authorImage || undefined,
       bodyHtml: row.bodyHtml,
     }));
   } catch {
@@ -65,6 +67,7 @@ export async function getAllBlogPostsIncludingDrafts(): Promise<BlogPost[]> {
       tags: row.tags.split(",").map((t) => t.trim()).filter(Boolean),
       cover: row.cover || undefined,
       author: row.author || undefined,
+      authorImage: row.authorImage || undefined,
       bodyHtml: row.bodyHtml,
     }));
   } catch {
@@ -84,6 +87,7 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
       ...post,
       cover: post.cover ?? filePost?.cover,
       author: post.author ?? filePost?.author,
+      authorImage: post.authorImage ?? filePost?.authorImage,
     });
   }
   return [...bySlug.values()].sort((a, b) => b.date.localeCompare(a.date));
@@ -110,6 +114,7 @@ export async function getFileBlogPosts(): Promise<BlogPost[]> {
       tags: (data.tags ?? "").split(",").map((t) => t.trim()).filter(Boolean),
       cover: data.cover || undefined,
       author: data.author || undefined,
+      authorImage: data.authorImage || undefined,
       bodyHtml: body,
     });
   }
