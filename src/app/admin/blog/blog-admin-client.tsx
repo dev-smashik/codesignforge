@@ -11,12 +11,13 @@ type Post = {
   description: string;
   tags: string;
   cover: string;
+  author: string;
   bodyHtml: string;
   published: boolean;
   createdAt: string;
 };
 
-const emptyForm = { slug: "", title: "", description: "", tags: "", cover: "", bodyHtml: "", published: true };
+const emptyForm = { slug: "", title: "", description: "", tags: "", cover: "", author: "", bodyHtml: "", published: true };
 
 export function BlogAdminClient() {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -74,7 +75,7 @@ export function BlogAdminClient() {
 
   function edit(post: Post) {
     setEditingId(post.id);
-    setForm({ slug: post.slug, title: post.title, description: post.description, tags: post.tags, cover: post.cover ?? "", bodyHtml: post.bodyHtml, published: post.published });
+    setForm({ slug: post.slug, title: post.title, description: post.description, tags: post.tags, cover: post.cover ?? "", author: post.author ?? "", bodyHtml: post.bodyHtml, published: post.published });
     setMessage(""); setError(""); setView("editor");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -217,6 +218,11 @@ export function BlogAdminClient() {
                 >
                   <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${form.published ? "left-[22px]" : "left-0.5"}`} />
                 </button>
+              </div>
+              <div>
+                <label className={labelClass} htmlFor="blog-author">Author name</label>
+                <input id="blog-author" className={inputClass} value={form.author} onChange={set("author")} placeholder="e.g. Smashik Hossain" />
+                <p className="mt-1 text-xs text-muted-foreground">Shown as “By …” on the article. Leave empty for Codesign Forge Team.</p>
               </div>
               <button type="submit" className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50" disabled={busy}>
                 {busy ? "Saving…" : editingId ? "Save changes" : "Create post"}

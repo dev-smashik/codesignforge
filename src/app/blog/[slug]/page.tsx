@@ -76,7 +76,9 @@ export default async function BlogPostPage({ params }: PageProps) {
         description: post.description,
         datePublished: post.date,
         dateModified: post.date,
-        author: { "@id": `${SITE_URL}/#organization` },
+        author: post.author
+          ? { "@type": "Person", name: post.author }
+          : { "@id": `${SITE_URL}/#organization` },
         publisher: { "@id": `${SITE_URL}/#organization` },
         mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
         keywords: post.tags.join(", "),
@@ -116,7 +118,7 @@ export default async function BlogPostPage({ params }: PageProps) {
               <h1>{post.title}</h1>
               {post.description && <p className="blog-article-lede">{post.description}</p>}
               <p className="blog-article-meta">
-                <span>By Codesign Forge Team</span>
+                <span>By {post.author || "Codesign Forge Team"}</span>
                 <span> · </span>
                 <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
                 <span> · {getReadMinutes(post)} min read</span>

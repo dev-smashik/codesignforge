@@ -8,6 +8,7 @@ export type BlogPost = {
   date: string;
   tags: string[];
   cover?: string;
+  author?: string;
   bodyHtml: string;
 };
 
@@ -44,6 +45,7 @@ async function getDbBlogPosts(): Promise<BlogPost[]> {
       date: row.createdAt.toISOString().slice(0, 10),
       tags: row.tags.split(",").map((t) => t.trim()).filter(Boolean),
       cover: row.cover || undefined,
+      author: row.author || undefined,
       bodyHtml: row.bodyHtml,
     }));
   } catch {
@@ -62,6 +64,7 @@ export async function getAllBlogPostsIncludingDrafts(): Promise<BlogPost[]> {
       date: row.createdAt.toISOString().slice(0, 10),
       tags: row.tags.split(",").map((t) => t.trim()).filter(Boolean),
       cover: row.cover || undefined,
+      author: row.author || undefined,
       bodyHtml: row.bodyHtml,
     }));
   } catch {
@@ -76,8 +79,12 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
   for (const post of filePosts) bySlug.set(post.slug, post);
   for (const post of dbPosts) {
     // Keep the file post's cover when the DB row has none (e.g. seeded posts).
-    const fileCover = bySlug.get(post.slug)?.cover;
-    bySlug.set(post.slug, post.cover ? post : { ...post, cover: fileCover });
+    const filePost = bySlug.get(post.slug);
+    bySlug.set(post.slug, {
+      ...post,
+      cover: post.cover ?? filePost?.cover,
+      author: post.author ?? filePost?.author,
+    });
   }
   return [...bySlug.values()].sort((a, b) => b.date.localeCompare(a.date));
 }
@@ -102,6 +109,7 @@ export async function getFileBlogPosts(): Promise<BlogPost[]> {
       date: data.date ?? "",
       tags: (data.tags ?? "").split(",").map((t) => t.trim()).filter(Boolean),
       cover: data.cover || undefined,
+      author: data.author || undefined,
       bodyHtml: body,
     });
   }
