@@ -110,3 +110,47 @@ export async function isAdminSessionValid() {
   await slideSession(verified);
   return true;
 }
+
+// --- Second-factor pending state -------------------------------------------------
+// After a correct password (when TOTP is enabled) login sets this short-lived
+// (5 min) signed cookie instead of a full session. /api/admin/verify turns it
+// into a full session once a valid TOTP/recovery code is presented.
+const PENDING_COOKIE = "codesign-admin-pending";
+const PENDING_MAX_AGE = 60 * 5;
+
+export async function createPendingSecondFactor() {
+  const expires = Math.floor(Date.now() / 1000) + PENDING_MAX_AGE;
+  const payload = `pending:${expires}`;
+  const jar = await cookies();
+  jar.set(PENDING_COOKIE, `${payload}.${signature(payload)}`, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict" as const,
+    path: "/",
+    maxAge: PENDING_MAX_AGE,
+  });
+}
+
+export async function hasValidPendingSecondFactor(): Promise<boolean> {
+  const value = (await cookies()).get(PENDING_COOKIE)?.value;
+  if (!value) return false;
+  const split = value.lastIndexOf(".");
+  if (split < 0) return false;
+  const payload = value.slice(0, split);
+  const supplied = Buffer.from(value.slice(split + 1));
+  const expected = Buffer.from(signature(payload));
+  const [kind, expiresRaw] = payload.split(":");
+  const expires = Number(expiresRaw);
+  return (
+    kind === "pending"
+    && Number.isFinite(expires)
+    && expires > Math.floor(Date.now() / 1000)
+    && supplied.length === expected.length
+    && timingSafeEqual(supplied, expected)
+  );
+}
+
+export async function clearPendingSecondFactor() {
+  const jar = await cookies();
+  jar.delete(PENDING_COOKIE);
+}

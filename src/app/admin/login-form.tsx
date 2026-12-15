@@ -12,7 +12,7 @@ export function LoginForm() {
       const response = await fetch("/api/admin/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Sign in failed.");
-      window.location.assign("/admin");
+      window.location.assign(result.requiresTotp ? "/admin/verify" : "/admin");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Sign in failed."); }
     finally { setLoading(false); }
   };

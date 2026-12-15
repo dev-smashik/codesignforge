@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createAdminSession, passwordIsValid } from "@/lib/admin-auth";
+import { createAdminSession, createPendingSecondFactor, passwordIsValid } from "@/lib/admin-auth";
+import { isTotpEnabled } from "@/lib/admin-2fa";
 import { clientIp } from "@/lib/audit-log";
 import { checkNotificationRateLimit } from "@/lib/notification-rate-limit";
 
@@ -27,6 +28,13 @@ export async function POST(request: Request) {
     if (!passwordIsValid(body.data.password)) {
       console.warn(`[admin] failed login attempt ip=${ipAddress}`);
       return NextResponse.json({ error: "The password is incorrect." }, { status: 401 });
+    }
+    // Second factor: with TOTP enabled, a correct password alone only earns
+    // a short-lived pending cookie; /api/admin/verify issues the session.
+    if (await isTotpEnabled()) {
+      await createPendingSecondFactor();
+      console.info(`[admin] password accepted, awaiting second factor ip=${ipAddress}`);
+      return NextResponse.json({ ok: true, requiresTotp: true });
     }
     await createAdminSession();
     console.info(`[admin] successful login ip=${ipAddress}`);
