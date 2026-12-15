@@ -82,6 +82,25 @@ model BlogPost {
   @@map("blog_posts")
 }
 
+model AdminTotp {
+  id              String   @id // always "primary"
+  secretEncrypted String
+  enabled         Boolean  @default(false)
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("admin_totps")
+}
+
+model AdminRecoveryCode {
+  id        String    @id @default(cuid())
+  codeHash  String    @unique
+  usedAt    DateTime?
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@map("admin_recovery_codes")
+}
+
 model SmtpConfiguration {
   id                String   @id @db.VarChar(32)
   host              String   @db.VarChar(255)
