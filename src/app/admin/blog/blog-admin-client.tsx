@@ -26,6 +26,7 @@ export function BlogAdminClient() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [view, setView] = useState<"list" | "editor">("list");
   const [coverBusy, setCoverBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -49,7 +50,7 @@ export function BlogAdminClient() {
     setBusy(false);
     if (!res.ok) { setError(data.error ?? "Save failed."); return; }
     setMessage(editingId ? "Post updated." : "Post created.");
-    setForm(emptyForm); setEditingId(null);
+    setForm(emptyForm); setEditingId(null); setView("list");
     load();
   }
 
@@ -59,11 +60,22 @@ export function BlogAdminClient() {
     setMessage(""); setError("");
   }
 
+  function newPost() {
+    resetForm();
+    setView("editor");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function backToList() {
+    resetForm();
+    setView("list");
+  }
+
   function edit(post: Post) {
     setEditingId(post.id);
     setForm({ slug: post.slug, title: post.title, description: post.description, tags: post.tags, cover: post.cover ?? "", bodyHtml: post.bodyHtml, published: post.published });
-    setMessage(""); setError("");
-    document.getElementById("blog-editor")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setMessage(""); setError(""); setView("editor");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function remove(post: Post) {
@@ -72,7 +84,7 @@ export function BlogAdminClient() {
     const res = await fetch(`/api/admin/blog/${post.id}`, { method: "DELETE" });
     setBusy(false);
     if (!res.ok) { setError("Delete failed."); return; }
-    if (editingId === post.id) resetForm();
+    if (editingId === post.id) { setEditingId(null); setForm(emptyForm); }
     load();
   }
 
@@ -128,7 +140,7 @@ export function BlogAdminClient() {
           <div className="flex items-center gap-2">
             <a className="hidden rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent sm:inline-flex" href="/admin">← Content editor</a>
             <a className="hidden rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent sm:inline-flex" href="/blog" target="_blank" rel="noreferrer">View blog ↗</a>
-            <button type="button" onClick={() => { resetForm(); document.getElementById("blog-editor")?.scrollIntoView({ behavior: "smooth" }); }} className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:opacity-90">+ New post</button>
+            <button type="button" onClick={newPost} className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:opacity-90">+ Add new blog</button>
           </div>
         </div>
       </header>
@@ -137,11 +149,15 @@ export function BlogAdminClient() {
         {message && <p role="status" className="rounded-xl bg-emerald-100 px-4 py-3 text-sm font-medium text-emerald-900">{message}</p>}
         {error && <p role="alert" className="rounded-xl bg-red-100 px-4 py-3 text-sm font-medium text-red-900">{error}</p>}
 
+        {view === "editor" ? (
         <form id="blog-editor" onSubmit={save} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           {/* Main writing column */}
           <section className={`${cardClass} space-y-5 p-5 md:p-7`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h1 className="text-lg font-semibold">{editingId ? "Edit article" : "Write a new article"}</h1>
+              <div className="flex items-center gap-3">
+                <button type="button" onClick={backToList} className="rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium hover:bg-accent">← All posts</button>
+                <h1 className="text-lg font-semibold">{editingId ? "Edit article" : "Write a new article"}</h1>
+              </div>
               <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${form.published ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
                 {form.published ? "Published" : "Draft"}
               </span>
@@ -207,7 +223,7 @@ export function BlogAdminClient() {
               <div className="flex gap-2">
                 {editingId && (
                   <>
-                    <button type="button" onClick={resetForm} className="flex-1 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Cancel edit</button>
+                    <button type="button" onClick={backToList} className="flex-1 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Cancel edit</button>
                     <a className="flex-1 rounded-lg border border-border px-3 py-2 text-center text-sm font-medium hover:bg-accent" href={`/blog/${form.slug || editingId}`} target="_blank" rel="noreferrer">View post ↗</a>
                   </>
                 )}
@@ -256,7 +272,8 @@ export function BlogAdminClient() {
             </section>
           </aside>
         </form>
-
+        ) : (
+        <>
         {/* Posts list */}
         <section className={`${cardClass} overflow-hidden`}>
           <div className="flex flex-wrap items-center gap-3 border-b border-border p-5">
@@ -307,6 +324,8 @@ export function BlogAdminClient() {
             ))}
           </ul>
         </section>
+        </>
+        )}
       </main>
     </div>
   );
