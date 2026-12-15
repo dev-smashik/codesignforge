@@ -21,8 +21,13 @@ export type PublicSmtpSettings = Omit<SmtpSettings, "password"> & {
 };
 
 function encryptionKey() {
-  const secret = process.env.ADMIN_SESSION_SECRET;
-  if (!secret) throw new Error("ADMIN_SESSION_SECRET is required to encrypt SMTP credentials.");
+  // Dedicated secret preferred; fall back to the session secret so existing
+  // ciphertext stays decryptable until SMTP_ENCRYPTION_SECRET is configured.
+  // The HKDF salt/info are unchanged, so the derived key is identical when
+  // falling back — rotating the session secret alone no longer breaks (or
+  // silently re-keys) the stored SMTP password once the dedicated secret is set.
+  const secret = process.env.SMTP_ENCRYPTION_SECRET || process.env.ADMIN_SESSION_SECRET;
+  if (!secret) throw new Error("SMTP_ENCRYPTION_SECRET (or ADMIN_SESSION_SECRET) is required to encrypt SMTP credentials.");
   return Buffer.from(hkdfSync("sha256", Buffer.from(secret), Buffer.from("codesign-forge"), Buffer.from("smtp-settings-aes-256-gcm-v1"), 32));
 }
 
