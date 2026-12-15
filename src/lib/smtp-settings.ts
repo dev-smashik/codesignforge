@@ -39,13 +39,33 @@ function encryptPassword(password: string) {
   return [iv, cipher.getAuthTag(), encrypted].map((part) => part.toString("base64url")).join(".");
 }
 
-function decryptPassword(value: string) {
+function keyFromSecret(secret: string) {
+  return Buffer.from(hkdfSync("sha256", Buffer.from(secret), Buffer.from("codesign-forge"), Buffer.from("smtp-settings-aes-256-gcm-v1"), 32));
+}
+
+function tryDecrypt(value: string, key: Buffer) {
   const [encodedIv, encodedTag, encodedCiphertext] = value.split(".");
-  if (!encodedIv || !encodedTag || !encodedCiphertext) throw new Error("Saved SMTP password is invalid. Please enter it again.");
-  const decipher = createDecipheriv("aes-256-gcm", encryptionKey(), Buffer.from(encodedIv, "base64url"));
+  const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(encodedIv, "base64url"));
   decipher.setAAD(PASSWORD_AAD);
   decipher.setAuthTag(Buffer.from(encodedTag, "base64url"));
   return Buffer.concat([decipher.update(Buffer.from(encodedCiphertext, "base64url")), decipher.final()]).toString("utf8");
+}
+
+function decryptPassword(value: string) {
+  const [encodedIv, encodedTag, encodedCiphertext] = value.split(".");
+  if (!encodedIv || !encodedTag || !encodedCiphertext) throw new Error("Saved SMTP password is invalid. Please enter it again.");
+  // Primary key first; if a dedicated secret was configured after the
+  // password was stored under the session-secret-derived key, fall back to
+  // that legacy key so existing ciphertext keeps working (it is re-encrypted
+  // under the primary key on the next settings save).
+  try {
+    return tryDecrypt(value, encryptionKey());
+  } catch {
+    const legacy = process.env.ADMIN_SESSION_SECRET;
+    const dedicated = process.env.SMTP_ENCRYPTION_SECRET;
+    if (!legacy || legacy === dedicated) throw new Error("Saved SMTP password is invalid. Please enter it again.");
+    return tryDecrypt(value, keyFromSecret(legacy));
+  }
 }
 
 function addressOnly(value: string | undefined, fallback: string) {
