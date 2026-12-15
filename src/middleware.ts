@@ -17,9 +17,12 @@ function csrf(request: NextRequest) {
 }
 
 function buildCsp(nonce: string) {
+  // React uses eval() in development for callstack reconstruction (and
+  // Turbopack HMR needs it too), so only allow it outside production.
+  const devEval = process.env.NODE_ENV !== "production" ? " 'unsafe-eval'" : "";
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' https://challenges.cloudflare.com`,
+    `script-src 'self' 'nonce-${nonce}'${devEval} https://challenges.cloudflare.com`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
