@@ -23,8 +23,15 @@ function buildCsp(nonce: string) {
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}'${devEval} https://challenges.cloudflare.com`,
+    // 'unsafe-inline' stays for styles: the app renders ~2k inline style
+    // attributes (React/motion) and MagicUI <style> elements; removing it
+    // would break visuals. Images/media are self-hosted (verified across
+    // pages), so no bare https: allowance — the admin media library serves
+    // uploads from this origin, and external image URLs will be blocked.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https:",
+    "img-src 'self' data: blob:",
+    "media-src 'self' data: blob:",
+    "manifest-src 'self'",
     "font-src 'self' data:",
     "connect-src 'self' https://challenges.cloudflare.com",
     "frame-src https://challenges.cloudflare.com",
