@@ -53,7 +53,7 @@ jobs:
         shell: bash
         run: |
           report=$(ssh -i ~/.ssh/cpanel_deploy_key -p "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}" \
-            "df -h ~; echo ---; du -sh ~ 2>/dev/null; du -sh ~/public_html/codesignforge 2>/dev/null; ls -d ~/*.staging-* ~/*.failed-* ~/.codesignforge-*.tar.gz 2>/dev/null | head")
+            "df -h ~; echo ---quota---; quota -s 2>/dev/null || echo quota-command-unavailable; echo ---; du -sh ~ 2>/dev/null; du -sh ~/public_html/codesignforge 2>/dev/null; ls -d ~/*.staging-* ~/*.failed-* ~/.codesignforge-*.tar.gz 2>/dev/null | head")
           echo "$report"
           pct=$(ssh -i ~/.ssh/cpanel_deploy_key -p "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}" \
             "df ~ | awk 'NR==2 {gsub(/%/,\"\",\$5); print \$5}'")
