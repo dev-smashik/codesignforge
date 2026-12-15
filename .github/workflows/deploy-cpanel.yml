@@ -96,6 +96,20 @@ jobs:
           printf '%s\n' "$CPANEL_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
+      # Reclaim disk quota BEFORE uploading: aborted deploys leave a full
+      # staging copy of the app plus per-revision archives in the home dir,
+      # which can fill the cPanel quota so even the upload itself fails.
+      - name: Clean stale deploy artifacts on server
+        if: steps.deploy_config.outputs.enabled == 'true'
+        env:
+          CPANEL_SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
+          CPANEL_SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
+          CPANEL_SSH_PORT: ${{ secrets.CPANEL_SSH_PORT }}
+          CPANEL_APP_ROOT: ${{ secrets.CPANEL_APP_ROOT }}
+        run: |
+          ssh -i ~/.ssh/cpanel_deploy_key -p "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}" \
+            "rm -rf -- ${CPANEL_APP_ROOT}.staging-* ${CPANEL_APP_ROOT}.failed-* ~/.codesignforge-*.tar.gz; df -h ~ | tail -1"
+
       - name: Plan overlay parts
         if: steps.deploy_config.outputs.enabled == 'true'
         id: overlay_plan
