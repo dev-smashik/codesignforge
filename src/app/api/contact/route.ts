@@ -17,11 +17,19 @@ const contactSchema = z.object({
   captchaToken: z.string().max(4000).optional().default(""),
 });
 
-// Cloudflare Turnstile verification. Skipped entirely when the secret key
-// is not configured, so the form keeps working until the widget is created.
+// Cloudflare Turnstile verification. Fail-closed in production: if the
+// secret key is missing there, reject rather than silently skip the captcha
+// (the secret is configured in the cPanel app environment). In development
+// the check is skipped so local forms work without a widget key.
 async function verifyTurnstile(token: string, ipAddress: string): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return true;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      console.error("[contact] TURNSTILE_SECRET_KEY is not configured in production; rejecting submission.");
+      return false;
+    }
+    return true;
+  }
   if (!token) return false;
   try {
     const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
