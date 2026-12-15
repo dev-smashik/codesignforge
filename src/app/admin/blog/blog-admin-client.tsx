@@ -173,9 +173,9 @@ export function BlogAdminClient() {
                 <p>{wordCount.toLocaleString()} words · ~{readMinutes} min read</p>
               </div>
               {form.bodyHtml.trim() && (
-                <details className="mt-4 overflow-hidden rounded-xl border border-border">
-                  <summary className="cursor-pointer bg-muted/50 px-4 py-2.5 text-sm font-semibold">Preview (as published)</summary>
-                  <div className="blog-article-body px-5 py-4" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(form.bodyHtml) }} />
+                <details className="mt-4 overflow-hidden rounded-xl border border-border bg-white text-neutral-900">
+                  <summary className="cursor-pointer bg-neutral-100 px-4 py-2.5 text-sm font-semibold text-neutral-900">Preview (as published)</summary>
+                  <div className="blog-article-body max-h-[560px] overflow-y-auto px-5 py-4" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(form.bodyHtml) }} />
                 </details>
               )}
             </div>
