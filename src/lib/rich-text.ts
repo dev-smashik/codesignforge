@@ -1,4 +1,4 @@
-const allowedTags = new Set(["p", "br", "hr", "strong", "b", "em", "i", "u", "s", "ul", "ol", "li", "h2", "h3", "blockquote", "a", "span", "font", "img"]);
+const allowedTags = new Set(["p", "br", "hr", "strong", "b", "em", "i", "u", "s", "ul", "ol", "li", "h2", "h3", "blockquote", "a", "span", "font", "img", "pre", "code"]);
 
 function escapeAttribute(value: string) {
   return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");

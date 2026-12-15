@@ -185,7 +185,7 @@ export function BlogAdminClient() {
               <label className={labelClass} htmlFor="blog-body">Article body *</label>
               <RichTextEditor key={editingId ?? "new"} label="Article body" value={form.bodyHtml} onChange={(html) => setForm((f) => ({ ...f, bodyHtml: html }))} />
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                <p>Formatting saves when you click outside the editor. Unsafe markup is stripped on save.</p>
+                <p>Formatting saves when you click outside the editor. Use <span className="font-mono">{"</>"}</span> for inline code and <span className="font-mono">Code block</span> for multi-line code. Unsafe markup is stripped on save.</p>
                 <p>{wordCount.toLocaleString()} words · ~{readMinutes} min read</p>
               </div>
               {form.bodyHtml.trim() && (

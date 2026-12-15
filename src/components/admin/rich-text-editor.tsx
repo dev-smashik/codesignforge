@@ -50,6 +50,49 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
       setImageStatus(error instanceof Error ? error.message : "Image upload failed.");
     }
   };
+  const escapeHtml = (text: string) =>
+    text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+  const insertInlineCode = () => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    editor.focus();
+    const selection = window.getSelection();
+    const selected = selection?.toString() ?? "";
+    const html = `<code>${escapeHtml(selected || "code")}</code>`;
+    document.execCommand("insertHTML", false, html);
+    // Select the inserted code text so typing replaces it immediately.
+    if (selection && !selected) {
+      const codeEl = editor.querySelector("code:last-of-type");
+      if (codeEl) {
+        const range = document.createRange();
+        range.selectNodeContents(codeEl);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    }
+    onChange(editor.innerHTML);
+  };
+
+  const insertCodeBlock = () => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    editor.focus();
+    const selection = window.getSelection();
+    const selected = selection?.toString() ?? "";
+    const code = escapeHtml(selected || "// write your code here");
+    document.execCommand("insertHTML", false, `<pre><code>${code}</code></pre><p><br></p>`);
+    // Move the caret into the new block and select its text for easy typing/pasting.
+    const pre = editor.querySelectorAll("pre")[editor.querySelectorAll("pre").length - 1];
+    if (pre && selection) {
+      const range = document.createRange();
+      range.selectNodeContents(pre.querySelector("code") ?? pre);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    onChange(editor.innerHTML);
+  };
+
   const openImagePicker = () => {
     editorRef.current?.focus();
     const selection = window.getSelection();
@@ -63,6 +106,8 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
       {toolbarButton("B", "bold")}{toolbarButton("I", "italic")}{toolbarButton("U", "underline")}{toolbarButton("S̶", "strikeThrough")}
       {toolbarButton("Paragraph", "formatBlock", "<p>")}{toolbarButton("H2", "formatBlock", "<h2>")}{toolbarButton("H3", "formatBlock", "<h3>")}
       {toolbarButton("• List", "insertUnorderedList")}{toolbarButton("1. List", "insertOrderedList")}{toolbarButton("Quote", "formatBlock", "<blockquote>")}
+      <button type="button" title="Inline code (wrap selected text, or type after inserting)" aria-label="Inline code" onMouseDown={(e) => e.preventDefault()} onClick={insertInlineCode} className="rounded-md border border-border px-2.5 py-1.5 font-mono text-xs font-semibold hover:bg-accent">{"</>"}</button>
+      <button type="button" title="Code block (wraps selected text, or inserts an editable block)" aria-label="Code block" onMouseDown={(e) => e.preventDefault()} onClick={insertCodeBlock} className="rounded-md border border-border px-2.5 py-1.5 font-mono text-xs font-semibold hover:bg-accent">Code block</button>
       {toolbarButton("Align left", "justifyLeft")}{toolbarButton("Center", "justifyCenter")}{toolbarButton("Align right", "justifyRight")}
       {toolbarButton("Undo", "undo")}{toolbarButton("Redo", "redo")}{toolbarButton("Clear format", "removeFormat")}
       <button type="button" title="Add link" aria-label="Add link" onMouseDown={(event) => event.preventDefault()} onClick={() => { const href = window.prompt("Link URL"); if (href) format("createLink", href); }} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Link</button>

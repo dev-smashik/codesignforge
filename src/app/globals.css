@@ -2039,6 +2039,12 @@ a.blog-tag:hover { border-color:#dc532c;color:#dc532c; }
 .blog-article-body blockquote { margin:32px 0;padding:20px 24px;border-left:4px solid #dc532c;background:#faf5f2;border-radius:0 12px 12px 0; }
 .blog-article-body blockquote p { margin:0; }
 .blog-article-body img { max-width:100%;height:auto;border-radius:12px; }
+.blog-article-body pre { margin:0 0 24px;padding:20px 22px;background:#14100e;color:#f5ede8;border-radius:12px;overflow-x:auto;font:400 15px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+.blog-article-body pre code { background:transparent;padding:0;color:inherit;font:inherit; }
+.blog-article-body code { background:#faf0ea;color:#b23a17;border-radius:5px;padding:2px 6px;font:500 .88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+.admin-rich-editor pre { margin:12px 0;padding:14px 16px;background:#14100e;color:#f5ede8;border-radius:10px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.6; }
+.admin-rich-editor pre code { background:transparent;padding:0;color:inherit;font:inherit; }
+.admin-rich-editor code { background:#faf0ea;color:#b23a17;border-radius:5px;padding:2px 6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em; }
 .blog-aside { min-width:0;align-self:stretch; }
 .blog-aside-sticky { position:sticky;top:110px;display:flex;flex-direction:column;gap:20px; }
 .blog-toc { border:1px solid #e5e5e5;border-radius:12px;padding:22px;background:#fafafa; }
