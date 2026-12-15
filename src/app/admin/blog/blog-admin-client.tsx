@@ -8,12 +8,13 @@ type Post = {
   title: string;
   description: string;
   tags: string;
+  cover: string;
   bodyHtml: string;
   published: boolean;
   createdAt: string;
 };
 
-const emptyForm = { slug: "", title: "", description: "", tags: "", bodyHtml: "", published: true };
+const emptyForm = { slug: "", title: "", description: "", tags: "", cover: "", bodyHtml: "", published: true };
 
 export function BlogAdminClient() {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -50,7 +51,7 @@ export function BlogAdminClient() {
 
   function edit(post: Post) {
     setEditingId(post.id);
-    setForm({ slug: post.slug, title: post.title, description: post.description, tags: post.tags, bodyHtml: post.bodyHtml, published: post.published });
+    setForm({ slug: post.slug, title: post.title, description: post.description, tags: post.tags, cover: post.cover ?? "", bodyHtml: post.bodyHtml, published: post.published });
     setMessage(""); setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -130,6 +131,7 @@ export function BlogAdminClient() {
           <div><label className={labelClass} htmlFor="blog-slug">URL slug (leave empty to auto-generate from title)</label><input id="blog-slug" className={inputClass} value={form.slug} onChange={set("slug")} placeholder="how-much-does-ui-ux-design-cost" /></div>
           <div><label className={labelClass} htmlFor="blog-desc">Meta description (SEO)</label><textarea id="blog-desc" className={inputClass} rows={3} value={form.description} onChange={set("description")} placeholder="One or two sentences shown in Google results…" /></div>
           <div><label className={labelClass} htmlFor="blog-tags">Tags (comma separated)</label><input id="blog-tags" className={inputClass} value={form.tags} onChange={set("tags")} placeholder="UI/UX Design, Pricing" /></div>
+          <div><label className={labelClass} htmlFor="blog-cover">Cover image URL or path (optional)</label><input id="blog-cover" className={inputClass} value={form.cover} onChange={set("cover")} placeholder="/blog/covers/my-post.svg or https://…" /></div>
           <div>
             <label className={labelClass} htmlFor="blog-body">Article body (HTML) *</label>
             <textarea id="blog-body" className={`${inputClass} font-mono text-xs`} rows={14} value={form.bodyHtml} onChange={set("bodyHtml")} required placeholder={"<p>Intro paragraph…</p>\n<h2>Section heading</h2>\n<p>…</p>\n<ul><li>Point</li></ul>"} />

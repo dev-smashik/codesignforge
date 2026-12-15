@@ -12,6 +12,7 @@ const postSchema = z.object({
   title: z.string().trim().min(3).max(200),
   description: z.string().trim().max(500).default(""),
   tags: z.string().trim().max(300).default(""),
+  cover: z.string().trim().max(1000).default(""),
   bodyHtml: z.string().min(10).max(200_000),
   published: z.boolean().default(true),
 });
