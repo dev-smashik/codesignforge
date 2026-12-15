@@ -1,0 +1,65 @@
+name: Disk quota check
+
+# Weekly early warning before the cPanel account disk fills up and deploys
+# start failing with "Disk quota exceeded" (which happened on 2026-12-15).
+# Read-only: prints usage and fails the run when usage is at/above the
+# threshold so the failure notification acts as the alert.
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check cPanel disk usage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CPANEL_SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
+      CPANEL_SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
+      CPANEL_SSH_PORT: ${{ secrets.CPANEL_SSH_PORT }}
+      CPANEL_SSH_PRIVATE_KEY: ${{ secrets.CPANEL_SSH_PRIVATE_KEY }}
+      CPANEL_SSH_KNOWN_HOSTS: ${{ secrets.CPANEL_SSH_KNOWN_HOSTS }}
+    steps:
+      - name: Check deploy secrets are configured
+        id: cfg
+        shell: bash
+        run: |
+          missing=()
+          for name in CPANEL_SSH_HOST CPANEL_SSH_USER CPANEL_SSH_PORT CPANEL_SSH_PRIVATE_KEY CPANEL_SSH_KNOWN_HOSTS; do
+            if [ -z "${!name}" ]; then missing+=("$name"); fi
+          done
+          if (( ${#missing[@]} > 0 )); then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Disk check skipped; missing secrets: ${missing[*]}"
+            exit 0
+          fi
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+
+      - name: Configure pinned SSH access
+        if: steps.cfg.outputs.enabled == 'true'
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CPANEL_SSH_PRIVATE_KEY" > ~/.ssh/cpanel_deploy_key
+          chmod 600 ~/.ssh/cpanel_deploy_key
+          printf '%s\n' "$CPANEL_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Report disk usage and alert at 80%
+        if: steps.cfg.outputs.enabled == 'true'
+        shell: bash
+        run: |
+          report=$(ssh -i ~/.ssh/cpanel_deploy_key -p "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}" \
+            "df -h ~; echo ---; du -sh ~ 2>/dev/null; du -sh ~/public_html/codesignforge 2>/dev/null; ls -d ~/*.staging-* ~/*.failed-* ~/.codesignforge-*.tar.gz 2>/dev/null | head")
+          echo "$report"
+          pct=$(ssh -i ~/.ssh/cpanel_deploy_key -p "$CPANEL_SSH_PORT" -o IdentitiesOnly=yes "${CPANEL_SSH_USER}@${CPANEL_SSH_HOST}" \
+            "df ~ | awk 'NR==2 {gsub(/%/,\"\",\$5); print \$5}'")
+          echo "Disk usage: ${pct}%"
+          if [ "${pct:-0}" -ge 80 ]; then
+            echo "::error::cPanel disk usage is at ${pct}% — free space before it blocks deploys (check staging leftovers, mail, backups)."
+            exit 1
+          fi
+          echo "Disk usage OK (${pct}%)."
