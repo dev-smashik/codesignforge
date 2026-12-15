@@ -80,7 +80,11 @@ export async function POST(request: Request) {
   try {
     const ipAddress = clientIp(request);
     const withinLimit = await checkNotificationRateLimit(ipAddress, 5);
-    if (!withinLimit) {
+    // Global cap as backstop if per-IP attribution is ever spoofed.
+    const withinGlobalLimit = withinLimit
+      ? await checkNotificationRateLimit("global", 100, "contact-global")
+      : false;
+    if (!withinLimit || !withinGlobalLimit) {
       auditWarn("contact.rejected", { reason: "rate-limited", ip: ipAddress });
       return response(false, "Too many attempts. Please wait a little and try again.", 429);
     }

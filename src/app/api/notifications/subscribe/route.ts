@@ -48,8 +48,12 @@ export async function POST(request: Request) {
   try {
     const ipAddress = clientIp(request);
     const withinLimit = await checkNotificationRateLimit(ipAddress, 20, "subscribe");
+    // Global cap as backstop if per-IP attribution is ever spoofed.
+    const withinGlobalLimit = withinLimit
+      ? await checkNotificationRateLimit("global", 200, "subscribe-global")
+      : false;
 
-    if (!withinLimit) {
+    if (!withinLimit || !withinGlobalLimit) {
       auditWarn("subscribe.rejected", { reason: "rate-limited", ip: ipAddress });
       return jsonResponse(
         { success: false, message: "Too many attempts. Please try again later." },

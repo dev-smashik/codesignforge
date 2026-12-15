@@ -5,12 +5,21 @@ import "server-only";
 // [audit] / [admin] prefixes. Values are control-char stripped so
 // attacker-controlled input cannot forge extra log lines.
 
+const IP_PATTERN = /^[0-9a-fA-F:.]{1,45}$/;
+
 export function clientIp(request: Request): string {
-  const raw =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "";
-  return /^[0-9a-fA-F:.]{1,45}$/.test(raw) ? raw : "unknown";
+  // Prefer X-Real-IP (set by the front proxy to the real client). Otherwise
+  // take the LAST entry of X-Forwarded-For: proxies append the address they
+  // received the connection from, while everything a client sends itself
+  // sits at the front of the chain — trusting the first entry would let
+  // anyone spoof their IP and bypass per-IP rate limits/audit attribution.
+  const realIp = request.headers.get("x-real-ip")?.trim() || "";
+  if (IP_PATTERN.test(realIp)) return realIp;
+  const forwarded = (request.headers.get("x-forwarded-for") || "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => IP_PATTERN.test(part));
+  return forwarded[forwarded.length - 1] || "unknown";
 }
 
 function clean(value: unknown): string {
