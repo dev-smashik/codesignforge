@@ -66,6 +66,7 @@ model BlogPost {
   title       String
   description String   @default("")
   tags        String   @default("")
+  cover       String   @default("")
   bodyHtml    String   @db.Text
   published   Boolean  @default(true)
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
