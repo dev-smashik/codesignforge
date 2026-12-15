@@ -8,16 +8,42 @@ export function formatBlogDate(date: string) {
     : parsed.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 }
 
+const FALLBACK_GRADIENTS = [
+  "linear-gradient(135deg,#14100e,#5a2413)",
+  "linear-gradient(135deg,#dc532c,#8f2f16)",
+  "linear-gradient(135deg,#262626,#dc532c)",
+  "linear-gradient(135deg,#3d1408,#14100e)",
+];
+
+/** Every card gets a visual: the post cover, or a branded generated panel. */
+export function BlogCover({ post, large = false }: { post: BlogPost; large?: boolean }) {
+  if (post.cover) {
+    return (
+      <span className="blog-card-cover">
+        {/* plain img: covers come from frontmatter/admin and may be external URLs */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={post.cover} alt={post.title} loading={large ? "eager" : "lazy"} />
+      </span>
+    );
+  }
+  const hash = [...post.slug].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const label = post.tags[0] ?? "Codesign Forge";
+  return (
+    <span
+      className="blog-card-cover blog-card-cover-fallback"
+      style={{ background: FALLBACK_GRADIENTS[hash % FALLBACK_GRADIENTS.length] }}
+      aria-hidden="true"
+    >
+      <span className="blog-cover-fallback-label">{label}</span>
+      <span className="blog-cover-fallback-mark">CF</span>
+    </span>
+  );
+}
+
 export function BlogCard({ post }: { post: BlogPost }) {
   return (
     <Link href={`/blog/${post.slug}`} className="blog-card">
-      {post.cover && (
-        <span className="blog-card-cover">
-          {/* plain img: covers come from frontmatter and may be external URLs */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={post.cover} alt={post.title} loading="lazy" />
-        </span>
-      )}
+      <BlogCover post={post} />
       <span className="blog-card-body">
         {post.tags.length > 0 && (
           <span className="blog-tag-row">

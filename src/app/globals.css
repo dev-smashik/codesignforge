@@ -2006,6 +2006,11 @@ a.blog-tag:hover { border-color:#dc532c;color:#dc532c; }
 .blog-card:hover { border-color:#0b0b0b;transform:translateY(-3px); }
 .blog-card-cover { display:block;height:180px;overflow:hidden;background:#faf5f2; }
 .blog-card-cover img { width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease; }
+.blog-card-cover-fallback { display:flex;align-items:flex-end;justify-content:space-between;padding:22px; }
+.blog-cover-fallback-label { color:#fff;font:600 15px/1.3 var(--font-bricolage),sans-serif;letter-spacing:.04em;text-transform:uppercase;max-width:70%; }
+.blog-cover-fallback-mark { color:rgba(255,255,255,.85);font:600 34px/1 var(--font-bricolage),sans-serif;border:2px solid rgba(255,255,255,.5);border-radius:10px;padding:8px 10px; }
+.blog-featured-cover .blog-card-cover { height:100%;min-height:260px; }
+.blog-featured-cover .blog-cover-fallback-label { font-size:20px; }
 .blog-card:hover .blog-card-cover img { transform:scale(1.05); }
 .blog-card-body { display:flex;flex-direction:column;gap:12px;padding:26px;flex:1; }
 .blog-card-title { color:#0b0b0b;font:600 22px/1.3 var(--font-bricolage),sans-serif; }

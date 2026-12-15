@@ -1,4 +1,5 @@
 ---
+cover: /blog/covers/ui-ux-design-cost.svg
 title: How Much Does UI/UX Design Cost in 2026?
 description: Transparent breakdown of UI/UX design pricing — subscription, fixed-project, and per-screen models, plus what drives the final quote.
 date: 2026-12-13

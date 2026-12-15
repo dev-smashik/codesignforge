@@ -1,4 +1,5 @@
 ---
+cover: /blog/covers/saas-mvp-timeline.svg
 title: How Long Does It Take to Design a SaaS MVP? (Week-by-Week Breakdown)
 description: A realistic 12-week timeline for designing a SaaS MVP — discovery, UX, UI, design system, and developer handoff explained week by week.
 date: 2026-12-13

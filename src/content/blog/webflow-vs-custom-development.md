@@ -1,4 +1,5 @@
 ---
+cover: /blog/covers/webflow-vs-custom.svg
 title: Webflow vs Custom Development: Which Should You Choose?
 description: Webflow, Framer, or fully custom code? A practical comparison of speed, cost, scalability, and maintenance to help you choose the right build approach.
 date: 2026-12-13

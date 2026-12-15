@@ -3,7 +3,7 @@ import Link from "next/link";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { SiteContentProvider } from "@/components/home/site-content-provider";
 import { ServiceFooter } from "@/components/services/service-page";
-import { BlogCard, formatBlogDate } from "@/components/blog/blog-card";
+import { BlogCard, BlogCover, formatBlogDate } from "@/components/blog/blog-card";
 import { getWebsiteContent } from "@/lib/website-content";
 import { getBlogPosts, getReadMinutes } from "@/lib/blog";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
@@ -73,12 +73,9 @@ export default async function BlogPage({ searchParams }: PageProps) {
         {featured && selectedTag === "All" && (
           <section className="blog-featured-wrap" aria-label="Featured article">
             <Link href={`/blog/${featured.slug}`} className="blog-featured">
-              {featured.cover && (
-                <span className="blog-featured-cover">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={featured.cover} alt={featured.title} />
-                </span>
-              )}
+              <span className="blog-featured-cover">
+                <BlogCover post={featured} large />
+              </span>
               <span className="blog-featured-body">
                 <span className="blog-tag-row">
                   <span className="blog-tag blog-tag-accent">Featured</span>
