@@ -39,7 +39,9 @@ export async function PUT(request: Request) {
   }
   const invalidHref = (value: unknown): boolean => {
     if (!value || typeof value !== "object") return false;
-    return Object.entries(value).some(([key, child]) => key === "href" && typeof child === "string" && !/^(#|\/|https:\/\/|http:\/\/|mailto:|tel:)/i.test(child) || invalidHref(child));
+    // Block protocol-relative URLs ("//host" or "/\host", which browsers
+    // resolve cross-origin) in addition to absolute-scheme allowlisting.
+    return Object.entries(value).some(([key, child]) => key === "href" && typeof child === "string" && !/^(\/(?![\/\\])|https?:\/\/|mailto:|tel:|#)/i.test(child) || invalidHref(child));
   };
   if (invalidHref(parsed.data)) return NextResponse.json({ error: "Links must use a page path, # anchor, https, email, or phone link." }, { status: 400 });
   try {
