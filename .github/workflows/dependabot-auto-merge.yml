@@ -5,6 +5,10 @@ name: Dependabot auto-merge
 # Group membership is the gate: major and production-minor updates arrive as
 # ungrouped PRs and are never auto-merged. Merge still waits for the
 # required status checks on main.
+# Production patches additionally pass scripts/check-dependabot-prod-patch.mjs:
+# every bumped version must be >= 7 days old, no packages may be added, and
+# no install lifecycle scripts may be present. Anything failing stays open
+# for manual review instead of auto-merging to production.
 on: pull_request_target
 
 permissions:
@@ -20,6 +24,19 @@ jobs:
         uses: dependabot/fetch-metadata@21025c705c08248db411dc16f3619e6b5f9ea21a # v2
         with:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
+
+      # pull_request_target checks out the BASE branch by default, so the
+      # safety script below is the trusted copy from main — never PR code.
+      - name: Check out trusted safety script (base branch)
+        if: steps.meta.outputs.dependency-group == 'production-patch'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Verify production patch safety (age/scripts/new packages)
+        if: steps.meta.outputs.dependency-group == 'production-patch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: node scripts/check-dependabot-prod-patch.mjs
 
       - name: Approve and enable auto-merge for approved groups
         if: contains(fromJSON('["development-patch-minor", "production-patch", "github-actions"]'), steps.meta.outputs.dependency-group)
