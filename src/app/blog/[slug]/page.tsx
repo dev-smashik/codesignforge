@@ -7,6 +7,7 @@ import { ServiceFooter } from "@/components/services/service-page";
 import { getWebsiteContent } from "@/lib/website-content";
 import { getBlogPost, getBlogPosts, getReadMinutes } from "@/lib/blog";
 import { BlogCard, formatBlogDate } from "@/components/blog/blog-card";
+import { BlogToc } from "@/components/blog/blog-toc";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
 
@@ -136,18 +137,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
           <aside className="blog-aside">
             <div className="blog-aside-sticky">
-              {toc.length > 1 && (
-                <nav className="blog-toc" aria-label="Table of contents">
-                  <p className="blog-toc-title">On this page</p>
-                  <ul>
-                    {toc.map((item) => (
-                      <li key={item.id} className={item.level === 3 ? "is-sub" : undefined}>
-                        <a href={`#${item.id}`}>{item.text}</a>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              )}
+              {toc.length > 1 && <BlogToc items={toc} />}
               <div className="blog-aside-cta">
                 <h2>Have a project in mind?</h2>
                 <p>Tell us what you are building — we reply within one business day.</p>
