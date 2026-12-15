@@ -8,9 +8,13 @@ datasource db {
 }
 
 model NotificationSubscriber {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  id             String    @id @default(cuid())
+  email          String    @unique
+  status         String    @default("confirmed") // "pending" | "confirmed"
+  tokenHash      String?   @unique
+  tokenExpiresAt DateTime?
+  confirmedAt    DateTime?
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
 
   @@map("notification_subscribers")
 }

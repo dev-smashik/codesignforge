@@ -2,6 +2,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { auditWarn, clientIp } from "@/lib/audit-log";
 import { isDisposableOrPlaceholderEmail } from "@/lib/contact-validation";
 import { subscribeEmailSchema } from "@/lib/notification-schema";
+import { createSubscribeToken, sendConfirmationEmail } from "@/lib/notification-subscribe";
 import { checkNotificationRateLimit } from "@/lib/notification-rate-limit";
 import { prisma } from "@/lib/prisma";
 
@@ -63,11 +64,29 @@ export async function POST(request: Request) {
 
     const { email } = parsed.data;
     // Generic response either way: never reveal whether an address is
-    // already subscribed (prevents email enumeration). The unique
-    // constraint below turns a duplicate into the same generic success.
+    // already subscribed (prevents email enumeration).
     const GENERIC = { success: true, message: "Thanks! If this email isn't already registered, we've subscribed it." } as const;
 
-    await prisma.notificationSubscriber.create({ data: { email } });
+    const existing = await prisma.notificationSubscriber.findUnique({ where: { email } });
+    if (existing?.status === "confirmed") {
+      return jsonResponse(GENERIC, 201);
+    }
+
+    // Double opt-in: new and still-pending addresses get a fresh single-use
+    // confirmation token (only its hash is stored) emailed to them. Nothing
+    // is subscribed until /api/notifications/confirm redeems it.
+    const { token, tokenHash, expiresAt } = createSubscribeToken();
+    if (existing) {
+      await prisma.notificationSubscriber.update({
+        where: { id: existing.id },
+        data: { status: "pending", tokenHash, tokenExpiresAt: expiresAt },
+      });
+    } else {
+      await prisma.notificationSubscriber.create({
+        data: { email, status: "pending", tokenHash, tokenExpiresAt: expiresAt },
+      });
+    }
+    await sendConfirmationEmail(email, token);
 
     return jsonResponse(GENERIC, 201);
   } catch (error) {
