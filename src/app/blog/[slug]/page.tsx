@@ -8,6 +8,7 @@ import { getWebsiteContent } from "@/lib/website-content";
 import { getBlogPost, getBlogPosts, getReadMinutes } from "@/lib/blog";
 import { BlogCard, formatBlogDate } from "@/components/blog/blog-card";
 import { BlogToc } from "@/components/blog/blog-toc";
+import { CopyCodeBlocks } from "@/components/blog/copy-code-blocks";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
 
@@ -128,6 +129,7 @@ export default async function BlogPostPage({ params }: PageProps) {
               </p>
             )}
             <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+            <CopyCodeBlocks />
             <footer className="blog-article-footer">
               <h2>Have a project in mind?</h2>
               <p>Subscriptions start at $2,900/month, fixed projects from $15k, and smaller tasks from $2K. Tell us what you are building.</p>
