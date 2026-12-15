@@ -62,32 +62,22 @@ export async function POST(request: Request) {
     }
 
     const { email } = parsed.data;
-    const existing = await prisma.notificationSubscriber.findUnique({
-      where: { email },
-      select: { id: true },
-    });
-
-    if (existing) {
-      return jsonResponse(
-        { success: false, message: "This email is already subscribed." },
-        409,
-      );
-    }
+    // Generic response either way: never reveal whether an address is
+    // already subscribed (prevents email enumeration). The unique
+    // constraint below turns a duplicate into the same generic success.
+    const GENERIC = { success: true, message: "Thanks! If this email isn't already registered, we've subscribed it." } as const;
 
     await prisma.notificationSubscriber.create({ data: { email } });
 
-    return jsonResponse(
-      { success: true, message: "Successfully subscribed!" },
-      201,
-    );
+    return jsonResponse(GENERIC, 201);
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
       return jsonResponse(
-        { success: false, message: "This email is already subscribed." },
-        409,
+        { success: true, message: "Thanks! If this email isn't already registered, we've subscribed it." },
+        201,
       );
     }
 
