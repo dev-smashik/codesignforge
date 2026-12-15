@@ -1,0 +1,85 @@
+"use client";
+
+import { useRef, useState } from "react";
+
+async function readApiPayload(response: Response): Promise<{ [key: string]: unknown }> {
+  const text = await response.text();
+  try {
+    const parsed: unknown = JSON.parse(text);
+    return parsed && typeof parsed === "object" ? parsed as { [key: string]: unknown } : { value: parsed };
+  } catch {
+    const detail = text.trim().replace(/\s+/g, " ").slice(0, 200);
+    return { error: `Request failed (HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""})${detail ? `: ${detail}` : "."}` };
+  }
+}
+function payloadError(payload: { [key: string]: unknown }, fallback: string) {
+  return typeof payload.error === "string" ? payload.error : fallback;
+}
+
+export function RichTextEditor({ value, onChange, label = "Rich text editor", variant = "default" }: { value: string; onChange: (value: string) => void; label?: string; variant?: "default" | "policy" }) {
+  const editorRef = useRef<HTMLDivElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const savedRange = useRef<Range | null>(null);
+  const [imageStatus, setImageStatus] = useState("");
+  const format = (command: string, commandValue?: string) => {
+    editorRef.current?.focus();
+    document.execCommand(command, false, commandValue);
+  };
+  const toolbarButton = (label: string, command: string, commandValue?: string) => <button key={label} type="button" title={label} aria-label={label} onMouseDown={(event) => event.preventDefault()} onClick={() => format(command, commandValue)} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">{label}</button>;
+  const uploadAndInsertImage = async (file?: File) => {
+    if (!file) return;
+    setImageStatus("Uploading image…");
+    const form = new FormData(); form.set("image", file);
+    try {
+      const response = await fetch("/api/admin/image", { method: "POST", body: form });
+      const result = await readApiPayload(response);
+      if (!response.ok) throw new Error(payloadError(result, "Image upload failed."));
+      const editor = editorRef.current;
+      if (!editor) throw new Error("The text editor is no longer available.");
+      editor.focus();
+      const selection = window.getSelection();
+      if (savedRange.current && selection) {
+        selection.removeAllRanges();
+        selection.addRange(savedRange.current);
+      }
+      const safeSrc = String(result.src).replaceAll("&", "&amp;").replaceAll('"', "&quot;");
+      document.execCommand("insertHTML", false, `<img src="${safeSrc}" alt="${file.name.replace(/[<>"&]/g, " ")}" style="max-width:100%;height:auto">`);
+      onChange(editor.innerHTML);
+      setImageStatus(`${String(result.fileName ?? file.name)} inserted. Save changes to publish it.`);
+    } catch (error) {
+      setImageStatus(error instanceof Error ? error.message : "Image upload failed.");
+    }
+  };
+  const openImagePicker = () => {
+    editorRef.current?.focus();
+    const selection = window.getSelection();
+    savedRange.current = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+    imageInputRef.current?.click();
+  };
+
+  return <div className="overflow-hidden rounded-lg border border-input bg-background shadow-sm focus-within:ring-2 focus-within:ring-ring">
+    <p className="border-b border-border px-3 py-2 text-xs text-muted-foreground">For images inserted into this text, use about 1,600 px wide × 900 px high. Large images scale to fit the content column.</p>
+    <div role="toolbar" aria-label="Description formatting" className="flex flex-wrap gap-1.5 border-b border-border bg-muted/30 p-2">
+      {toolbarButton("B", "bold")}{toolbarButton("I", "italic")}{toolbarButton("U", "underline")}{toolbarButton("S̶", "strikeThrough")}
+      {toolbarButton("Paragraph", "formatBlock", "<p>")}{toolbarButton("H2", "formatBlock", "<h2>")}{toolbarButton("H3", "formatBlock", "<h3>")}
+      {toolbarButton("• List", "insertUnorderedList")}{toolbarButton("1. List", "insertOrderedList")}{toolbarButton("Quote", "formatBlock", "<blockquote>")}
+      {toolbarButton("Align left", "justifyLeft")}{toolbarButton("Center", "justifyCenter")}{toolbarButton("Align right", "justifyRight")}
+      {toolbarButton("Undo", "undo")}{toolbarButton("Redo", "redo")}{toolbarButton("Clear format", "removeFormat")}
+      <button type="button" title="Add link" aria-label="Add link" onMouseDown={(event) => event.preventDefault()} onClick={() => { const href = window.prompt("Link URL"); if (href) format("createLink", href); }} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Link</button>
+      <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent" title="Text color">Text color<input aria-label="Text color" type="color" className="size-4 cursor-pointer border-0 bg-transparent p-0" onMouseDown={(event) => event.preventDefault()} onChange={(event) => format("foreColor", event.target.value)} /></label>
+      <select aria-label="Text size" title="Text size" defaultValue="4" onMouseDown={(event) => event.preventDefault()} onChange={(event) => format("fontSize", event.target.value)} className="rounded-md border border-border bg-background px-2 py-1 text-xs"><option value="2">Small</option><option value="3">Normal</option><option value="4">Large</option><option value="5">X-Large</option><option value="6">Huge</option></select>
+      <button type="button" title="Insert image" onMouseDown={(event) => event.preventDefault()} onClick={openImagePicker} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Insert image</button>
+      <input ref={imageInputRef} className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => { void uploadAndInsertImage(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} />
+    </div>
+    {imageStatus && <p role="status" className={`border-b border-border px-3 py-2 text-xs ${imageStatus.includes("inserted") ? "text-emerald-600" : imageStatus.includes("Uploading") ? "text-muted-foreground" : "text-destructive"}`}>{imageStatus}</p>}
+    <div
+      ref={editorRef}
+      className={`admin-rich-editor min-h-48 px-4 py-3 text-sm leading-6 outline-none${variant === "policy" ? " policy-rich-editor" : ""}`}
+      contentEditable
+      suppressContentEditableWarning
+      dangerouslySetInnerHTML={{ __html: value }}
+      onBlur={(event) => onChange(event.currentTarget.innerHTML)}
+      aria-label={label}
+    />
+  </div>;
+}
