@@ -102,6 +102,13 @@ export async function getFileBlogPosts(): Promise<BlogPost[]> {
   return posts.sort((a, b) => b.date.localeCompare(a.date));
 }
 
+/** Approximate reading time from the post body (HTML tags stripped). */
+export function getReadMinutes(post: BlogPost): number {
+  const text = post.bodyHtml.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  const words = text ? text.split(" ").length : 0;
+  return Math.max(1, Math.round(words / 200));
+}
+
 export async function getBlogPost(slug: string): Promise<BlogPost | null> {
   const posts = await getBlogPosts();
   return posts.find((p) => p.slug === slug) ?? null;
