@@ -28,6 +28,7 @@ export function BlogAdminClient() {
   const [search, setSearch] = useState("");
   const [view, setView] = useState<"list" | "editor">("list");
   const [coverBusy, setCoverBusy] = useState(false);
+  const [coverSize, setCoverSize] = useState("");
 
   const load = useCallback(async () => {
     const res = await fetch("/api/admin/blog");
@@ -106,7 +107,7 @@ export function BlogAdminClient() {
       const res = await fetch("/api/admin/image", { method: "POST", body: formData });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Cover upload failed.");
-      setForm((f) => ({ ...f, cover: String(data.src ?? "") }));
+      setCoverSize(""); setForm((f) => ({ ...f, cover: String(data.src ?? "") }));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Cover upload failed.");
     } finally { setCoverBusy(false); }
@@ -254,10 +255,14 @@ export function BlogAdminClient() {
               <label className={labelClass} htmlFor="blog-cover">Cover image</label>
               {form.cover ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={form.cover} alt="Cover preview" className="aspect-video w-full rounded-lg border border-border object-cover" />
+                <img src={form.cover} alt="Cover preview" className="aspect-video w-full rounded-lg border border-border object-cover" onLoad={(e) => { const { naturalWidth: w, naturalHeight: h } = e.currentTarget; if (w && h) setCoverSize(`${w.toLocaleString()} × ${h.toLocaleString()} px`); }} />
               ) : (
                 <p className="grid aspect-video place-items-center rounded-lg border border-dashed border-border text-xs text-muted-foreground">No cover — a branded placeholder is shown</p>
               )}
+              <p className="text-xs text-muted-foreground">
+                Recommended: <span className="font-semibold text-foreground">1600 × 900 px</span> (16:9, same ratio as cards &amp; hero). Minimum 1200 × 675 px.
+                {coverSize && <> Current image: <span className="font-semibold text-foreground">{coverSize}</span>.</>}
+              </p>
               <input id="blog-cover" className={`${inputClass} font-mono text-xs`} value={form.cover} onChange={set("cover")} placeholder="https://… or /path/to/image.jpg" />
               <div className="flex gap-2">
                 <label className="inline-flex flex-1 cursor-pointer items-center justify-center rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-accent has-[input:disabled]:opacity-60">
@@ -265,10 +270,10 @@ export function BlogAdminClient() {
                   <input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={coverBusy} onChange={(e) => { void uploadCover(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
                 </label>
                 {form.cover && (
-                  <button type="button" onClick={() => setForm((f) => ({ ...f, cover: "" }))} className="rounded-lg border border-destructive/40 px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10">Remove</button>
+                  <button type="button" onClick={() => { setCoverSize(""); setForm((f) => ({ ...f, cover: "" })); }} className="rounded-lg border border-destructive/40 px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10">Remove</button>
                 )}
               </div>
-              <p className="text-xs text-muted-foreground">16:9 works best on cards and the article hero.</p>
+
             </section>
           </aside>
         </form>
