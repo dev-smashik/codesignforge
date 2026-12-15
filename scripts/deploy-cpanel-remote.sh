@@ -30,10 +30,27 @@ archive="$HOME/.codesignforge-${revision}.tar.gz"
 
 case "$action" in
   deploy)
+    # Free quota from aborted/failed runs of earlier revisions first: each
+    # leftover staging dir holds another full copy of the app, and uploads
+    # leave per-revision archives in the home directory. Keep this revision's.
+    for stale in "$app_root".staging-* "$app_root".failed-*; do
+      [[ -e "$stale" ]] || continue
+      [[ "$stale" == "$stage" ]] && continue
+      echo "Removing stale staging from a previous failed deploy: $stale"
+      rm -rf -- "$stale"
+    done
+    for old_archive in "$HOME"/.codesignforge-*.tar.gz; do
+      [[ -e "$old_archive" ]] || continue
+      [[ "$old_archive" == "$archive" || "$old_archive" == "$HOME/.codesignforge-${revision}-core.tar.gz" || "$old_archive" == "$HOME/.codesignforge-${revision}-deps.tar.gz" || "$old_archive" == "$HOME/.codesignforge-${revision}-assets.tar.gz" ]] && continue
+      rm -f -- "$old_archive"
+    done
     if [[ -e "$stage" ]]; then
       echo "Staging path already exists; refusing to overwrite it: $stage" >&2
       exit 3
     fi
+    # Never leave a half-copied staging tree behind on failure: it holds a
+    # full app copy and is what eventually exhausts the disk quota.
+    trap 'rm -rf -- "$stage"' EXIT
     mkdir -p "$parent" "$stage"
     if [[ "$mode" == "overlay" ]]; then
       core_archive="$HOME/.codesignforge-${revision}-core.tar.gz"
@@ -41,7 +58,9 @@ case "$action" in
       assets_archive="$HOME/.codesignforge-${revision}-assets.tar.gz"
       [[ -f "$core_archive" ]] || { echo "Core overlay archive not found: $core_archive" >&2; rm -rf -- "$stage"; exit 3; }
       if [[ -d "$app_root" ]]; then
-        cp -a "$app_root/." "$stage/"
+        # Hardlink when possible so staging does not need a second full copy
+        # of node_modules on a quota-limited account; fall back to a copy.
+        cp -al "$app_root/." "$stage/" 2>/dev/null || cp -a "$app_root/." "$stage/"
         rm -rf -- "$stage/.next"
       fi
       tar -xzf "$core_archive" -C "$stage"
