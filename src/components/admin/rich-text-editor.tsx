@@ -199,9 +199,10 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
     imageInputRef.current?.click();
   };
 
-  return <div className="overflow-hidden rounded-lg border border-input bg-background shadow-sm focus-within:ring-2 focus-within:ring-ring">
+  return <div className="rounded-lg border border-input bg-background shadow-sm focus-within:ring-2 focus-within:ring-ring">
     <p className="border-b border-border px-3 py-2 text-xs text-muted-foreground">For images inserted into this text, use about 1,600 px wide × 900 px high. Large images scale to fit the content column.</p>
-    <div role="toolbar" aria-label="Description formatting" className="flex flex-wrap gap-1.5 border-b border-border bg-muted/30 p-2">
+    {/* Sticks below the 64px admin header so the formatting menu stays reachable while scrolling a long article. */}
+    <div role="toolbar" aria-label="Description formatting" className="sticky top-16 z-10 flex flex-wrap gap-1.5 border-b border-border bg-background p-2 shadow-sm">
       {toolbarButton("B", "bold")}{toolbarButton("I", "italic")}{toolbarButton("U", "underline")}{toolbarButton("S̶", "strikeThrough")}
       {toolbarButton("Paragraph", "formatBlock", "<p>")}{toolbarButton("H2", "formatBlock", "<h2>")}{toolbarButton("H3", "formatBlock", "<h3>")}
       {toolbarButton("• List", "insertUnorderedList")}{toolbarButton("1. List", "insertOrderedList")}{toolbarButton("Quote", "formatBlock", "<blockquote>")}
@@ -236,7 +237,7 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
       ref={editorRef}
       // The default variant uses the same article styles as the Preview/published page,
       // so what you write looks exactly like what you get.
-      className={`admin-rich-editor min-h-48 bg-white px-4 py-3 text-neutral-900 outline-none${variant === "policy" ? " policy-rich-editor" : " blog-article-body"}`}
+      className={`admin-rich-editor min-h-48 overflow-x-auto rounded-b-lg bg-white px-4 py-3 text-neutral-900 outline-none${variant === "policy" ? " policy-rich-editor" : " blog-article-body"}`}
       contentEditable
       suppressContentEditableWarning
       dangerouslySetInnerHTML={{ __html: value }}
