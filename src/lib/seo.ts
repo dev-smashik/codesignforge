@@ -9,13 +9,22 @@ export function pageMetadata({
   description,
   path,
   type = "website",
+  image,
 }: {
   title: string;
   description: string;
   path: string;
   type?: "website" | "article";
+  /** Cover image for social/link previews. Relative paths are made absolute. */
+  image?: string;
 }): Metadata {
   const url = path.startsWith("http") ? path : `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  const imageUrl = image
+    ? image.startsWith("http") ? image : `${SITE_URL}${image.startsWith("/") ? image : `/${image}`}`
+    : `${SITE_URL}/opengraph-image`;
+  const openGraphImages = image
+    ? [{ url: imageUrl, alt: title }]
+    : [{ url: imageUrl, width: 1200, height: 630, alt: `${SITE_NAME} — Digital Product Design & Engineering` }];
   return {
     title,
     description,
@@ -27,13 +36,13 @@ export function pageMetadata({
       siteName: SITE_NAME,
       type,
       locale: "en_US",
-      images: [{ url: `${SITE_URL}/opengraph-image`, width: 1200, height: 630, alt: `${SITE_NAME} — Digital Product Design & Engineering` }],
+      images: openGraphImages,
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [`${SITE_URL}/opengraph-image`],
+      images: [imageUrl],
     },
   };
 }
