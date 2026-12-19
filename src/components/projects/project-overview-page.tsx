@@ -14,28 +14,60 @@ import { sanitizeRichTextHtml } from "@/lib/rich-text";
 
 type Project = SiteContent["projectsPage"]["items"][number] & OverviewProject;
 
+const TOOL_BADGES: Record<string, { label: string; bg: string; color: string }> = {
+  figma: { label: "F", bg: "#f24e1e", color: "#fff" },
+  figjam: { label: "FJ", bg: "#9747ff", color: "#fff" },
+  illustrator: { label: "Ai", bg: "#330000", color: "#ff9a00" },
+  photoshop: { label: "Ps", bg: "#001e36", color: "#31a8ff" },
+  framer: { label: "F", bg: "#0055ff", color: "#fff" },
+  adobe: { label: "A", bg: "#ff0000", color: "#fff" },
+  sketch: { label: "S", bg: "#fdb300", color: "#0b0b0b" },
+  xd: { label: "Xd", bg: "#470137", color: "#ff61f6" },
+  webflow: { label: "W", bg: "#146ef5", color: "#fff" },
+  blender: { label: "B", bg: "#ea7600", color: "#fff" },
+};
+
+function toolBadge(name: string) {
+  return TOOL_BADGES[name.trim().toLowerCase()] ?? { label: name.trim().slice(0, 2).toUpperCase(), bg: "#ffffff1f", color: "#fff" };
+}
+
 function DetailHero({ project }: { project: Project }) {
   const overview = resolveProjectOverview(project.overview);
   const category = project.tags?.length ? project.tags.join(" · ") : project.category;
   const behanceUrl = /^https:\/\//i.test(overview.behanceUrl) ? overview.behanceUrl : "";
+  const toolNames = overview.tools.split(",").map((tool) => tool.trim()).filter(Boolean);
   const meta = [
     ["Project", overview.client],
     ["Duration", overview.duration],
     ["Categories", category],
     ["Industry", overview.industry],
-    ["Tools", overview.tools],
-  ];
+  ] as const;
 
   return <section className="project-overview-hero" aria-labelledby="project-overview-title">
     <div className="project-overview-hero-glass" aria-hidden="true" />
     <div className="project-overview-hero-content">
       <div className="project-overview-heading-row">
         <h1 id="project-overview-title">{project.title}</h1>
-        <div className="project-overview-lede" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
+        <div className="project-overview-intro">
+          <div className="project-overview-lede" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
+          {behanceUrl && <a className="project-overview-behance" href={behanceUrl} target="_blank" rel="noreferrer" aria-label="View on Behance">Be</a>}
+        </div>
       </div>
-      {behanceUrl && <a className="project-overview-behance" href={behanceUrl} target="_blank" rel="noreferrer">View on Behance <span aria-hidden="true">↗</span></a>}
       <dl className="project-overview-meta">
         {meta.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        <div>
+          <dt>Tools</dt>
+          <dd>
+            {toolNames.length ? (
+              <ul className="project-overview-tools">
+                {toolNames.map((tool) => {
+                  const badge = toolBadge(tool);
+                  return <li key={tool} title={tool} style={{ background: badge.bg, color: badge.color }}>{badge.label}</li>;
+                })}
+              </ul>
+            ) : "—"}
+          </dd>
+        </div>
       </dl>
     </div>
   </section>;
