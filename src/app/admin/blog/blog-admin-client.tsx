@@ -70,6 +70,18 @@ export function BlogAdminClient() {
 
   useEffect(() => { load(); }, [load]);
 
+  // Tags may have been edited in the content editor in another tab; refresh
+  // the vocabulary when this page regains focus.
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === "visible") void load(); };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [load]);
+
   const formRef = useRef(form);
   const editingIdRef = useRef<string | null>(null);
   const baselineRef = useRef(JSON.stringify(emptyForm));
@@ -338,7 +350,7 @@ export function BlogAdminClient() {
           </section>
 
           {/* Settings column */}
-          <aside className="space-y-4 lg:sticky lg:top-24">
+          <aside className="space-y-4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1">
             <section className={`${cardClass} space-y-4 p-5`}>
               <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Publishing</h2>
               <div className="flex items-center justify-between gap-3">
