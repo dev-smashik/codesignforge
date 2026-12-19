@@ -16,13 +16,13 @@ const FALLBACK_GRADIENTS = [
 ];
 
 /** Every card gets a visual: the post cover, or a branded generated panel. */
-export function BlogCover({ post, large = false }: { post: BlogPost; large?: boolean }) {
+export function BlogCover({ post }: { post: BlogPost }) {
   if (post.cover) {
     return (
       <span className="blog-card-cover">
         {/* plain img: covers come from frontmatter/admin and may be external URLs */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={post.cover} alt={post.title} loading={large ? "eager" : "lazy"} />
+        <img src={post.cover} alt={post.title} loading="lazy" />
       </span>
     );
   }
@@ -45,15 +45,7 @@ export function BlogCard({ post }: { post: BlogPost }) {
     <Link href={`/blog/${post.slug}`} className="blog-card">
       <BlogCover post={post} />
       <span className="blog-card-body">
-        {post.tags.length > 0 && (
-          <span className="blog-tag-row">
-            {post.tags.map((tag) => (
-              <span key={tag} className="blog-tag">{tag}</span>
-            ))}
-          </span>
-        )}
         <span className="blog-card-title">{post.title}</span>
-        <span className="blog-card-desc">{post.description}</span>
         <span className="blog-card-meta">
           <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
           <span> · {getReadMinutes(post)} min read</span>

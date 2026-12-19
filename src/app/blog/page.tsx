@@ -3,9 +3,9 @@ import Link from "next/link";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { SiteContentProvider } from "@/components/home/site-content-provider";
 import { ServiceFooter } from "@/components/services/service-page";
-import { BlogCard, BlogCover, formatBlogDate } from "@/components/blog/blog-card";
+import { BlogCard } from "@/components/blog/blog-card";
 import { getWebsiteContent } from "@/lib/website-content";
-import { getBlogPosts, getReadMinutes } from "@/lib/blog";
+import { getBlogPosts } from "@/lib/blog";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 60;
@@ -28,7 +28,6 @@ export default async function BlogPage({ searchParams }: PageProps) {
   const tags = ["All", ...Array.from(new Set(posts.flatMap((p) => p.tags))).sort()];
   const countFor = (t: string) => (t === "All" ? posts.length : posts.filter((p) => p.tags.includes(t)).length);
   const filtered = selectedTag === "All" ? posts : posts.filter((p) => p.tags.includes(selectedTag));
-  const [featured, ...rest] = filtered;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -70,33 +69,8 @@ export default async function BlogPage({ searchParams }: PageProps) {
           )}
         </section>
 
-        {featured && selectedTag === "All" && (
-          <section className="blog-featured-wrap" aria-label="Featured article">
-            <Link href={`/blog/${featured.slug}`} className="blog-featured">
-              <span className="blog-featured-cover">
-                <BlogCover post={featured} large />
-              </span>
-              <span className="blog-featured-body">
-                <span className="blog-tag-row">
-                  <span className="blog-tag blog-tag-accent">Featured</span>
-                  {featured.tags.map((t) => (
-                    <span key={t} className="blog-tag">{t}</span>
-                  ))}
-                </span>
-                <span className="blog-featured-title">{featured.title}</span>
-                <span className="blog-featured-desc">{featured.description}</span>
-                <span className="blog-card-meta">
-                  <time dateTime={featured.date}>{formatBlogDate(featured.date)}</time>
-                  <span> · {getReadMinutes(featured)} min read</span>
-                </span>
-                <span className="blog-card-link">Read article →</span>
-              </span>
-            </Link>
-          </section>
-        )}
-
         <section className="blog-grid" aria-label="Blog articles">
-          {(selectedTag === "All" ? rest : filtered).map((post) => (
+          {filtered.map((post) => (
             <BlogCard key={post.slug} post={post} />
           ))}
           {filtered.length === 0 && <p className="blog-empty">No articles under this tag yet. Check back soon.</p>}
