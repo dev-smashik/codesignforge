@@ -234,7 +234,9 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
     {imageStatus && <p role="status" className={`border-b border-border px-3 py-2 text-xs ${imageStatus.includes("inserted") ? "text-emerald-600" : imageStatus.includes("Uploading") ? "text-muted-foreground" : "text-destructive"}`}>{imageStatus}</p>}
     <div
       ref={editorRef}
-      className={`admin-rich-editor min-h-48 bg-white px-4 py-3 text-sm leading-6 text-neutral-900 outline-none${variant === "policy" ? " policy-rich-editor" : ""}`}
+      // The default variant uses the same article styles as the Preview/published page,
+      // so what you write looks exactly like what you get.
+      className={`admin-rich-editor min-h-48 bg-white px-4 py-3 text-neutral-900 outline-none${variant === "policy" ? " policy-rich-editor" : " blog-article-body"}`}
       contentEditable
       suppressContentEditableWarning
       dangerouslySetInnerHTML={{ __html: value }}
