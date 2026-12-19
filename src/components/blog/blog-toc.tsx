@@ -1,15 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export type BlogTocItem = { id: string; text: string; level: number };
 
 /** TOC with scrollspy: the heading currently in view is highlighted bold. */
 export function BlogToc({ items }: { items: BlogTocItem[] }) {
-  const [activeId, setActiveId] = useState(items[0]?.id ?? "");
+  // Only the main (h2) headings are listed; sub-headings made the sidebar huge.
+  // If an article has no h2 at all, fall back to everything so the TOC isn't empty.
+  const visibleItems = useMemo(
+    () => (items.some((item) => item.level === 2) ? items.filter((item) => item.level === 2) : items),
+    [items],
+  );
+  const [activeId, setActiveId] = useState(visibleItems[0]?.id ?? "");
 
   useEffect(() => {
-    const headings = items
+    const headings = visibleItems
       .map((item) => document.getElementById(item.id))
       .filter((el): el is HTMLElement => el !== null);
     if (headings.length === 0) return;
@@ -28,13 +34,13 @@ export function BlogToc({ items }: { items: BlogTocItem[] }) {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [items]);
+  }, [visibleItems]);
 
   return (
     <nav className="blog-toc" aria-label="Table of contents">
       <p className="blog-toc-title">On this page</p>
       <ul>
-        {items.map((item) => (
+        {visibleItems.map((item) => (
           <li key={item.id} className={item.level === 3 ? "is-sub" : undefined}>
             <a
               href={`#${item.id}`}
