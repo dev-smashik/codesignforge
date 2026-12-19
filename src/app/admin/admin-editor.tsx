@@ -465,6 +465,7 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
     label: String(icon.label ?? ""),
     bg: String(icon.bg ?? ""),
     color: String(icon.color ?? ""),
+    image: String(icon.image ?? ""),
   }));
   const colorValue = (value: string | undefined, fallback: string) => {
     const candidate = String(value ?? "").trim();
@@ -475,7 +476,7 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
     const existing = iconOverrides.find((icon) => icon.name.toLowerCase() === name.toLowerCase());
     const next = existing
       ? iconOverrides.map((icon) => icon === existing ? { ...icon, ...patch } : icon)
-      : [...iconOverrides, { name, label: "", bg: "", color: "", ...patch }];
+      : [...iconOverrides, { name, label: "", bg: "", color: "", image: "", ...patch }];
     setOverview("toolIcons", next);
   };
   const resetToolIcon = (name: string) => setOverview("toolIcons", iconOverrides.filter((icon) => icon.name.toLowerCase() !== name.toLowerCase()));
@@ -510,6 +511,15 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
           <label className="flex items-center gap-1 text-xs text-muted-foreground">Background<input type="color" aria-label={`${name} icon background`} className="size-6 cursor-pointer rounded border border-input bg-transparent" value={colorValue(custom?.bg, shown.bg)} onChange={(event) => setToolIcon(name, { bg: event.target.value })} /></label>
           <label className="flex items-center gap-1 text-xs text-muted-foreground">Text<input type="color" aria-label={`${name} icon text color`} className="size-6 cursor-pointer rounded border border-input bg-transparent" value={colorValue(custom?.color, shown.color)} onChange={(event) => setToolIcon(name, { color: event.target.value })} /></label>
           {custom && <button type="button" onClick={() => resetToolIcon(name)} className="ml-auto rounded-md border border-border px-2 py-1 text-xs font-medium hover:bg-accent">Reset</button>}
+          <div className="w-full border-t border-border/60 pt-2">
+            <p className="mb-1.5 text-xs text-muted-foreground">Icon image - overrides the label and colors</p>
+            <ImageUpload
+              src={String(custom?.image ?? "")}
+              guidance="Square icon recommended: 64 × 64 px (PNG, JPG or WebP). It is shown at 28 × 28 px in the hero, so keep the mark centered and simple."
+              onUploaded={(src) => setToolIcon(name, { image: src })}
+              onDeleted={() => setToolIcon(name, { image: "" })}
+            />
+          </div>
         </div>;
       }) : <p className="text-xs text-muted-foreground">Add tools in the field above to customize their icons.</p>}
     </div>

@@ -12,6 +12,7 @@ export type ProjectToolIcon = {
   label: string;
   bg: string;
   color: string;
+  image: string;
 };
 
 export type ProjectOverviewData = {
@@ -42,7 +43,7 @@ const TOOL_BADGES: Record<string, { label: string; bg: string; color: string }> 
 };
 
 /** Badge shown for a tool in the overview hero: admin override, known brand, or initials. */
-export function toolIconFor(name: string, overrides: ProjectToolIcon[] = []): { label: string; bg: string; color: string } {
+export function toolIconFor(name: string, overrides: ProjectToolIcon[] = []): { label: string; bg: string; color: string; image: string } {
   const key = name.trim().toLowerCase();
   const custom = overrides.find((icon) => String(icon.name ?? "").trim().toLowerCase() === key);
   if (custom) {
@@ -50,9 +51,11 @@ export function toolIconFor(name: string, overrides: ProjectToolIcon[] = []): { 
       label: custom.label || name.trim().slice(0, 2).toUpperCase(),
       bg: custom.bg || "#ffffff1f",
       color: custom.color || "#fff",
+      image: custom.image || "",
     };
   }
-  return TOOL_BADGES[key] ?? { label: name.trim().slice(0, 2).toUpperCase() || "?", bg: "#ffffff1f", color: "#fff" };
+  const known = TOOL_BADGES[key] ?? { label: name.trim().slice(0, 2).toUpperCase() || "?", bg: "#ffffff1f", color: "#fff" };
+  return { ...known, image: "" };
 }
 
 export type OverviewProject = {
@@ -113,6 +116,7 @@ export function resolveProjectOverview(raw?: Partial<ProjectOverviewData>): Proj
       label: String(icon?.label ?? "").slice(0, 4),
       bg: String(icon?.bg ?? ""),
       color: String(icon?.color ?? ""),
+      image: String(icon?.image ?? ""),
     })).filter((icon) => icon.name),
     blocks: safeBlocks.map((block, index) => ({
       id: String(block?.id || `overview-block-${index + 1}`),

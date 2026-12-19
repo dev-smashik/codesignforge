@@ -45,7 +45,12 @@ function DetailHero({ project }: { project: Project }) {
               <ul className="project-overview-tools">
                 {toolNames.map((tool) => {
                   const badge = toolIconFor(tool, overview.toolIcons);
-                  return <li key={tool} title={tool} style={{ background: badge.bg, color: badge.color }}>{badge.label}</li>;
+                  return <li key={tool} title={tool} style={{ background: badge.bg, color: badge.color }}>
+                    {badge.image
+                      // eslint-disable-next-line @next/next/no-img-element
+                      ? <img src={badge.image} alt={tool} loading="lazy" />
+                      : badge.label}
+                  </li>;
                 })}
               </ul>
             ) : "—"}
