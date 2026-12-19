@@ -458,7 +458,8 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
   const baseOverview = defaultProjectOverview as unknown as { [key: string]: JsonValue };
   const overview = { ...baseOverview, ...(isObject(project.overview) ? project.overview : {}) };
   const blocks = Array.isArray(overview.blocks) ? overview.blocks.filter(isObject) : [];
-  const setOverview = (key: string, nextValue: JsonValue) => onChange([...projectPath, "overview"], { ...overview, [key]: nextValue });
+  const updateOverview = (patch: { [key: string]: JsonValue }) => onChange([...projectPath, "overview"], { ...overview, ...patch });
+  const setOverview = (key: string, nextValue: JsonValue) => updateOverview({ [key]: nextValue });
   const toolNames = String(overview.tools ?? "").split(",").map((tool) => tool.trim()).filter(Boolean);
   const iconOverrides: ProjectToolIcon[] = (Array.isArray(overview.toolIcons) ? overview.toolIcons : []).filter(isObject).map((icon) => ({
     name: String(icon.name ?? ""),
@@ -480,6 +481,18 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
     setOverview("toolIcons", next);
   };
   const resetToolIcon = (name: string) => setOverview("toolIcons", iconOverrides.filter((icon) => icon.name.toLowerCase() !== name.toLowerCase()));
+  const addTool = () => {
+    const name = window.prompt("Tool name (for example: Figma)")?.trim();
+    if (!name || toolNames.some((tool) => tool.toLowerCase() === name.toLowerCase())) return;
+    setOverview("tools", [...toolNames, name].join(", "));
+  };
+  const removeTool = (name: string) => {
+    // Update both keys at once: two separate setOverview calls would clobber each other.
+    updateOverview({
+      tools: toolNames.filter((tool) => tool.toLowerCase() !== name.toLowerCase()).join(", "),
+      toolIcons: iconOverrides.filter((icon) => icon.name.toLowerCase() !== name.toLowerCase()),
+    });
+  };
   const updateBlock = (index: number, key: string, nextValue: JsonValue) => setOverview("blocks", blocks.map((block, blockIndex) => blockIndex === index ? { ...block, [key]: nextValue } : block));
   const moveBlock = (index: number, delta: number) => {
     const target = index + delta;
@@ -500,7 +513,10 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
       <label className="block text-sm font-medium">Tools<input className={inputClass} value={String(overview.tools ?? "")} onChange={(event) => setOverview("tools", event.target.value)} placeholder="Figma, FigJam, Illustrator" /></label>
     </div>
     <div className="space-y-3 rounded-lg border border-border bg-background p-3">
-      <div><h5 className="text-sm font-semibold">Tools icons</h5><p className="mt-1 text-xs text-muted-foreground">Each tool from the Tools field gets a badge in the hero. Change the short label and colors, or reset to the default brand style.</p></div>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div><h5 className="text-sm font-semibold">Tools icons</h5><p className="mt-1 text-xs text-muted-foreground">Each tool gets a badge in the hero. Add or delete tools here, change the short label and colors, upload an icon image, or reset to the default brand style.</p></div>
+        <button type="button" onClick={addTool} className="rounded-md border border-border px-3 py-1.5 text-xs font-medium hover:bg-accent">Add icon</button>
+      </div>
       {toolNames.length ? toolNames.map((name) => {
         const custom = iconOverrides.find((icon) => icon.name.toLowerCase() === name.toLowerCase());
         const shown = toolIconFor(name, iconOverrides);
@@ -510,7 +526,10 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
           <label className="flex items-center gap-1 text-xs text-muted-foreground">Label<input className="w-16 rounded-md border border-input bg-background px-2 py-1 text-sm text-foreground" value={String(custom?.label ?? "")} placeholder={shown.label} onChange={(event) => setToolIcon(name, { label: event.target.value })} /></label>
           <label className="flex items-center gap-1 text-xs text-muted-foreground">Background<input type="color" aria-label={`${name} icon background`} className="size-6 cursor-pointer rounded border border-input bg-transparent" value={colorValue(custom?.bg, shown.bg)} onChange={(event) => setToolIcon(name, { bg: event.target.value })} /></label>
           <label className="flex items-center gap-1 text-xs text-muted-foreground">Text<input type="color" aria-label={`${name} icon text color`} className="size-6 cursor-pointer rounded border border-input bg-transparent" value={colorValue(custom?.color, shown.color)} onChange={(event) => setToolIcon(name, { color: event.target.value })} /></label>
-          {custom && <button type="button" onClick={() => resetToolIcon(name)} className="ml-auto rounded-md border border-border px-2 py-1 text-xs font-medium hover:bg-accent">Reset</button>}
+          <div className="ml-auto flex items-center gap-1.5">
+            {custom && <button type="button" onClick={() => resetToolIcon(name)} className="rounded-md border border-border px-2 py-1 text-xs font-medium hover:bg-accent">Reset</button>}
+            <button type="button" onClick={() => removeTool(name)} className="rounded-md border border-destructive/40 px-2 py-1 text-xs font-medium text-destructive hover:bg-destructive/10">Delete</button>
+          </div>
           <div className="w-full border-t border-border/60 pt-2">
             <p className="mb-1.5 text-xs text-muted-foreground">Icon image - overrides the label and colors</p>
             <ImageUpload
