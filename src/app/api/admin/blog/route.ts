@@ -39,6 +39,8 @@ export async function POST(request: Request) {
   const post = await prisma.blogPost.create({
     data: { ...parsed.data, slug },
   });
+  // Creating a post with a previously deleted slug revives it intentionally.
+  await prisma.deletedBlogSlug.deleteMany({ where: { slug } });
   revalidateBlog(slug);
   await auditLog(`[admin] blog post created: ${slug}`);
   return NextResponse.json({ post }, { status: 201 });

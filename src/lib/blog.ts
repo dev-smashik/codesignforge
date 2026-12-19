@@ -75,9 +75,20 @@ export async function getAllBlogPostsIncludingDrafts(): Promise<BlogPost[]> {
   }
 }
 
+/** Slugs of starter articles an admin deleted; they must not be re-imported or served from files again. */
+export async function getDeletedBlogSlugs(): Promise<Set<string>> {
+  try {
+    const { prisma } = await import("@/lib/prisma");
+    const rows = await prisma.deletedBlogSlug.findMany({ select: { slug: true } });
+    return new Set(rows.map((row) => row.slug));
+  } catch {
+    return new Set();
+  }
+}
+
 export async function getBlogPosts(): Promise<BlogPost[]> {
-  const dbPosts = await getDbBlogPosts();
-  const filePosts = await getFileBlogPosts();
+  const [dbPosts, deletedSlugs] = await Promise.all([getDbBlogPosts(), getDeletedBlogSlugs()]);
+  const filePosts = (await getFileBlogPosts()).filter((post) => !deletedSlugs.has(post.slug));
   const bySlug = new Map<string, BlogPost>();
   for (const post of filePosts) bySlug.set(post.slug, post);
   for (const post of dbPosts) {

@@ -97,7 +97,8 @@ export function BlogAdminClient() {
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) { setError(data.error ?? "Seed failed."); return; }
-    setMessage(`Imported ${data.created ?? 0} starter article(s) into the database. They are now editable below.`);
+    const skipped = data.skipped ?? 0;
+    setMessage(`Imported ${data.created ?? 0} starter article(s) into the database. They are now editable below.${skipped ? ` Skipped ${skipped} article(s) you deleted.` : ""}`);
     load();
   }
 

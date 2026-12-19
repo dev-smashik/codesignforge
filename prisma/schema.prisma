@@ -82,6 +82,15 @@ model BlogPost {
   @@map("blog_posts")
 }
 
+// Slugs of starter (file-based) articles an admin deleted. Keeps the seed/import
+// from resurrecting them and hides the file copy from the public blog.
+model DeletedBlogSlug {
+  slug      String   @id
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@map("deleted_blog_slugs")
+}
+
 model AdminTotp {
   id              String   @id // always "primary"
   secretEncrypted String

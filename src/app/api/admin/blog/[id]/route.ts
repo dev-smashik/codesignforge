@@ -36,6 +36,8 @@ export async function PUT(request: Request, { params }: RouteContext) {
     if (clash) return NextResponse.json({ error: `A post with slug "${slug}" already exists.` }, { status: 409 });
   }
   const post = await prisma.blogPost.update({ where: { id }, data: { ...parsed.data, slug } });
+  // Editing a post onto a previously deleted slug revives it intentionally.
+  if (slug !== current.slug) await prisma.deletedBlogSlug.deleteMany({ where: { slug } });
   revalidateBlog(current.slug);
   if (slug !== current.slug) revalidateBlog(slug);
   await auditLog(`[admin] blog post updated: ${slug}`);
@@ -47,7 +49,11 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
   const { id } = await params;
   const current = await prisma.blogPost.findUnique({ where: { id } });
   if (!current) return NextResponse.json({ error: "Post not found." }, { status: 404 });
-  await prisma.blogPost.delete({ where: { id } });
+  // Tombstone the slug so the starter-article import can't bring it back, then delete the row.
+  await prisma.$transaction([
+    prisma.deletedBlogSlug.upsert({ where: { slug: current.slug }, create: { slug: current.slug }, update: {} }),
+    prisma.blogPost.delete({ where: { id } }),
+  ]);
   revalidateBlog(current.slug);
   await auditLog(`[admin] blog post deleted: ${current.slug}`);
   return NextResponse.json({ ok: true });
