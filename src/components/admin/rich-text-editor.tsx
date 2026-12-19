@@ -22,8 +22,15 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
   const savedRange = useRef<Range | null>(null);
   const [imageStatus, setImageStatus] = useState("");
   const format = (command: string, commandValue?: string) => {
-    editorRef.current?.focus();
+    const editor = editorRef.current;
+    if (!editor) return;
+    editor.focus();
+    // Alignment must be written as inline style, otherwise the browser emits
+    // attributes the sanitizer strips when the post is saved.
+    const needsStyle = command.startsWith("justify");
+    if (needsStyle) document.execCommand("styleWithCSS", false, "true");
     document.execCommand(command, false, commandValue);
+    if (needsStyle) document.execCommand("styleWithCSS", false, "false");
   };
   const toolbarButton = (label: string, command: string, commandValue?: string) => <button key={label} type="button" title={label} aria-label={label} onMouseDown={(event) => event.preventDefault()} onClick={() => format(command, commandValue)} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">{label}</button>;
   const uploadAndInsertImage = async (file?: File) => {
@@ -210,8 +217,8 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
       <button type="button" title="Code block (wraps selected text, or inserts an editable block)" aria-label="Code block" onMouseDown={(e) => e.preventDefault()} onClick={insertCodeBlock} className="rounded-md border border-border px-2.5 py-1.5 font-mono text-xs font-semibold hover:bg-accent">Code block</button>
       {toolbarButton("Align left", "justifyLeft")}{toolbarButton("Center", "justifyCenter")}{toolbarButton("Align right", "justifyRight")}
       {toolbarButton("Undo", "undo")}{toolbarButton("Redo", "redo")}{toolbarButton("Clear format", "removeFormat")}
-      <button type="button" title="Add link" aria-label="Add link" onMouseDown={(event) => event.preventDefault()} onClick={() => { const href = window.prompt("Link URL"); if (href) format("createLink", href); }} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Link</button>
-      <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent" title="Text color">Text color<input aria-label="Text color" type="color" className="size-4 cursor-pointer border-0 bg-transparent p-0" onMouseDown={(event) => event.preventDefault()} onChange={(event) => format("foreColor", event.target.value)} /></label>
+      <button type="button" title="Add link" aria-label="Add link" onMouseDown={saveSelection} onClick={() => { const href = window.prompt("Link URL"); if (href && restoreSelection()) format("createLink", href); }} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Link</button>
+      <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent" title="Text color">Text color<input aria-label="Text color" type="color" className="size-4 cursor-pointer border-0 bg-transparent p-0" onMouseDown={saveSelection} onChange={(event) => { if (restoreSelection()) format("foreColor", event.target.value); }} /></label>
       <select aria-label="Text size" title="Text size" defaultValue="4" onMouseDown={saveSelection} onChange={(event) => { if (restoreSelection()) format("fontSize", event.target.value); }} className="rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground"><option value="2">Small</option><option value="3">Normal</option><option value="4">Large</option><option value="5">X-Large</option><option value="6">Huge</option></select>
       <select aria-label="Line height" title="Line height (space between lines)" defaultValue="" onMouseDown={saveSelection} onChange={(event) => { if (event.target.value && restoreSelection()) applyLineHeight(event.target.value); event.target.value = ""; }} className="rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground">
         <option value="">Line height</option>
