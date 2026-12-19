@@ -44,6 +44,7 @@ export function BlogAdminClient() {
   const [retentionDays, setRetentionDays] = useState(RETENTION_FALLBACK);
   const [showTrash, setShowTrash] = useState(false);
   const [showDrafts, setShowDrafts] = useState(false);
+  const [editorSession, setEditorSession] = useState(0);
   const [autosaveState, setAutosaveState] = useState<"idle" | "pending" | "saving" | "saved" | "error">("idle");
   const [editingIsDraft, setEditingIsDraft] = useState(true);
   const [form, setForm] = useState(emptyForm);
@@ -144,6 +145,7 @@ export function BlogAdminClient() {
   function newPost() {
     resetForm();
     setEditingIsDraft(true);
+    setEditorSession((n) => n + 1);
     setView("editor");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -166,6 +168,7 @@ export function BlogAdminClient() {
     setAutosaveState("idle");
     setEditingId(post.id);
     setForm(loaded);
+    setEditorSession((n) => n + 1);
     setMessage(""); setError(""); setView("editor");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -311,7 +314,7 @@ export function BlogAdminClient() {
 
             <div>
               <label className={labelClass} htmlFor="blog-body">Article body *</label>
-              <RichTextEditor key={editingId ?? "new"} label="Article body" value={form.bodyHtml} onChange={(html) => setForm((f) => ({ ...f, bodyHtml: html }))} />
+              <RichTextEditor key={editorSession} label="Article body" value={form.bodyHtml} onChange={(html) => setForm((f) => ({ ...f, bodyHtml: html }))} />
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                 <p>Formatting saves when you click outside the editor. Use <span className="font-mono">{"</>"}</span> for inline code and <span className="font-mono">Code block</span> for multi-line code. Unsafe markup is stripped on save.</p>
                 <p>{wordCount.toLocaleString()} words · ~{readMinutes} min read</p>

@@ -20,6 +20,10 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
   const editorRef = useRef<HTMLDivElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const savedRange = useRef<Range | null>(null);
+  // Only the value at mount is rendered into the editable area. Re-rendering
+  // new HTML from the parent would reset the caret while typing; the editor is
+  // remounted (by key) when the admin switches posts instead.
+  const initialValue = useRef(value);
   const [imageStatus, setImageStatus] = useState("");
   const format = (command: string, commandValue?: string) => {
     const editor = editorRef.current;
@@ -31,6 +35,7 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
     if (needsStyle) document.execCommand("styleWithCSS", false, "true");
     document.execCommand(command, false, commandValue);
     if (needsStyle) document.execCommand("styleWithCSS", false, "false");
+    onChange(editor.innerHTML);
   };
   const toolbarButton = (label: string, command: string, commandValue?: string) => <button key={label} type="button" title={label} aria-label={label} onMouseDown={(event) => event.preventDefault()} onClick={() => format(command, commandValue)} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">{label}</button>;
   const uploadAndInsertImage = async (file?: File) => {
@@ -247,7 +252,8 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
       className={`admin-rich-editor min-h-48 overflow-x-auto rounded-b-lg bg-white px-4 py-3 text-neutral-900 outline-none${variant === "policy" ? " policy-rich-editor" : " blog-article-body"}`}
       contentEditable
       suppressContentEditableWarning
-      dangerouslySetInnerHTML={{ __html: value }}
+      dangerouslySetInnerHTML={{ __html: initialValue.current }}
+      onInput={(event) => onChange(event.currentTarget.innerHTML)}
       onBlur={(event) => onChange(event.currentTarget.innerHTML)}
       aria-label={label}
     />
