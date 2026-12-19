@@ -20,6 +20,24 @@ export async function purgeExpiredBlogPosts(): Promise<number> {
   return expired.length;
 }
 
+/** Move autosaved drafts that outlived the retention window to the recycle bin. */
+export async function purgeExpiredDrafts(): Promise<number> {
+  const now = new Date();
+  const expired = await prisma.blogPost.findMany({
+    where: { deletedAt: null, draftExpiresAt: { lte: now } },
+    select: { id: true, slug: true },
+  });
+  if (expired.length === 0) return 0;
+  await prisma.$transaction([
+    prisma.deletedBlogSlug.createMany({ data: expired.map((post) => ({ slug: post.slug })), skipDuplicates: true }),
+    prisma.blogPost.updateMany({
+      where: { id: { in: expired.map((post) => post.id) } },
+      data: { deletedAt: now, draftExpiresAt: null },
+    }),
+  ]);
+  return expired.length;
+}
+
 export function slugify(input: string): string {
   return input
     .toLowerCase()

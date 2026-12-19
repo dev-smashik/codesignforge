@@ -36,7 +36,8 @@ export async function PUT(request: Request, { params }: RouteContext) {
     const clash = await prisma.blogPost.findUnique({ where: { slug } });
     if (clash) return NextResponse.json({ error: `A post with slug "${slug}" already exists.` }, { status: 409 });
   }
-  const post = await prisma.blogPost.update({ where: { id }, data: { ...parsed.data, slug } });
+  // An explicit save makes the draft permanent, so drop the autosave expiry.
+  const post = await prisma.blogPost.update({ where: { id }, data: { ...parsed.data, slug, draftExpiresAt: null } });
   // Editing a post onto a previously deleted slug revives it intentionally.
   if (slug !== current.slug) await prisma.deletedBlogSlug.deleteMany({ where: { slug } });
   revalidateBlog(current.slug);
@@ -78,7 +79,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
   if (parsed.data.action === "restore") {
     await prisma.$transaction([
-      prisma.blogPost.update({ where: { id }, data: { deletedAt: null } }),
+      prisma.blogPost.update({ where: { id }, data: { deletedAt: null, draftExpiresAt: null } }),
       prisma.deletedBlogSlug.deleteMany({ where: { slug: current.slug } }),
     ]);
     revalidateBlog(current.slug);

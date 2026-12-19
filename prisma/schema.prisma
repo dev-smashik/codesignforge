@@ -76,11 +76,13 @@ model BlogPost {
   bodyHtml    String   @db.Text
   published   Boolean   @default(true)
   deletedAt   DateTime? @db.Timestamptz(3) // recycle bin: set on delete, purged after 30 days
+  draftExpiresAt DateTime? @db.Timestamptz(3) // autosaved drafts expire after 30 days
   createdAt   DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
 
   @@index([published, createdAt])
   @@index([deletedAt])
+  @@index([draftExpiresAt])
   @@map("blog_posts")
 }
 

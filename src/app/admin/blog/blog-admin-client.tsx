@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
 
@@ -16,7 +16,9 @@ type Post = {
   bodyHtml: string;
   published: boolean;
   deletedAt: string | null;
+  draftExpiresAt?: string | null;
   createdAt: string;
+  updatedAt?: string;
 };
 
 const RETENTION_FALLBACK = 30;
@@ -26,6 +28,14 @@ function daysLeftInBin(deletedAt: string, retentionDays: number) {
   return Math.max(0, Math.ceil((expires - Date.now()) / (24 * 60 * 60 * 1000)));
 }
 
+function daysUntil(date: string) {
+  return Math.max(0, Math.ceil((new Date(date).getTime() - Date.now()) / (24 * 60 * 60 * 1000)));
+}
+
+function hasText(form: { title: string; bodyHtml: string }) {
+  return form.title.trim().length > 0 || form.bodyHtml.replace(/<[^>]*>/g, "").trim().length > 0;
+}
+
 const emptyForm = { slug: "", title: "", description: "", tags: "", cover: "", author: "", authorImage: "", bodyHtml: "", published: true };
 
 export function BlogAdminClient() {
@@ -33,6 +43,9 @@ export function BlogAdminClient() {
   const [deletedPosts, setDeletedPosts] = useState<Post[]>([]);
   const [retentionDays, setRetentionDays] = useState(RETENTION_FALLBACK);
   const [showTrash, setShowTrash] = useState(false);
+  const [showDrafts, setShowDrafts] = useState(false);
+  const [autosaveState, setAutosaveState] = useState<"idle" | "pending" | "saving" | "saved" | "error">("idle");
+  const [editingIsDraft, setEditingIsDraft] = useState(true);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -54,6 +67,52 @@ export function BlogAdminClient() {
 
   useEffect(() => { load(); }, [load]);
 
+  const formRef = useRef(form);
+  const editingIdRef = useRef<string | null>(null);
+  const baselineRef = useRef(JSON.stringify(emptyForm));
+  const autosaveBusy = useRef(false);
+  const autosaveQueued = useRef(false);
+
+  useEffect(() => { formRef.current = form; }, [form]);
+
+  const runAutosave = useCallback(async () => {
+    const current = formRef.current;
+    if (!hasText(current)) return;
+    if (autosaveBusy.current) { autosaveQueued.current = true; return; }
+    autosaveBusy.current = true;
+    setAutosaveState("saving");
+    try {
+      const res = await fetch("/api/admin/blog/autosave", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...current, id: editingIdRef.current ?? undefined }),
+      });
+      if (!res.ok) throw new Error("Autosave failed.");
+      const data = await res.json();
+      if (data.post?.id) {
+        editingIdRef.current = data.post.id;
+        setEditingId(data.post.id);
+      }
+      baselineRef.current = JSON.stringify(current);
+      setAutosaveState("saved");
+    } catch {
+      setAutosaveState("error");
+      setError("Draft autosave failed. Your text is still in the editor.");
+    } finally {
+      autosaveBusy.current = false;
+      if (autosaveQueued.current) { autosaveQueued.current = false; void runAutosave(); }
+    }
+  }, []);
+
+  // Debounced autosave: one character is enough to keep the post as a draft.
+  useEffect(() => {
+    if (view !== "editor" || !editingIsDraft) return;
+    if (!hasText(form) || JSON.stringify(form) === baselineRef.current) return;
+    setAutosaveState("pending");
+    const timer = setTimeout(() => { void runAutosave(); }, 1200);
+    return () => clearTimeout(timer);
+  }, [form, view, editingIsDraft, runAutosave]);
+
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
@@ -66,11 +125,17 @@ export function BlogAdminClient() {
     setBusy(false);
     if (!res.ok) { setError(data.error ?? "Save failed."); return; }
     setMessage(editingId ? "Post updated." : "Post created.");
+    editingIdRef.current = null;
+    baselineRef.current = JSON.stringify(emptyForm);
+    setAutosaveState("idle");
     setForm(emptyForm); setEditingId(null); setView("list");
     load();
   }
 
   function resetForm() {
+    editingIdRef.current = null;
+    baselineRef.current = JSON.stringify(emptyForm);
+    setAutosaveState("idle");
     setEditingId(null);
     setForm(emptyForm);
     setMessage(""); setError("");
@@ -78,18 +143,29 @@ export function BlogAdminClient() {
 
   function newPost() {
     resetForm();
+    setEditingIsDraft(true);
     setView("editor");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function backToList() {
+  async function backToList() {
+    // Flush anything not yet autosaved before leaving the editor.
+    if (view === "editor" && editingIsDraft && hasText(formRef.current) && JSON.stringify(formRef.current) !== baselineRef.current) {
+      await runAutosave();
+    }
     resetForm();
     setView("list");
+    load();
   }
 
   function edit(post: Post) {
+    const loaded = { slug: post.slug, title: post.title, description: post.description, tags: post.tags, cover: post.cover ?? "", author: post.author ?? "", authorImage: post.authorImage ?? "", bodyHtml: post.bodyHtml, published: post.published };
+    editingIdRef.current = post.id;
+    baselineRef.current = JSON.stringify(loaded);
+    setEditingIsDraft(!post.published);
+    setAutosaveState("idle");
     setEditingId(post.id);
-    setForm({ slug: post.slug, title: post.title, description: post.description, tags: post.tags, cover: post.cover ?? "", author: post.author ?? "", authorImage: post.authorImage ?? "", bodyHtml: post.bodyHtml, published: post.published });
+    setForm(loaded);
     setMessage(""); setError(""); setView("editor");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -158,6 +234,7 @@ export function BlogAdminClient() {
   const filteredPosts = posts.filter((p) =>
     !search.trim() || `${p.title} ${p.slug} ${p.tags}`.toLowerCase().includes(search.trim().toLowerCase()),
   );
+  const drafts = posts.filter((p) => !p.published);
 
   async function uploadAuthorImage(file?: File) {
     if (!file) return;
@@ -206,7 +283,7 @@ export function BlogAdminClient() {
           <section className={`${cardClass} space-y-5 p-5 md:p-7`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                <button type="button" onClick={backToList} className="rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium hover:bg-accent">← All posts</button>
+                <button type="button" onClick={() => { void backToList(); }} className="rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium hover:bg-accent">← All posts</button>
                 <h1 className="text-lg font-semibold">{editingId ? "Edit article" : "Write a new article"}</h1>
               </div>
               <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${form.published ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
@@ -294,13 +371,21 @@ export function BlogAdminClient() {
                   )}
                 </div>
               </div>
+              {editingIsDraft && autosaveState !== "idle" && (
+                <p role="status" className={`text-xs ${autosaveState === "error" ? "text-destructive" : "text-muted-foreground"}`}>
+                  {autosaveState === "pending" && "Waiting to autosave…"}
+                  {autosaveState === "saving" && "Autosaving draft…"}
+                  {autosaveState === "saved" && "Draft autosaved · kept for 30 days"}
+                  {autosaveState === "error" && "Autosave failed - text is still in the editor"}
+                </p>
+              )}
               <button type="submit" className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50" disabled={busy}>
                 {busy ? "Saving…" : editingId ? "Save changes" : "Create post"}
               </button>
               <div className="flex gap-2">
                 {editingId && (
                   <>
-                    <button type="button" onClick={backToList} className="flex-1 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Cancel edit</button>
+                    <button type="button" onClick={() => { void backToList(); }} className="flex-1 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Cancel edit</button>
                     <a className="flex-1 rounded-lg border border-border px-3 py-2 text-center text-sm font-medium hover:bg-accent" href={`/blog/${form.slug || editingId}`} target="_blank" rel="noreferrer">View post ↗</a>
                   </>
                 )}
@@ -363,6 +448,9 @@ export function BlogAdminClient() {
               <p className="text-xs text-muted-foreground">{posts.filter((p) => p.published).length} published · {posts.filter((p) => !p.published).length} drafts</p>
             </div>
             <input className={`${inputClass} max-w-xs`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by title, tag or slug…" aria-label="Search posts" />
+            <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50" onClick={() => setShowDrafts((v) => !v)} aria-expanded={showDrafts}>
+              {showDrafts ? "Hide drafts" : `Drafts (${drafts.length})`}
+            </button>
             <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50" onClick={() => setShowTrash((v) => !v)} aria-expanded={showTrash}>
               {showTrash ? "Hide recycle bin" : `Recycle bin (${deletedPosts.length})`}
             </button>
@@ -408,6 +496,40 @@ export function BlogAdminClient() {
             ))}
           </ul>
         </section>
+
+        {showDrafts && (
+        <section className={`${cardClass} overflow-hidden`}>
+          <div className="border-b border-border p-5">
+            <h2 className="text-base font-semibold">Drafts ({drafts.length})</h2>
+            <p className="text-xs text-muted-foreground">Unfinished posts are autosaved here. Autosaved drafts are kept for 30 days; open one to continue writing.</p>
+          </div>
+          {drafts.length === 0 ? (
+            <p className="p-5 text-sm text-muted-foreground">No drafts yet. Start writing a new post and it will be saved here automatically.</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {drafts.map((post) => (
+                <li key={post.id} className="flex flex-wrap items-center gap-4 px-5 py-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{post.title || "Untitled draft"}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      <span className="font-mono">/blog/{post.slug}</span> · saved {new Date(post.updatedAt ?? post.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                    </p>
+                  </div>
+                  {post.draftExpiresAt && (
+                    <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                      {daysUntil(post.draftExpiresAt)} day(s) left
+                    </span>
+                  )}
+                  <div className="flex flex-none gap-2">
+                    <button type="button" className="rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium hover:bg-accent" onClick={() => edit(post)}>Edit draft</button>
+                    <button type="button" className="rounded-lg border border-red-300 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50" onClick={() => remove(post)} disabled={busy}>Delete</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        )}
 
         {showTrash && (
         <section className={`${cardClass} overflow-hidden`}>
