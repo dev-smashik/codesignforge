@@ -142,11 +142,6 @@ export default async function BlogPostPage({ params }: PageProps) {
             )}
             <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
             <CopyCodeBlocks />
-            <footer className="blog-article-footer">
-              <h2>Have a project in mind?</h2>
-              <p>Subscriptions start at $2,900/month, fixed projects from $15k, and smaller tasks from $2K. Tell us what you are building.</p>
-              <Link className="blog-cta" href="/contact">Start a project →</Link>
-            </footer>
           </article>
 
           <aside className="blog-aside">
