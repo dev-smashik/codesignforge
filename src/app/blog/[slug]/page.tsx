@@ -52,7 +52,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: post.description,
     path: `/blog/${post.slug}`,
     type: "article",
-    image: post.cover,
+    // Always serve a JPEG preview: covers can be WebP, which some apps refuse.
+    image: post.cover ? `/api/og/blog/${post.slug}` : undefined,
   });
 }
 
