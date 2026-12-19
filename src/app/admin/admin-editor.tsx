@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { SiteContent } from "@/lib/site-content";
-import { defaultProjectOverview, projectOverviewFontOptions } from "@/lib/project-overview";
+import { defaultProjectOverview, projectOverviewFontOptions, toolIconFor, type ProjectToolIcon } from "@/lib/project-overview";
 import { getServiceDetailCopy, serviceSlug, type ServiceDetailCopy, type ServiceRecord } from "@/lib/service-detail-content";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 
@@ -459,6 +459,26 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
   const overview = { ...baseOverview, ...(isObject(project.overview) ? project.overview : {}) };
   const blocks = Array.isArray(overview.blocks) ? overview.blocks.filter(isObject) : [];
   const setOverview = (key: string, nextValue: JsonValue) => onChange([...projectPath, "overview"], { ...overview, [key]: nextValue });
+  const toolNames = String(overview.tools ?? "").split(",").map((tool) => tool.trim()).filter(Boolean);
+  const iconOverrides: ProjectToolIcon[] = (Array.isArray(overview.toolIcons) ? overview.toolIcons : []).filter(isObject).map((icon) => ({
+    name: String(icon.name ?? ""),
+    label: String(icon.label ?? ""),
+    bg: String(icon.bg ?? ""),
+    color: String(icon.color ?? ""),
+  }));
+  const colorValue = (value: string | undefined, fallback: string) => {
+    const candidate = String(value ?? "").trim();
+    if (/^#[0-9a-f]{6}$/i.test(candidate)) return candidate;
+    return /^#[0-9a-f]{6}/i.test(fallback) ? fallback.slice(0, 7) : "#ffffff";
+  };
+  const setToolIcon = (name: string, patch: { [key: string]: string }) => {
+    const existing = iconOverrides.find((icon) => icon.name.toLowerCase() === name.toLowerCase());
+    const next = existing
+      ? iconOverrides.map((icon) => icon === existing ? { ...icon, ...patch } : icon)
+      : [...iconOverrides, { name, label: "", bg: "", color: "", ...patch }];
+    setOverview("toolIcons", next);
+  };
+  const resetToolIcon = (name: string) => setOverview("toolIcons", iconOverrides.filter((icon) => icon.name.toLowerCase() !== name.toLowerCase()));
   const updateBlock = (index: number, key: string, nextValue: JsonValue) => setOverview("blocks", blocks.map((block, blockIndex) => blockIndex === index ? { ...block, [key]: nextValue } : block));
   const moveBlock = (index: number, delta: number) => {
     const target = index + delta;
@@ -477,6 +497,21 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
       <label className="block text-sm font-medium">Duration<input className={inputClass} value={String(overview.duration ?? "")} onChange={(event) => setOverview("duration", event.target.value)} placeholder="12 weeks" /></label>
       <label className="block text-sm font-medium">Industry<input className={inputClass} value={String(overview.industry ?? "")} onChange={(event) => setOverview("industry", event.target.value)} /></label>
       <label className="block text-sm font-medium">Tools<input className={inputClass} value={String(overview.tools ?? "")} onChange={(event) => setOverview("tools", event.target.value)} placeholder="Figma, FigJam, Illustrator" /></label>
+    </div>
+    <div className="space-y-3 rounded-lg border border-border bg-background p-3">
+      <div><h5 className="text-sm font-semibold">Tools icons</h5><p className="mt-1 text-xs text-muted-foreground">Each tool from the Tools field gets a badge in the hero. Change the short label and colors, or reset to the default brand style.</p></div>
+      {toolNames.length ? toolNames.map((name) => {
+        const custom = iconOverrides.find((icon) => icon.name.toLowerCase() === name.toLowerCase());
+        const shown = toolIconFor(name, iconOverrides);
+        return <div key={name} className="flex flex-wrap items-center gap-2 rounded-md border border-border/70 p-2">
+          <span className="grid size-7 shrink-0 place-items-center rounded-md text-[11px] font-semibold" style={{ background: shown.bg, color: shown.color }}>{shown.label}</span>
+          <span className="min-w-24 text-sm font-medium">{name}</span>
+          <label className="flex items-center gap-1 text-xs text-muted-foreground">Label<input className="w-16 rounded-md border border-input bg-background px-2 py-1 text-sm text-foreground" value={String(custom?.label ?? "")} placeholder={shown.label} onChange={(event) => setToolIcon(name, { label: event.target.value })} /></label>
+          <label className="flex items-center gap-1 text-xs text-muted-foreground">Background<input type="color" aria-label={`${name} icon background`} className="size-6 cursor-pointer rounded border border-input bg-transparent" value={colorValue(custom?.bg, shown.bg)} onChange={(event) => setToolIcon(name, { bg: event.target.value })} /></label>
+          <label className="flex items-center gap-1 text-xs text-muted-foreground">Text<input type="color" aria-label={`${name} icon text color`} className="size-6 cursor-pointer rounded border border-input bg-transparent" value={colorValue(custom?.color, shown.color)} onChange={(event) => setToolIcon(name, { color: event.target.value })} /></label>
+          {custom && <button type="button" onClick={() => resetToolIcon(name)} className="ml-auto rounded-md border border-border px-2 py-1 text-xs font-medium hover:bg-accent">Reset</button>}
+        </div>;
+      }) : <p className="text-xs text-muted-foreground">Add tools in the field above to customize their icons.</p>}
     </div>
     <div><p className="text-sm font-medium">Overview cover image</p><ImageUpload src={String(overview.heroImage ?? "")} guidance={imageDimensionGuidance([...projectPath, "overview", "heroImage"])} onUploaded={(src) => setOverview("heroImage", src)} onDeleted={(src, deleted) => { if (deleted) onImageDeleted(src); else setOverview("heroImage", ""); }} /></div>
     <label className="block text-sm font-medium">Cover image alt text<input className={inputClass} value={String(overview.heroImageAlt ?? "")} onChange={(event) => setOverview("heroImageAlt", event.target.value)} /></label>
@@ -531,7 +566,7 @@ function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: J
       tags: ["UI/UX Design"],
       image: "",
       imageAlt: "New project preview",
-      overview: { client: "", duration: "", industry: "", tools: "", heroImage: "", heroImageAlt: "", behanceUrl: "", headingFont: "Inter Tight", bodyFont: "Inter Tight", blocks: [] },
+      overview: { client: "", duration: "", industry: "", tools: "", toolIcons: [], heroImage: "", heroImageAlt: "", behanceUrl: "", headingFont: "Inter Tight", bodyFont: "Inter Tight", blocks: [] },
     }]);
   };
   const moveProject = (index: number, delta: number) => {

@@ -7,11 +7,19 @@ export type ProjectOverviewBlock = {
   layout: "image" | "text" | "text-image" | "image-text";
 };
 
+export type ProjectToolIcon = {
+  name: string;
+  label: string;
+  bg: string;
+  color: string;
+};
+
 export type ProjectOverviewData = {
   client: string;
   duration: string;
   industry: string;
   tools: string;
+  toolIcons: ProjectToolIcon[];
   heroImage: string;
   heroImageAlt: string;
   behanceUrl: string;
@@ -19,6 +27,33 @@ export type ProjectOverviewData = {
   bodyFont: string;
   blocks: ProjectOverviewBlock[];
 };
+
+const TOOL_BADGES: Record<string, { label: string; bg: string; color: string }> = {
+  figma: { label: "F", bg: "#f24e1e", color: "#fff" },
+  figjam: { label: "FJ", bg: "#9747ff", color: "#fff" },
+  illustrator: { label: "Ai", bg: "#330000", color: "#ff9a00" },
+  photoshop: { label: "Ps", bg: "#001e36", color: "#31a8ff" },
+  framer: { label: "F", bg: "#0055ff", color: "#fff" },
+  adobe: { label: "A", bg: "#ff0000", color: "#fff" },
+  sketch: { label: "S", bg: "#fdb300", color: "#0b0b0b" },
+  xd: { label: "Xd", bg: "#470137", color: "#ff61f6" },
+  webflow: { label: "W", bg: "#146ef5", color: "#fff" },
+  blender: { label: "B", bg: "#ea7600", color: "#fff" },
+};
+
+/** Badge shown for a tool in the overview hero: admin override, known brand, or initials. */
+export function toolIconFor(name: string, overrides: ProjectToolIcon[] = []): { label: string; bg: string; color: string } {
+  const key = name.trim().toLowerCase();
+  const custom = overrides.find((icon) => String(icon.name ?? "").trim().toLowerCase() === key);
+  if (custom) {
+    return {
+      label: custom.label || name.trim().slice(0, 2).toUpperCase(),
+      bg: custom.bg || "#ffffff1f",
+      color: custom.color || "#fff",
+    };
+  }
+  return TOOL_BADGES[key] ?? { label: name.trim().slice(0, 2).toUpperCase() || "?", bg: "#ffffff1f", color: "#fff" };
+}
 
 export type OverviewProject = {
   id: string;
@@ -43,6 +78,7 @@ export const defaultProjectOverview: ProjectOverviewData = {
   duration: "12 weeks",
   industry: "SaaS (Software as a Service)",
   tools: "Figma, FigJam, Illustrator, Photoshop",
+  toolIcons: [],
   heroImage: "/assets/project-overview/feature-preview.png",
   heroImageAlt: "Featured product interface in a dimensional frame",
   behanceUrl: "",
@@ -72,6 +108,12 @@ export function resolveProjectOverview(raw?: Partial<ProjectOverviewData>): Proj
     ...value,
     headingFont: font(value.headingFont, defaultProjectOverview.headingFont),
     bodyFont: font(value.bodyFont, defaultProjectOverview.bodyFont),
+    toolIcons: (Array.isArray(value.toolIcons) ? value.toolIcons : []).map((icon) => ({
+      name: String(icon?.name ?? "").trim(),
+      label: String(icon?.label ?? "").slice(0, 4),
+      bg: String(icon?.bg ?? ""),
+      color: String(icon?.color ?? ""),
+    })).filter((icon) => icon.name),
     blocks: safeBlocks.map((block, index) => ({
       id: String(block?.id || `overview-block-${index + 1}`),
       heading: String(block?.heading ?? ""),

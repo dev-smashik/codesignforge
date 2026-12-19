@@ -9,27 +9,10 @@ import { Accordion as HomeFaqAccordion, TestimonialsSection } from "@/components
 import { SiteContentProvider } from "@/components/home/site-content-provider";
 import { ServiceContact, ServiceFooter } from "@/components/services/service-page";
 import type { SiteContent } from "@/lib/site-content";
-import { googleFontsStylesheet, projectOverviewHref, resolveProjectOverview, type OverviewProject } from "@/lib/project-overview";
+import { googleFontsStylesheet, projectOverviewHref, resolveProjectOverview, toolIconFor, type OverviewProject } from "@/lib/project-overview";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
 
 type Project = SiteContent["projectsPage"]["items"][number] & OverviewProject;
-
-const TOOL_BADGES: Record<string, { label: string; bg: string; color: string }> = {
-  figma: { label: "F", bg: "#f24e1e", color: "#fff" },
-  figjam: { label: "FJ", bg: "#9747ff", color: "#fff" },
-  illustrator: { label: "Ai", bg: "#330000", color: "#ff9a00" },
-  photoshop: { label: "Ps", bg: "#001e36", color: "#31a8ff" },
-  framer: { label: "F", bg: "#0055ff", color: "#fff" },
-  adobe: { label: "A", bg: "#ff0000", color: "#fff" },
-  sketch: { label: "S", bg: "#fdb300", color: "#0b0b0b" },
-  xd: { label: "Xd", bg: "#470137", color: "#ff61f6" },
-  webflow: { label: "W", bg: "#146ef5", color: "#fff" },
-  blender: { label: "B", bg: "#ea7600", color: "#fff" },
-};
-
-function toolBadge(name: string) {
-  return TOOL_BADGES[name.trim().toLowerCase()] ?? { label: name.trim().slice(0, 2).toUpperCase(), bg: "#ffffff1f", color: "#fff" };
-}
 
 function DetailHero({ project }: { project: Project }) {
   const overview = resolveProjectOverview(project.overview);
@@ -61,7 +44,7 @@ function DetailHero({ project }: { project: Project }) {
             {toolNames.length ? (
               <ul className="project-overview-tools">
                 {toolNames.map((tool) => {
-                  const badge = toolBadge(tool);
+                  const badge = toolIconFor(tool, overview.toolIcons);
                   return <li key={tool} title={tool} style={{ background: badge.bg, color: badge.color }}>{badge.label}</li>;
                 })}
               </ul>
