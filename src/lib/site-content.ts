@@ -220,6 +220,8 @@ export const defaultSiteContent = {
     heading: 'Insights on design, product & growth',
     lede: 'Practical guides on pricing, timelines, and building digital products — no fluff, just what actually works.',
     tags: '',
+    action: 'Start a project',
+    actionHref: '/contact',
   },
   projectsPage: {
     metaTitle:'Projects | Codesign Forge',
