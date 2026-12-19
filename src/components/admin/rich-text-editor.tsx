@@ -121,6 +121,62 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
     onChange(editor.innerHTML);
   };
 
+  const currentCell = (): HTMLTableCellElement | null => {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) return null;
+    let node: Node | null = selection.getRangeAt(0).startContainer;
+    if (node.nodeType === Node.TEXT_NODE) node = node.parentNode;
+    return node instanceof Element ? node.closest<HTMLTableCellElement>("td,th") : null;
+  };
+
+  const applyTableAction = (action: string) => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    editor.focus();
+    if (action === "insert") {
+      const range = savedRange.current?.cloneRange();
+      const spec = window.prompt("Table size as rows x columns (e.g. 3x3)", "3x3");
+      if (!spec) return;
+      const match = spec.match(/(\d+)\s*[x×*]\s*(\d+)/i);
+      const rows = Math.min(Math.max(Number(match?.[1] ?? 3), 1), 20);
+      const cols = Math.min(Math.max(Number(match?.[2] ?? 3), 1), 8);
+      const selection = window.getSelection();
+      if (range && selection) {
+        editor.focus();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      const header = `<thead><tr>${"<th>Header</th>".repeat(cols)}</tr></thead>`;
+      const body = `<tbody>${(`<tr>${"<td><br></td>".repeat(cols)}</tr>`).repeat(Math.max(rows - 1, 0))}</tbody>`;
+      document.execCommand("insertHTML", false, `<table>${header}${body}</table><p><br></p>`);
+      onChange(editor.innerHTML);
+      return;
+    }
+    const cell = currentCell();
+    const row = cell?.parentElement;
+    const table = cell?.closest("table");
+    if (!cell || !row || !table) return;
+    const columnIndex = Array.from(row.children).indexOf(cell);
+    if (action === "row") {
+      const newRow = row.cloneNode(true) as HTMLTableRowElement;
+      for (const c of Array.from(newRow.children)) c.innerHTML = "<br>";
+      row.after(newRow);
+    } else if (action === "column") {
+      for (const r of Array.from(table.rows)) {
+        const reference = r.children[columnIndex];
+        const newCell = document.createElement(reference?.tagName === "TH" ? "th" : "td");
+        newCell.innerHTML = "<br>";
+        if (reference) reference.after(newCell);
+        else r.appendChild(newCell);
+      }
+    } else if (action === "deleteRow") {
+      if (table.rows.length > 1) row.remove();
+    } else if (action === "deleteColumn") {
+      if (columnIndex >= 0) for (const r of Array.from(table.rows)) r.children[columnIndex]?.remove();
+    }
+    onChange(editor.innerHTML);
+  };
+
   const saveSelection = () => {
     const selection = window.getSelection();
     savedRange.current = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
@@ -163,6 +219,14 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
         <option value="1.8">Relaxed</option>
         <option value="2">Loose</option>
         <option value="2.4">Double</option>
+      </select>
+      <select aria-label="Table" title="Table" defaultValue="" onMouseDown={saveSelection} onChange={(event) => { if (event.target.value && restoreSelection()) applyTableAction(event.target.value); event.target.value = ""; }} className="rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground">
+        <option value="">Table</option>
+        <option value="insert">Insert table…</option>
+        <option value="row">Add row below</option>
+        <option value="column">Add column right</option>
+        <option value="deleteRow">Delete row</option>
+        <option value="deleteColumn">Delete column</option>
       </select>
       <button type="button" title="Insert image" onMouseDown={(event) => event.preventDefault()} onClick={openImagePicker} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Insert image</button>
       <input ref={imageInputRef} className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => { void uploadAndInsertImage(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} />

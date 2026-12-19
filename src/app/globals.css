@@ -2042,6 +2042,11 @@ a.blog-tag:hover { border-color:#dc532c;color:#dc532c; }
 .blog-article-body blockquote { margin:32px 0;padding:20px 24px;border-left:4px solid #dc532c;background:#faf5f2;border-radius:0 12px 12px 0; }
 .blog-article-body blockquote p { margin:0; }
 .blog-article-body img { max-width:100%;height:auto;border-radius:12px; }
+.blog-article-body table { width:100%;max-width:100%;margin:0 0 24px;border-collapse:collapse;font-size:.92em; }
+.blog-article-body th,.blog-article-body td { border:1px solid #e5e5e5;padding:10px 14px;text-align:left;vertical-align:top; }
+.blog-article-body th { background:#faf5f2;color:#0b0b0b;font-weight:600; }
+.blog-article-body tr:nth-child(even) td { background:#fafafa; }
+.blog-article-body caption { margin-bottom:8px;color:#737373;font-size:.9em;text-align:left; }
 .blog-article-body pre { margin:0 0 24px;padding:20px 22px;background:#14100e;color:#f5ede8;border-radius:12px;overflow-x:auto;font:400 15px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
 .blog-article-body pre code { background:transparent;padding:0;color:inherit;font:inherit; }
 .blog-pre-wrap { position:relative; }
@@ -2050,6 +2055,9 @@ a.blog-tag:hover { border-color:#dc532c;color:#dc532c; }
 .blog-copy-btn:hover { background:#dc532c;border-color:#dc532c;color:#fff; }
 .blog-article-body code { background:#faf0ea;color:#b23a17;border-radius:5px;padding:2px 6px;font:500 .88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
 .admin-rich-editor a { color:#dc532c; }
+.admin-rich-editor table { width:100%;max-width:100%;margin:12px 0;border-collapse:collapse;font-size:13px; }
+.admin-rich-editor th,.admin-rich-editor td { border:1px solid #d4d4d4;padding:6px 10px;text-align:left;vertical-align:top; }
+.admin-rich-editor th { background:#f5f5f5;font-weight:600; }
 .admin-rich-editor blockquote { margin:12px 0;padding:10px 16px;border-left:4px solid #dc532c;background:#faf5f2;border-radius:0 8px 8px 0;color:#404040; }
 .admin-rich-editor pre { margin:12px 0;padding:14px 16px;background:#14100e;color:#f5ede8;border-radius:10px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.6; }
 .admin-rich-editor pre code { background:transparent;padding:0;color:inherit;font:inherit; }

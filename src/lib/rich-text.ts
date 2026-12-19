@@ -26,6 +26,7 @@ export function sanitizeRichTextHtml(value: string): string {
     allowedTags: [
       "p", "br", "hr", "strong", "b", "em", "i", "u", "s",
       "ul", "ol", "li", "h2", "h3", "blockquote", "a", "span", "font", "img", "pre", "code",
+      "table", "thead", "tbody", "tfoot", "tr", "th", "td", "caption",
     ],
     allowedAttributes: {
       a: ["href"],
@@ -37,6 +38,8 @@ export function sanitizeRichTextHtml(value: string): string {
       h3: ["style"],
       li: ["style"],
       blockquote: ["style"],
+      th: ["colspan", "rowspan", "style"],
+      td: ["colspan", "rowspan", "style"],
     },
     allowedStyles: {
       "*": {
