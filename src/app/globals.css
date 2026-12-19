@@ -2049,6 +2049,8 @@ a.blog-tag:hover { border-color:#dc532c;color:#dc532c; }
 .blog-copy-btn { position:absolute;top:10px;right:10px;z-index:1;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:7px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#f5ede8;font:600 12px/1.4 var(--font-inter),sans-serif;cursor:pointer;transition:background .15s,color .15s; }
 .blog-copy-btn:hover { background:#dc532c;border-color:#dc532c;color:#fff; }
 .blog-article-body code { background:#faf0ea;color:#b23a17;border-radius:5px;padding:2px 6px;font:500 .88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+.admin-rich-editor a { color:#dc532c; }
+.admin-rich-editor blockquote { margin:12px 0;padding:10px 16px;border-left:4px solid #dc532c;background:#faf5f2;border-radius:0 8px 8px 0;color:#404040; }
 .admin-rich-editor pre { margin:12px 0;padding:14px 16px;background:#14100e;color:#f5ede8;border-radius:10px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.6; }
 .admin-rich-editor pre code { background:transparent;padding:0;color:inherit;font:inherit; }
 .admin-rich-editor code { background:#faf0ea;color:#b23a17;border-radius:5px;padding:2px 6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em; }

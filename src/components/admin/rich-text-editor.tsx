@@ -93,6 +93,34 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
     onChange(editor.innerHTML);
   };
 
+  const applyLineHeight = (value: string) => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    editor.focus();
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) {
+      editor.style.lineHeight = value;
+      return;
+    }
+    const range = selection.getRangeAt(0);
+    const blockSelector = "p,h1,h2,h3,h4,h5,h6,li,blockquote,pre";
+    const blocks = new Set<HTMLElement>(
+      Array.from(editor.querySelectorAll<HTMLElement>(blockSelector)).filter((el) => range.intersectsNode(el)),
+    );
+    if (range.collapsed) {
+      let node: Node | null = range.startContainer;
+      if (node.nodeType === Node.TEXT_NODE) node = node.parentNode;
+      const block = node instanceof Element ? node.closest<HTMLElement>(blockSelector) : null;
+      if (block && editor.contains(block)) blocks.add(block);
+    }
+    if (blocks.size === 0) {
+      editor.style.lineHeight = value;
+    } else {
+      for (const block of blocks) block.style.lineHeight = value;
+    }
+    onChange(editor.innerHTML);
+  };
+
   const openImagePicker = () => {
     editorRef.current?.focus();
     const selection = window.getSelection();
@@ -113,13 +141,21 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
       <button type="button" title="Add link" aria-label="Add link" onMouseDown={(event) => event.preventDefault()} onClick={() => { const href = window.prompt("Link URL"); if (href) format("createLink", href); }} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Link</button>
       <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent" title="Text color">Text color<input aria-label="Text color" type="color" className="size-4 cursor-pointer border-0 bg-transparent p-0" onMouseDown={(event) => event.preventDefault()} onChange={(event) => format("foreColor", event.target.value)} /></label>
       <select aria-label="Text size" title="Text size" defaultValue="4" onMouseDown={(event) => event.preventDefault()} onChange={(event) => format("fontSize", event.target.value)} className="rounded-md border border-border bg-background px-2 py-1 text-xs"><option value="2">Small</option><option value="3">Normal</option><option value="4">Large</option><option value="5">X-Large</option><option value="6">Huge</option></select>
+      <select aria-label="Line height" title="Line height (space between lines)" defaultValue="" onMouseDown={(event) => event.preventDefault()} onChange={(event) => { if (event.target.value) applyLineHeight(event.target.value); event.target.value = ""; }} className="rounded-md border border-border bg-background px-2 py-1 text-xs">
+        <option value="">Line height</option>
+        <option value="1.4">Tight</option>
+        <option value="1.6">Normal</option>
+        <option value="1.8">Relaxed</option>
+        <option value="2">Loose</option>
+        <option value="2.4">Double</option>
+      </select>
       <button type="button" title="Insert image" onMouseDown={(event) => event.preventDefault()} onClick={openImagePicker} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Insert image</button>
       <input ref={imageInputRef} className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => { void uploadAndInsertImage(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} />
     </div>
     {imageStatus && <p role="status" className={`border-b border-border px-3 py-2 text-xs ${imageStatus.includes("inserted") ? "text-emerald-600" : imageStatus.includes("Uploading") ? "text-muted-foreground" : "text-destructive"}`}>{imageStatus}</p>}
     <div
       ref={editorRef}
-      className={`admin-rich-editor min-h-48 px-4 py-3 text-sm leading-6 outline-none${variant === "policy" ? " policy-rich-editor" : ""}`}
+      className={`admin-rich-editor min-h-48 bg-white px-4 py-3 text-sm leading-6 text-neutral-900 outline-none${variant === "policy" ? " policy-rich-editor" : ""}`}
       contentEditable
       suppressContentEditableWarning
       dangerouslySetInnerHTML={{ __html: value }}

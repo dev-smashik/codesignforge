@@ -31,6 +31,12 @@ export function sanitizeRichTextHtml(value: string): string {
       a: ["href"],
       img: ["src", "alt", "style"],
       span: ["style"],
+      // Block styles let the editor's line-height and alignment controls survive saving.
+      p: ["style"],
+      h2: ["style"],
+      h3: ["style"],
+      li: ["style"],
+      blockquote: ["style"],
     },
     allowedStyles: {
       "*": {
