@@ -87,7 +87,15 @@ await writeFile(
   `const { spawnSync } = require("node:child_process");\n` +
     `const path = require("node:path");\n` +
     `const prismaCli = path.join(__dirname, "node_modules", "prisma", "build", "index.js");\n` +
-    `const migration = spawnSync(process.execPath, [prismaCli, "migrate", "deploy", "--config=prisma7.config.ts"], { cwd: __dirname, env: process.env, stdio: "inherit" });\n` +
+    `// The old release is still serving while this one boots, so the database can be\n` +
+    `// at its connection cap. Retry a few times before giving up on the deploy.\n` +
+    `let migration;\n` +
+    `for (let attempt = 1; attempt <= 5; attempt++) {\n` +
+    `  migration = spawnSync(process.execPath, [prismaCli, "migrate", "deploy", "--config=prisma7.config.ts"], { cwd: __dirname, env: process.env, stdio: "inherit" });\n` +
+    `  if (migration.status === 0) break;\n` +
+    `  console.error("Prisma migration attempt " + attempt + " failed; retrying in 5s.");\n` +
+    `  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5000);\n` +
+    `}\n` +
     `if (migration.error) { console.error("Could not start Prisma migrations:", migration.error); process.exit(1); }\n` +
     `if (migration.status !== 0) process.exit(migration.status ?? 1);\n` +
     `require("./server.js");\n`,
