@@ -121,6 +121,21 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
     onChange(editor.innerHTML);
   };
 
+  const saveSelection = () => {
+    const selection = window.getSelection();
+    savedRange.current = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+  };
+
+  const restoreSelection = () => {
+    const editor = editorRef.current;
+    const selection = window.getSelection();
+    if (!editor || !savedRange.current || !selection) return false;
+    editor.focus();
+    selection.removeAllRanges();
+    selection.addRange(savedRange.current);
+    return true;
+  };
+
   const openImagePicker = () => {
     editorRef.current?.focus();
     const selection = window.getSelection();
@@ -140,8 +155,8 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
       {toolbarButton("Undo", "undo")}{toolbarButton("Redo", "redo")}{toolbarButton("Clear format", "removeFormat")}
       <button type="button" title="Add link" aria-label="Add link" onMouseDown={(event) => event.preventDefault()} onClick={() => { const href = window.prompt("Link URL"); if (href) format("createLink", href); }} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Link</button>
       <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent" title="Text color">Text color<input aria-label="Text color" type="color" className="size-4 cursor-pointer border-0 bg-transparent p-0" onMouseDown={(event) => event.preventDefault()} onChange={(event) => format("foreColor", event.target.value)} /></label>
-      <select aria-label="Text size" title="Text size" defaultValue="4" onMouseDown={(event) => event.preventDefault()} onChange={(event) => format("fontSize", event.target.value)} className="rounded-md border border-border bg-background px-2 py-1 text-xs"><option value="2">Small</option><option value="3">Normal</option><option value="4">Large</option><option value="5">X-Large</option><option value="6">Huge</option></select>
-      <select aria-label="Line height" title="Line height (space between lines)" defaultValue="" onMouseDown={(event) => event.preventDefault()} onChange={(event) => { if (event.target.value) applyLineHeight(event.target.value); event.target.value = ""; }} className="rounded-md border border-border bg-background px-2 py-1 text-xs">
+      <select aria-label="Text size" title="Text size" defaultValue="4" onMouseDown={saveSelection} onChange={(event) => { if (restoreSelection()) format("fontSize", event.target.value); }} className="rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground"><option value="2">Small</option><option value="3">Normal</option><option value="4">Large</option><option value="5">X-Large</option><option value="6">Huge</option></select>
+      <select aria-label="Line height" title="Line height (space between lines)" defaultValue="" onMouseDown={saveSelection} onChange={(event) => { if (event.target.value && restoreSelection()) applyLineHeight(event.target.value); event.target.value = ""; }} className="rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground">
         <option value="">Line height</option>
         <option value="1.4">Tight</option>
         <option value="1.6">Normal</option>
