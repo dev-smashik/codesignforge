@@ -3,7 +3,7 @@ import { z } from "zod";
 import { isAdminSessionValid } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { auditLog } from "@/lib/audit-log";
-import { slugify, revalidateBlog } from "@/lib/blog-admin";
+import { BLOG_TRASH_RETENTION_DAYS, purgeExpiredBlogPosts, slugify, revalidateBlog } from "@/lib/blog-admin";
 
 export const dynamic = "force-dynamic";
 
@@ -21,8 +21,13 @@ const postSchema = z.object({
 
 export async function GET() {
   if (!(await isAdminSessionValid())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const posts = await prisma.blogPost.findMany({ orderBy: { createdAt: "desc" } });
-  return NextResponse.json({ posts });
+  // Lazy purge: anything older than the retention window leaves the recycle bin on load.
+  await purgeExpiredBlogPosts();
+  const [posts, deleted] = await Promise.all([
+    prisma.blogPost.findMany({ where: { deletedAt: null }, orderBy: { createdAt: "desc" } }),
+    prisma.blogPost.findMany({ where: { deletedAt: { not: null } }, orderBy: { deletedAt: "desc" } }),
+  ]);
+  return NextResponse.json({ posts, deleted, retentionDays: BLOG_TRASH_RETENTION_DAYS });
 }
 
 export async function POST(request: Request) {

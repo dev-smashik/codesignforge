@@ -36,7 +36,7 @@ async function getDbBlogPosts(): Promise<BlogPost[]> {
   try {
     const { prisma } = await import("@/lib/prisma");
     const rows = await prisma.blogPost.findMany({
-      where: { published: true },
+      where: { published: true, deletedAt: null },
       orderBy: { createdAt: "desc" },
     });
     return rows.map((row) => ({
@@ -58,7 +58,7 @@ async function getDbBlogPosts(): Promise<BlogPost[]> {
 export async function getAllBlogPostsIncludingDrafts(): Promise<BlogPost[]> {
   try {
     const { prisma } = await import("@/lib/prisma");
-    const rows = await prisma.blogPost.findMany({ orderBy: { createdAt: "desc" } });
+    const rows = await prisma.blogPost.findMany({ where: { deletedAt: null }, orderBy: { createdAt: "desc" } });
     return rows.map((row) => ({
       slug: row.slug,
       title: row.title,

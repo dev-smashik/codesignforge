@@ -15,13 +15,24 @@ type Post = {
   authorImage: string;
   bodyHtml: string;
   published: boolean;
+  deletedAt: string | null;
   createdAt: string;
 };
+
+const RETENTION_FALLBACK = 30;
+
+function daysLeftInBin(deletedAt: string, retentionDays: number) {
+  const expires = new Date(deletedAt).getTime() + retentionDays * 24 * 60 * 60 * 1000;
+  return Math.max(0, Math.ceil((expires - Date.now()) / (24 * 60 * 60 * 1000)));
+}
 
 const emptyForm = { slug: "", title: "", description: "", tags: "", cover: "", author: "", authorImage: "", bodyHtml: "", published: true };
 
 export function BlogAdminClient() {
   const [posts, setPosts] = useState<Post[]>([]);
+  const [deletedPosts, setDeletedPosts] = useState<Post[]>([]);
+  const [retentionDays, setRetentionDays] = useState(RETENTION_FALLBACK);
+  const [showTrash, setShowTrash] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -37,6 +48,8 @@ export function BlogAdminClient() {
     if (!res.ok) { setError("Could not load posts. Are you signed in?"); return; }
     const data = await res.json();
     setPosts(data.posts ?? []);
+    setDeletedPosts(data.deleted ?? []);
+    setRetentionDays(data.retentionDays ?? RETENTION_FALLBACK);
   }, []);
 
   useEffect(() => { load(); }, [load]);
@@ -82,12 +95,32 @@ export function BlogAdminClient() {
   }
 
   async function remove(post: Post) {
-    if (!window.confirm(`Delete "${post.title}"? This cannot be undone.`)) return;
-    setBusy(true);
+    if (!window.confirm(`Move "${post.title}" to the recycle bin? It will be permanently deleted after ${retentionDays} days.`)) return;
+    setBusy(true); setError(""); setMessage("");
     const res = await fetch(`/api/admin/blog/${post.id}`, { method: "DELETE" });
     setBusy(false);
     if (!res.ok) { setError("Delete failed."); return; }
+    setMessage(`"${post.title}" moved to the recycle bin. It will be permanently deleted after ${retentionDays} days.`);
     if (editingId === post.id) { setEditingId(null); setForm(emptyForm); }
+    load();
+  }
+
+  async function restore(post: Post) {
+    setBusy(true); setError(""); setMessage("");
+    const res = await fetch(`/api/admin/blog/${post.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "restore" }) });
+    setBusy(false);
+    if (!res.ok) { setError("Restore failed."); return; }
+    setMessage(`"${post.title}" restored.`);
+    load();
+  }
+
+  async function purge(post: Post) {
+    if (!window.confirm(`Permanently delete "${post.title}"? This cannot be undone.`)) return;
+    setBusy(true); setError(""); setMessage("");
+    const res = await fetch(`/api/admin/blog/${post.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "purge" }) });
+    setBusy(false);
+    if (!res.ok) { setError("Permanent delete failed."); return; }
+    setMessage(`"${post.title}" permanently deleted.`);
     load();
   }
 
@@ -330,6 +363,9 @@ export function BlogAdminClient() {
               <p className="text-xs text-muted-foreground">{posts.filter((p) => p.published).length} published · {posts.filter((p) => !p.published).length} drafts</p>
             </div>
             <input className={`${inputClass} max-w-xs`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by title, tag or slug…" aria-label="Search posts" />
+            <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50" onClick={() => setShowTrash((v) => !v)} aria-expanded={showTrash}>
+              {showTrash ? "Hide recycle bin" : `Recycle bin (${deletedPosts.length})`}
+            </button>
             <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50" onClick={seed} disabled={busy}>
               Import starter articles
             </button>
@@ -372,6 +408,39 @@ export function BlogAdminClient() {
             ))}
           </ul>
         </section>
+
+        {showTrash && (
+        <section className={`${cardClass} overflow-hidden`}>
+          <div className="border-b border-border p-5">
+            <h2 className="text-base font-semibold">Recycle bin ({deletedPosts.length})</h2>
+            <p className="text-xs text-muted-foreground">Deleted posts are kept for {retentionDays} days, then permanently deleted automatically. Restore one to bring it back.</p>
+          </div>
+          {deletedPosts.length === 0 ? (
+            <p className="p-5 text-sm text-muted-foreground">The recycle bin is empty.</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {deletedPosts.map((post) => (
+                <li key={post.id} className="flex flex-wrap items-center gap-4 px-5 py-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{post.title}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      <span className="font-mono">/blog/{post.slug}</span>
+                      {post.deletedAt && <> · deleted {new Date(post.deletedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</>}
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                    {post.deletedAt ? `${daysLeftInBin(post.deletedAt, retentionDays)} day(s) left` : ""}
+                  </span>
+                  <div className="flex flex-none gap-2">
+                    <button type="button" className="rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium hover:bg-accent disabled:opacity-50" onClick={() => restore(post)} disabled={busy}>Restore</button>
+                    <button type="button" className="rounded-lg border border-red-300 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50" onClick={() => purge(post)} disabled={busy}>Delete forever</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        )}
         </>
         )}
       </main>
