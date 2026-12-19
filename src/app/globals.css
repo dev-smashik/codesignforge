@@ -2021,7 +2021,7 @@ a.blog-tag:hover { border-color:#dc532c;color:#dc532c; }
 .blog-card-meta { color:#737373;font:400 14px/1.5 var(--font-inter),sans-serif; }
 .blog-card-link { color:#dc532c;font:600 16px/1.5 var(--font-inter),sans-serif; }
 .blog-empty { color:#404040;font:400 18px/1.5 var(--font-inter),sans-serif; }
-.blog-article-layout { max-width:1240px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr) 270px;gap:36px;align-items:start; }
+.blog-article-layout { max-width:1440px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr) 270px;gap:36px;align-items:start; }
 .blog-article { min-width:0; }
 .blog-article-header { margin-bottom:8px; }
 .blog-article-nav { display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:0 0 24px; }
