@@ -105,6 +105,12 @@ export default async function BlogPostPage({ params }: PageProps) {
       <HomeNavbar page="blog" />
       <main className="blog-page">
         <div className="blog-article-layout">
+          <aside className="blog-aside blog-aside-toc">
+            <div className="blog-aside-sticky">
+              {toc.length > 1 && <BlogToc items={toc} />}
+            </div>
+          </aside>
+
           <article className="blog-article">
             <header className="blog-article-header">
               <p className="blog-article-nav">
@@ -144,9 +150,8 @@ export default async function BlogPostPage({ params }: PageProps) {
             <CopyCodeBlocks />
           </article>
 
-          <aside className="blog-aside">
+          <aside className="blog-aside blog-aside-cta-col">
             <div className="blog-aside-sticky">
-              {toc.length > 1 && <BlogToc items={toc} />}
               <div className="blog-aside-cta">
                 <h2>Have a project in mind?</h2>
                 <p>Tell us what you are building — we reply within one business day.</p>
