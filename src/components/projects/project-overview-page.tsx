@@ -86,7 +86,7 @@ function RelatedProjects({ current, items }: { current: Project; items: Project[
 
 function ProjectOverviewContent({ project, content }: { project: Project; content: SiteContent }) {
   const overview = resolveProjectOverview(project.overview);
-  return <>
+  return <div className="project-overview-shell">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
     <link rel="stylesheet" href={googleFontsStylesheet(overview.headingFont, overview.bodyFont)} />
@@ -102,7 +102,7 @@ function ProjectOverviewContent({ project, content }: { project: Project; conten
       <ServiceContact />
     </main>
     <ServiceFooter />
-  </>;
+  </div>;
 }
 
 export function ProjectOverviewPage({ content, project }: { content: SiteContent; project: Project }) {

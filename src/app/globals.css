@@ -1394,6 +1394,16 @@ input {
 
 /* Project overview pages */
 .project-overview-page { overflow:clip;background:#f8fafc;color:#0b0b0b; }
+/* The overview hero is dark, so the shared navbar needs light ink at the top. */
+@media(min-width:761px) {
+  .project-overview-shell .service-nav,
+  .project-overview-shell .service-nav .wordmark,
+  .project-overview-shell .service-nav nav a { color:#fff; }
+  .project-overview-shell .service-nav nav a:hover { color:#dc532c; }
+  .project-overview-shell .service-nav .wordmark .service-nav-mark-dark { opacity:0; }
+  .project-overview-shell .service-nav .wordmark .service-nav-mark-light { opacity:1; }
+  .project-overview-shell .service-nav nav a.is-active { border-bottom:2px solid #dc532c;border-radius:0; }
+}
 .project-overview-hero { position:relative;isolation:isolate;overflow:hidden;min-height:549px;padding:148px 24px 44px;background:radial-gradient(ellipse 48% 115% at 0% 100%,#e94200 0%,#a9230d 38%,transparent 78%),radial-gradient(ellipse 48% 115% at 100% 100%,#e94200 0%,#a9230d 38%,transparent 78%),radial-gradient(ellipse 70% 105% at 50% -10%,#080808 24%,#111 62%,transparent 100%),#090909; }
 .project-overview-hero::before { position:absolute;z-index:-1;inset:0;content:"";opacity:.1;background:repeating-linear-gradient(90deg,transparent 0,transparent 57px,#ffffff12 59px,#ffffff12 60px);mask-image:linear-gradient(180deg,#000,transparent 88%); }
 .project-overview-hero-glass { position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 50% 100%,#dc532c2b,transparent 58%);pointer-events:none; }
