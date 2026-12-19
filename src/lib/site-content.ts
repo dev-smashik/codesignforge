@@ -219,6 +219,7 @@ export const defaultSiteContent = {
     eyebrow: 'Codesign Forge Blog',
     heading: 'Insights on design, product & growth',
     lede: 'Practical guides on pricing, timelines, and building digital products — no fluff, just what actually works.',
+    tags: [] as string[],
   },
   projectsPage: {
     metaTitle:'Projects | Codesign Forge',

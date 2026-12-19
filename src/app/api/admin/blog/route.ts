@@ -4,6 +4,7 @@ import { isAdminSessionValid } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { auditLog } from "@/lib/audit-log";
 import { BLOG_TRASH_RETENTION_DAYS, purgeExpiredBlogPosts, purgeExpiredDrafts, slugify, revalidateBlog } from "@/lib/blog-admin";
+import { getWebsiteContent } from "@/lib/website-content";
 
 export const dynamic = "force-dynamic";
 
@@ -24,11 +25,17 @@ export async function GET() {
   // Lazy purge: expired autosaved drafts move to the bin, and old bin entries are removed.
   await purgeExpiredDrafts();
   await purgeExpiredBlogPosts();
-  const [posts, deleted] = await Promise.all([
+  const [posts, deleted, content] = await Promise.all([
     prisma.blogPost.findMany({ where: { deletedAt: null }, orderBy: { createdAt: "desc" } }),
     prisma.blogPost.findMany({ where: { deletedAt: { not: null } }, orderBy: { deletedAt: "desc" } }),
+    getWebsiteContent(),
   ]);
-  return NextResponse.json({ posts, deleted, retentionDays: BLOG_TRASH_RETENTION_DAYS });
+  // The tag vocabulary is managed on the Blog page; keep post-only tags selectable too.
+  const availableTags = Array.from(new Set([
+    ...content.blogPage.tags,
+    ...posts.flatMap((post) => post.tags.split(",").map((tag) => tag.trim()).filter(Boolean)),
+  ])).sort();
+  return NextResponse.json({ posts, deleted, retentionDays: BLOG_TRASH_RETENTION_DAYS, availableTags });
 }
 
 export async function POST(request: Request) {

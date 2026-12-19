@@ -59,6 +59,7 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
   ] },
   { id: "blogPage", label: "Blog page", sections: [
     { id: "blogPage.hero", label: "Hero", path: ["blogPage"], group: "blogPage" },
+    { id: "blogPage.tags", label: "Tags", path: ["blogPage", "tags"], group: "blogPage" },
   ] },
   { id: "other", label: "Other", sections: [
     { id: "navigation", label: "Navigation", path: ["navigation"], group: "other" },

@@ -44,6 +44,7 @@ export function BlogAdminClient() {
   const [retentionDays, setRetentionDays] = useState(RETENTION_FALLBACK);
   const [showTrash, setShowTrash] = useState(false);
   const [showDrafts, setShowDrafts] = useState(false);
+  const [availableTags, setAvailableTags] = useState<string[]>([]);
   const [editorSession, setEditorSession] = useState(0);
   const [autosaveState, setAutosaveState] = useState<"idle" | "pending" | "saving" | "saved" | "error">("idle");
   const [editingIsDraft, setEditingIsDraft] = useState(true);
@@ -64,6 +65,7 @@ export function BlogAdminClient() {
     setPosts(data.posts ?? []);
     setDeletedPosts(data.deleted ?? []);
     setRetentionDays(data.retentionDays ?? RETENTION_FALLBACK);
+    setAvailableTags(data.availableTags ?? []);
   }, []);
 
   useEffect(() => { load(); }, [load]);
@@ -228,7 +230,14 @@ export function BlogAdminClient() {
     } finally { setCoverBusy(false); }
   }
 
-  const tags = useMemo(() => form.tags.split(",").map((t) => t.trim()).filter(Boolean), [form.tags]);
+  const selectedTags = useMemo(() => form.tags.split(",").map((t) => t.trim()).filter(Boolean), [form.tags]);
+  const toggleTag = (tag: string) => {
+    setForm((f) => {
+      const current = f.tags.split(",").map((t) => t.trim()).filter(Boolean);
+      const next = current.includes(tag) ? current.filter((t) => t !== tag) : [...current, tag];
+      return { ...f, tags: next.join(", ") };
+    });
+  };
   const wordCount = useMemo(() => {
     const text = form.bodyHtml.replace(/<[^>]*>/g, " ").trim();
     return text ? text.split(/\s+/).length : 0;
@@ -405,14 +414,28 @@ export function BlogAdminClient() {
             </section>
 
             <section className={`${cardClass} space-y-2 p-5`}>
-              <label className={labelClass} htmlFor="blog-tags">Tags</label>
-              <input id="blog-tags" className={inputClass} value={form.tags} onChange={set("tags")} placeholder="UI/UX Design, Pricing" />
-              {tags.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {tags.map((t) => <span key={t} className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">{t}</span>)}
+              <p className={labelClass}>Tags</p>
+              {availableTags.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {availableTags.map((tag) => {
+                    const active = selectedTags.includes(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => toggleTag(tag)}
+                        className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${active ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-accent"}`}
+                      >
+                        {tag}
+                      </button>
+                    );
+                  })}
                 </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">No tags yet. Add them in Content editor → Blog page → Tags.</p>
               )}
-              <p className="text-xs text-muted-foreground">Comma separated. Tags power the filter on /blog.</p>
+              <p className="text-xs text-muted-foreground">Select the tags for this post. The list is managed on the Blog page.</p>
             </section>
 
             <section className={`${cardClass} space-y-3 p-5`}>

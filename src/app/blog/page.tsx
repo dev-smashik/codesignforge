@@ -26,7 +26,9 @@ export default async function BlogPage({ searchParams }: PageProps) {
   const [content, posts] = await Promise.all([getWebsiteContent(), getBlogPosts()]);
   const blogCopy = content.blogPage;
 
-  const tags = ["All", ...Array.from(new Set(posts.flatMap((p) => p.tags))).sort()];
+  // Tags managed on the Blog page come first; keep any post-only tags so old
+  // articles never lose their filter entry.
+  const tags = ["All", ...Array.from(new Set([...blogCopy.tags, ...posts.flatMap((p) => p.tags)])).sort()];
   const countFor = (t: string) => (t === "All" ? posts.length : posts.filter((p) => p.tags.includes(t)).length);
   const filtered = selectedTag === "All" ? posts : posts.filter((p) => p.tags.includes(selectedTag));
 
