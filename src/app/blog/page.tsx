@@ -7,6 +7,7 @@ import { BlogCard } from "@/components/blog/blog-card";
 import { getWebsiteContent } from "@/lib/website-content";
 import { getBlogPosts } from "@/lib/blog";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
+import { normalizeTagList } from "@/lib/site-content";
 
 export const revalidate = 60;
 
@@ -28,7 +29,7 @@ export default async function BlogPage({ searchParams }: PageProps) {
 
   // Tags managed on the Blog page come first; keep any post-only tags so old
   // articles never lose their filter entry.
-  const tags = ["All", ...Array.from(new Set([...blogCopy.tags, ...posts.flatMap((p) => p.tags)])).sort()];
+  const tags = ["All", ...Array.from(new Set([...normalizeTagList(blogCopy.tags), ...posts.flatMap((p) => p.tags)])).sort()];
   const countFor = (t: string) => (t === "All" ? posts.length : posts.filter((p) => p.tags.includes(t)).length);
   const filtered = selectedTag === "All" ? posts : posts.filter((p) => p.tags.includes(selectedTag));
 

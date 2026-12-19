@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { auditLog } from "@/lib/audit-log";
 import { BLOG_TRASH_RETENTION_DAYS, purgeExpiredBlogPosts, purgeExpiredDrafts, slugify, revalidateBlog } from "@/lib/blog-admin";
 import { getWebsiteContent } from "@/lib/website-content";
+import { normalizeTagList } from "@/lib/site-content";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ export async function GET() {
   ]);
   // The tag vocabulary is managed on the Blog page; keep post-only tags selectable too.
   const availableTags = Array.from(new Set([
-    ...content.blogPage.tags,
+    ...normalizeTagList(content.blogPage.tags),
     ...posts.flatMap((post) => post.tags.split(",").map((tag) => tag.trim()).filter(Boolean)),
   ])).sort();
   return NextResponse.json({ posts, deleted, retentionDays: BLOG_TRASH_RETENTION_DAYS, availableTags });

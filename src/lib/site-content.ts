@@ -219,7 +219,7 @@ export const defaultSiteContent = {
     eyebrow: 'Codesign Forge Blog',
     heading: 'Insights on design, product & growth',
     lede: 'Practical guides on pricing, timelines, and building digital products — no fluff, just what actually works.',
-    tags: [] as string[],
+    tags: '',
   },
   projectsPage: {
     metaTitle:'Projects | Codesign Forge',
@@ -248,3 +248,9 @@ export const defaultSiteContent = {
 };
 
 export type SiteContent = typeof defaultSiteContent;
+
+/** Tag lists are edited as a comma-separated string but may be stored as an array. */
+export function normalizeTagList(value: unknown): string[] {
+  const raw = Array.isArray(value) ? value : String(value ?? "").split(",");
+  return Array.from(new Set(raw.map((tag) => String(tag).trim()).filter(Boolean)));
+}
