@@ -215,6 +215,11 @@ export const defaultSiteContent = {
     contact: { heading:'Unlock Your Brand’s Potential at No Cost.', description:'Tell us what you are building and when it needs to ship. We reply within one working day.', email:'hello@codesignforge.com',phone:'+880 1621 942031',booking:'Book a free 30-min call',form:{nameLabel:'Full Name *',namePlaceholder:'Your name',emailLabel:'Enter Email *',emailPlaceholder:'email@company.com',sourceLabel:'Where did you find us? (Optional)',sourceOptions:['Google','AI Search','Behance','Dribbble','Social Media','Others'],subjectLabel:'Subject *',subjectPlaceholder:'What is your message about?',projectLabel:'Brief project description*',projectPlaceholder:'Tell us about your project',budgetLabel:'Budget (Optional)',budgetOptions:['Not Sure','$2K - $5K','$5K - $10K','$10K - $20K','$20K - $50K','$50K - $100K','100K+'],submitLabel:'Send Message',sentLabel:'Message received'} },
   },
   caseStudies: { eyebrow:'Featured Case studies', headline:'Explore how we combine strategic thinking, thoughtful design, and intelligent engineering to turn ambitious ideas into impactful digital products.', showMore:'Show More', resultsLabel:'Results', action:'Explore Now', items:caseStudies.map((item)=>({...item,image:`/assets/case-studies/${item.image}`,link:""})) },
+  blogPage: {
+    eyebrow: 'Codesign Forge Blog',
+    heading: 'Insights on design, product & growth',
+    lede: 'Practical guides on pricing, timelines, and building digital products — no fluff, just what actually works.',
+  },
   projectsPage: {
     metaTitle:'Projects | Codesign Forge',
     metaDescription:'Explore digital products, brands, and experiences designed and built by Codesign Forge.',

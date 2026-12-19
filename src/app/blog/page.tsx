@@ -24,6 +24,7 @@ export default async function BlogPage({ searchParams }: PageProps) {
   const { tag } = await searchParams;
   const selectedTag = tag ?? "All";
   const [content, posts] = await Promise.all([getWebsiteContent(), getBlogPosts()]);
+  const blogCopy = content.blogPage;
 
   const tags = ["All", ...Array.from(new Set(posts.flatMap((p) => p.tags))).sort()];
   const countFor = (t: string) => (t === "All" ? posts.length : posts.filter((p) => p.tags.includes(t)).length);
@@ -50,9 +51,9 @@ export default async function BlogPage({ searchParams }: PageProps) {
       <HomeNavbar page="blog" />
       <main className="blog-page">
         <section className="blog-hero">
-          <p className="blog-eyebrow">Codesign Forge Blog</p>
-          <h1>Insights on design, product &amp; growth</h1>
-          <p className="blog-hero-lede">Practical guides on pricing, timelines, and building digital products — no fluff, just what actually works.</p>
+          <p className="blog-eyebrow">{blogCopy.eyebrow}</p>
+          <h1>{blogCopy.heading}</h1>
+          <p className="blog-hero-lede">{blogCopy.lede}</p>
           {tags.length > 1 && (
             <nav className="blog-tag-filter" aria-label="Filter articles by tag">
               {tags.map((t) => (

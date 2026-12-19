@@ -57,6 +57,9 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
   { id: "projectsPage", label: "Projects", sections: [
     { id: "projectsPage.gallery", label: "Project overview & gallery", path: ["projectsPage"], group: "projectsPage", allowImageUpload: true },
   ] },
+  { id: "blogPage", label: "Blog page", sections: [
+    { id: "blogPage.hero", label: "Hero", path: ["blogPage"], group: "blogPage" },
+  ] },
   { id: "other", label: "Other", sections: [
     { id: "navigation", label: "Navigation", path: ["navigation"], group: "other" },
     { id: "seo", label: "SEO & page settings", path: ["seo"], group: "other" },
