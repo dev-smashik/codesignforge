@@ -14,11 +14,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // All editable site copy lives in one document, so its updatedAt is the
   // real modification time for every content-driven page.
   let contentUpdatedAt = now;
+  let contentAvailable = true;
   try {
     const row = await prisma.websiteContent.findUnique({ where: { id: "home" }, select: { updatedAt: true } });
     if (row?.updatedAt) contentUpdatedAt = row.updatedAt;
   } catch {
-    // Database unavailable: fall back to the current time like before.
+    // Database unavailable: only emit the always-existing static pages so the
+    // sitemap never lists fallback content URLs that may 404.
+    contentAvailable = false;
   }
 
   const staticPages: MetadataRoute.Sitemap = [
@@ -37,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(content.services?.items ?? []),
   ] as Array<{ title?: string }>;
   const seenServices = new Set<string>();
-  const servicePages: MetadataRoute.Sitemap = serviceItems
+  const servicePages: MetadataRoute.Sitemap = !contentAvailable ? [] : serviceItems
     .filter((item) => {
       if (!item?.title) return false;
       const slug = serviceSlug(item.title);
@@ -52,7 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
-  const projectPages: MetadataRoute.Sitemap = (content.projectsPage?.items ?? [])
+  const projectPages: MetadataRoute.Sitemap = !contentAvailable ? [] : (content.projectsPage?.items ?? [])
     .filter((item) => item?.id)
     .map((item) => {
       const slug = ((item as OverviewProject).slug?.trim() || item.id) as string;
@@ -64,7 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       };
     });
 
-  const blogPosts = await getBlogPosts();
+  const blogPosts = contentAvailable ? await getBlogPosts() : [];
   const blogPages: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/blog`, lastModified: contentUpdatedAt, changeFrequency: "weekly" as const, priority: 0.8 },
     ...blogPosts.map((post) => ({
@@ -79,6 +82,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   let authorPages: MetadataRoute.Sitemap = [];
   try {
+    if (!contentAvailable) throw new Error("content unavailable");
     const authorRows = await prisma.author.findMany({
       where: { posts: { some: { published: true, deletedAt: null } } },
       select: { slug: true, updatedAt: true },

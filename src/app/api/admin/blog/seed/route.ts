@@ -8,12 +8,14 @@ import { getDeletedBlogSlugs, getFileBlogPosts } from "@/lib/blog";
 /** One-time import: copies the file-based starter articles (src/content/blog) into the database so they become editable in admin. */
 export async function POST() {
   if (!(await isAdminSessionValid())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const [filePosts, deletedSlugs] = await Promise.all([getFileBlogPosts(), getDeletedBlogSlugs()]);
+  const [filePosts, deletedSlugSet] = await Promise.all([getFileBlogPosts(), getDeletedBlogSlugs()]);
+  // If the tombstone list can't be read, import nothing rather than resurrect deleted posts.
+  if (deletedSlugSet === null) return NextResponse.json({ error: "Database unavailable. Try again shortly." }, { status: 503 });
   let created = 0;
   let skipped = 0;
   for (const post of filePosts) {
     // Never resurrect an article the admin deleted.
-    if (deletedSlugs.has(post.slug)) { skipped++; continue; }
+    if (deletedSlugSet.has(post.slug)) { skipped++; continue; }
     const existing = await prisma.blogPost.findUnique({ where: { slug: post.slug } });
     if (existing) continue;
     await prisma.blogPost.create({

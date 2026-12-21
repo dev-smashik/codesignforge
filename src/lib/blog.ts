@@ -105,19 +105,26 @@ export async function getAllBlogPostsIncludingDrafts(): Promise<BlogPost[]> {
   }
 }
 
-/** Slugs of starter articles an admin deleted; they must not be re-imported or served from files again. */
-export async function getDeletedBlogSlugs(): Promise<Set<string>> {
+/**
+ * Slugs of starter articles an admin deleted; they must not be re-imported or
+ * served from files again. Returns null when the database cannot be read, so
+ * callers can fail closed instead of resurrecting deleted articles.
+ */
+export async function getDeletedBlogSlugs(): Promise<Set<string> | null> {
   try {
     const { prisma } = await import("@/lib/prisma");
     const rows = await prisma.deletedBlogSlug.findMany({ select: { slug: true } });
     return new Set(rows.map((row) => row.slug));
   } catch {
-    return new Set();
+    return null;
   }
 }
 
 export async function getBlogPosts(): Promise<BlogPost[]> {
   const [dbPosts, deletedSlugs] = await Promise.all([getDbBlogPosts(), getDeletedBlogSlugs()]);
+  // Without the tombstone list we cannot tell which file posts were deleted,
+  // so serve none rather than bringing deleted articles back.
+  if (deletedSlugs === null) return [];
   const filePosts = (await getFileBlogPosts()).filter((post) => !deletedSlugs.has(post.slug));
   const bySlug = new Map<string, BlogPost>();
   for (const post of filePosts) bySlug.set(post.slug, post);
