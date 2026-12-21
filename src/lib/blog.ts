@@ -1,5 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { Prisma } from "@/generated/prisma/client";
 
 export type BlogPost = {
   slug: string;
@@ -10,12 +11,54 @@ export type BlogPost = {
   cover?: string;
   author?: string;
   authorImage?: string;
+  /** DB posts linked to an author profile. */
+  authorSlug?: string;
+  authorRole?: string;
+  authorWebsite?: string;
   bodyHtml: string;
   /** DB posts only: last time the row changed. File posts have no update timestamp. */
   updatedAt?: string;
+  // Optional SEO/editorial overrides; empty means "use title/description".
+  seoTitle?: string;
+  metaDescription?: string;
+  primaryKeyword?: string;
+  secondaryKeywords?: string;
+  searchIntent?: string;
+  reviewer?: string;
+  lastReviewedAt?: string;
 };
 
 const BLOG_DIR = join(process.cwd(), "src/content/blog");
+
+type BlogRowWithAuthor = Prisma.BlogPostGetPayload<{ include: { authorProfile: true } }>;
+
+/** Single mapping used by every DB query so the public shape stays consistent. */
+function toBlogPost(row: BlogRowWithAuthor): BlogPost {
+  const profile = row.authorProfile;
+  return {
+    slug: row.slug,
+    title: row.title,
+    description: row.description,
+    date: row.createdAt.toISOString().slice(0, 10),
+    tags: row.tags.split(",").map((t) => t.trim()).filter(Boolean),
+    cover: row.cover || undefined,
+    // A linked profile is authoritative; the text fields are the legacy fallback.
+    author: profile?.name || row.author || undefined,
+    authorImage: profile?.image || row.authorImage || undefined,
+    authorSlug: profile?.slug,
+    authorRole: profile?.role || undefined,
+    authorWebsite: profile?.website || undefined,
+    bodyHtml: row.bodyHtml,
+    updatedAt: row.updatedAt.toISOString(),
+    seoTitle: row.seoTitle || undefined,
+    metaDescription: row.metaDescription || undefined,
+    primaryKeyword: row.primaryKeyword || undefined,
+    secondaryKeywords: row.secondaryKeywords || undefined,
+    searchIntent: row.searchIntent || undefined,
+    reviewer: row.reviewer || undefined,
+    lastReviewedAt: row.lastReviewedAt?.toISOString(),
+  };
+}
 
 function parseFrontmatter(raw: string): { data: Record<string, string>; body: string } {
   if (!raw.startsWith("---")) return { data: {}, body: raw };
@@ -39,20 +82,10 @@ async function getDbBlogPosts(): Promise<BlogPost[]> {
     const { prisma } = await import("@/lib/prisma");
     const rows = await prisma.blogPost.findMany({
       where: { published: true, deletedAt: null },
+      include: { authorProfile: true },
       orderBy: { createdAt: "desc" },
     });
-    return rows.map((row) => ({
-      slug: row.slug,
-      title: row.title,
-      description: row.description,
-      date: row.createdAt.toISOString().slice(0, 10),
-      tags: row.tags.split(",").map((t) => t.trim()).filter(Boolean),
-      cover: row.cover || undefined,
-      author: row.author || undefined,
-      authorImage: row.authorImage || undefined,
-      bodyHtml: row.bodyHtml,
-      updatedAt: row.updatedAt.toISOString(),
-    }));
+    return rows.map(toBlogPost);
   } catch {
     return [];
   }
@@ -61,19 +94,12 @@ async function getDbBlogPosts(): Promise<BlogPost[]> {
 export async function getAllBlogPostsIncludingDrafts(): Promise<BlogPost[]> {
   try {
     const { prisma } = await import("@/lib/prisma");
-    const rows = await prisma.blogPost.findMany({ where: { deletedAt: null }, orderBy: { createdAt: "desc" } });
-    return rows.map((row) => ({
-      slug: row.slug,
-      title: row.title,
-      description: row.description,
-      date: row.createdAt.toISOString().slice(0, 10),
-      tags: row.tags.split(",").map((t) => t.trim()).filter(Boolean),
-      cover: row.cover || undefined,
-      author: row.author || undefined,
-      authorImage: row.authorImage || undefined,
-      bodyHtml: row.bodyHtml,
-      updatedAt: row.updatedAt.toISOString(),
-    }));
+    const rows = await prisma.blogPost.findMany({
+      where: { deletedAt: null },
+      include: { authorProfile: true },
+      orderBy: { createdAt: "desc" },
+    });
+    return rows.map(toBlogPost);
   } catch {
     return [];
   }

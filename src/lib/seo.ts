@@ -11,6 +11,7 @@ export function pageMetadata({
   type = "website",
   image,
   imageAlt,
+  keywords,
 }: {
   title: string;
   description: string;
@@ -20,6 +21,8 @@ export function pageMetadata({
   image?: string;
   /** Alt text for the preview image (defaults to the page title). */
   imageAlt?: string;
+  /** Optional keyword list for the metadata tag. */
+  keywords?: string[];
 }): Metadata {
   const url = path.startsWith("http") ? path : `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
   const imageUrl = image
@@ -32,6 +35,7 @@ export function pageMetadata({
   return {
     title,
     description,
+    ...(keywords?.length ? { keywords } : {}),
     alternates: {
       canonical: url,
       types: { "application/rss+xml": `${SITE_URL}/blog/feed.xml` },

@@ -77,5 +77,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ];
 
-  return [...staticPages, ...servicePages, ...projectPages, ...blogPages];
+  let authorPages: MetadataRoute.Sitemap = [];
+  try {
+    const authorRows = await prisma.author.findMany({
+      where: { posts: { some: { published: true, deletedAt: null } } },
+      select: { slug: true, updatedAt: true },
+    });
+    authorPages = authorRows.map((author) => ({
+      url: `${SITE_URL}/authors/${author.slug}`,
+      lastModified: author.updatedAt,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    }));
+  } catch {
+    // Database unavailable: skip author pages rather than failing the sitemap.
+  }
+
+  return [...staticPages, ...servicePages, ...projectPages, ...blogPages, ...authorPages];
 }

@@ -52,14 +52,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const post = await getBlogPost(slug);
   if (!post) return { title: "Article Not Found | Codesign Forge" };
+  const keywords = [post.primaryKeyword, ...(post.secondaryKeywords ?? "").split(",")]
+    .map((keyword) => keyword?.trim())
+    .filter((keyword): keyword is string => Boolean(keyword));
   return pageMetadata({
-    title: `${post.title} | Codesign Forge`,
-    description: post.description,
+    title: post.seoTitle || `${post.title} | Codesign Forge`,
+    description: post.metaDescription || post.description,
     path: `/blog/${post.slug}`,
     type: "article",
     // Always serve a JPEG preview: covers can be WebP, which some apps refuse.
     image: post.cover ? `/api/og/blog/${post.slug}` : undefined,
     imageAlt: post.title,
+    keywords,
   });
 }
 
@@ -80,6 +84,8 @@ export default async function BlogPostPage({ params }: PageProps) {
   // and the author image is omitted rather than invented.
   const coverImage = post.cover ? absoluteUrl(post.cover) : `${SITE_URL}/opengraph-image`;
   const authorImage = post.authorImage ? absoluteUrl(post.authorImage) : undefined;
+  const authorUrl = post.authorSlug ? `${SITE_URL}/authors/${post.authorSlug}` : undefined;
+  const keywords = [post.primaryKeyword, ...(post.secondaryKeywords ?? "").split(",")].map((k) => k?.trim()).filter(Boolean);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -87,21 +93,40 @@ export default async function BlogPostPage({ params }: PageProps) {
         "@type": "BlogPosting",
         "@id": `${postUrl}#article`,
         headline: post.title,
-        description: post.description,
-        image: [coverImage],
+        description: post.metaDescription || post.description,
+        image: { "@type": "ImageObject", "@id": `${postUrl}#primaryimage`, url: coverImage, contentUrl: coverImage },
         datePublished: post.date || undefined,
         dateModified: post.updatedAt ?? post.date,
         author: post.author
-          ? { "@type": "Person", name: post.author, ...(authorImage ? { image: authorImage } : {}) }
+          ? {
+              "@type": "Person",
+              name: post.author,
+              ...(authorUrl ? { "@id": `${authorUrl}#person`, url: authorUrl } : {}),
+              ...(post.authorRole ? { jobTitle: post.authorRole } : {}),
+              ...(authorImage ? { image: authorImage } : {}),
+            }
           : { "@id": `${SITE_URL}/#organization` },
         publisher: { "@id": `${SITE_URL}/#organization` },
-        mainEntityOfPage: { "@type": "WebPage", "@id": postUrl },
+        mainEntityOfPage: { "@id": postUrl },
         url: postUrl,
-        keywords: post.tags.join(", "),
+        keywords: [...keywords, ...post.tags].join(", "),
         isPartOf: { "@id": `${SITE_URL}/#website` },
+        inLanguage: "en",
+      },
+      {
+        "@type": "WebPage",
+        "@id": postUrl,
+        url: postUrl,
+        name: post.title,
+        description: post.metaDescription || post.description,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        primaryImageOfPage: { "@id": `${postUrl}#primaryimage` },
+        breadcrumb: { "@id": `${postUrl}#breadcrumb` },
+        inLanguage: "en",
       },
       {
         "@type": "BreadcrumbList",
+        "@id": `${postUrl}#breadcrumb`,
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
           { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blog` },
@@ -148,10 +173,22 @@ export default async function BlogPostPage({ params }: PageProps) {
                 ) : post.author ? (
                   <span className="blog-author-avatar blog-author-initials" aria-hidden="true">{post.author.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("")}</span>
                 ) : null}
-                <span>By {post.author || "Codesign Forge Team"}</span>
+                <span>By {post.authorSlug ? <Link href={`/authors/${post.authorSlug}`}>{post.author || "Codesign Forge Team"}</Link> : (post.author || "Codesign Forge Team")}</span>
               </span>
                 <span> · </span>
                 <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
+                {post.updatedAt && post.updatedAt.slice(0, 10) !== post.date && (
+                  <>
+                    <span> · </span>
+                    <span>Updated <time dateTime={post.updatedAt.slice(0, 10)}>{formatBlogDate(post.updatedAt.slice(0, 10))}</time></span>
+                  </>
+                )}
+                {post.reviewer && post.lastReviewedAt && (
+                  <>
+                    <span> · </span>
+                    <span>Reviewed by {post.reviewer} on <time dateTime={post.lastReviewedAt.slice(0, 10)}>{formatBlogDate(post.lastReviewedAt.slice(0, 10))}</time></span>
+                  </>
+                )}
                 <span> · {getReadMinutes(post)} min read</span>
               </p>
             </header>

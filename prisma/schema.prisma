@@ -64,6 +64,22 @@ model ImageAsset {
   @@map("image_assets")
 }
 
+model Author {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  role      String   @default("")
+  bio       String   @default("")
+  image     String   @default("")
+  website   String   @default("")
+  socials   Json?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  posts     BlogPost[]
+
+  @@map("authors")
+}
+
 model BlogPost {
   id          String   @id @default(cuid())
   slug        String   @unique
@@ -73,16 +89,27 @@ model BlogPost {
   cover       String   @default("")
   author      String   @default("")
   authorImage String   @default("")
+  authorId    String?
+  authorProfile Author? @relation(fields: [authorId], references: [id], onDelete: SetNull)
   bodyHtml    String   @db.Text
   published   Boolean   @default(true)
   deletedAt   DateTime? @db.Timestamptz(3) // recycle bin: set on delete, purged after 30 days
   draftExpiresAt DateTime? @db.Timestamptz(3) // autosaved drafts expire after 30 days
+  // Optional editorial/SEO overrides; empty values fall back to title/description.
+  seoTitle          String    @default("")
+  metaDescription   String    @default("")
+  primaryKeyword    String    @default("")
+  secondaryKeywords String    @default("")
+  searchIntent      String    @default("")
+  reviewer          String    @default("")
+  lastReviewedAt    DateTime? @db.Timestamptz(3)
   createdAt   DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
 
   @@index([published, createdAt])
   @@index([deletedAt])
   @@index([draftExpiresAt])
+  @@index([authorId])
   @@map("blog_posts")
 }
 

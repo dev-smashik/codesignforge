@@ -2022,6 +2022,21 @@ a.blog-tag:hover { border-color:#dc532c;color:#dc532c; }
 .blog-card:hover .blog-card-title { color:#dc532c; }
 .blog-card-meta { color:#737373;font:400 14px/1.5 var(--font-inter),sans-serif; }
 .blog-empty { color:#404040;font:400 18px/1.5 var(--font-inter),sans-serif; }
+.author-page { background:#fff;color:#0b0b0b;padding:140px 24px 80px; }
+.author-container { max-width:1280px;margin:0 auto; }
+.author-breadcrumb { display:flex;gap:8px;margin-bottom:28px;color:#737373;font:400 14px/1.5 var(--font-inter),sans-serif; }
+.author-breadcrumb a { color:#dc532c; }
+.author-hero { display:flex;align-items:flex-start;gap:28px;padding-bottom:40px;margin-bottom:40px;border-bottom:1px solid #e5e5e5; }
+.author-hero img,.author-avatar-fallback { width:112px;height:112px;flex:none;border-radius:50%;object-fit:cover;border:1px solid #e5e5e5; }
+.author-avatar-fallback { display:grid;place-items:center;background:#faf5f2;color:#dc532c;font:600 32px/1 var(--font-bricolage),sans-serif; }
+.author-hero h1 { margin:0 0 6px;font:600 clamp(32px,4vw,44px)/1.1 var(--font-bricolage),sans-serif;letter-spacing:-1px; }
+.author-role { margin:0 0 12px;color:#dc532c;font:500 16px/1.4 var(--font-inter),sans-serif; }
+.author-bio { max-width:720px;margin:0 0 16px;color:#404040;font:400 17px/1.6 var(--font-inter),sans-serif; }
+.author-links { display:flex;flex-wrap:wrap;gap:10px; }
+.author-links a { padding:6px 12px;border:1px solid #e5e5e5;border-radius:999px;color:#262626;font:500 14px/1.4 var(--font-inter),sans-serif; }
+.author-links a:hover { border-color:#dc532c;color:#dc532c; }
+.author-posts-title { margin:0 0 24px;font:600 28px/1.2 var(--font-bricolage),sans-serif; }
+@media(max-width:640px){ .author-page { padding-top:110px; } .author-hero { flex-direction:column; } }
 .blog-related-services { margin:48px 0 0;padding:28px;border:1px solid #e5e5e5;border-radius:16px;background:#fafafa; }
 .blog-related-services h2 { margin:0 0 18px;color:#0b0b0b;font:600 22px/1.25 var(--font-bricolage),sans-serif; }
 .blog-related-services ul { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none; }

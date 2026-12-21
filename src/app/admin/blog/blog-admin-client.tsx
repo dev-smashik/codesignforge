@@ -13,12 +13,32 @@ type Post = {
   cover: string;
   author: string;
   authorImage: string;
+  authorId?: string | null;
   bodyHtml: string;
   published: boolean;
   deletedAt: string | null;
   draftExpiresAt?: string | null;
+  seoTitle?: string;
+  metaDescription?: string;
+  primaryKeyword?: string;
+  secondaryKeywords?: string;
+  searchIntent?: string;
+  reviewer?: string;
+  lastReviewedAt?: string | null;
   createdAt: string;
   updatedAt?: string;
+};
+
+type Author = {
+  id: string;
+  slug: string;
+  name: string;
+  role: string;
+  bio: string;
+  image: string;
+  website: string;
+  socials: unknown;
+  _count?: { posts: number };
 };
 
 const RETENTION_FALLBACK = 30;
@@ -36,7 +56,38 @@ function hasText(form: { title: string; bodyHtml: string }) {
   return form.title.trim().length > 0 || form.bodyHtml.replace(/<[^>]*>/g, "").trim().length > 0;
 }
 
-const emptyForm = { slug: "", title: "", description: "", tags: "", cover: "", author: "", authorImage: "", bodyHtml: "", published: true };
+const emptyForm = {
+  slug: "", title: "", description: "", tags: "", cover: "", author: "", authorImage: "", authorId: "",
+  bodyHtml: "", published: true, seoTitle: "", metaDescription: "", primaryKeyword: "",
+  secondaryKeywords: "", searchIntent: "", reviewer: "", lastReviewedAt: "",
+};
+
+const emptyAuthorForm = { name: "", slug: "", role: "", bio: "", image: "", website: "" };
+
+const SEARCH_INTENTS = ["Informational", "Commercial", "Transactional", "Navigational", "Comparison"];
+
+function socialsToText(socials: unknown) {
+  if (!Array.isArray(socials)) return "";
+  return socials
+    .flatMap((item) => {
+      if (!item || typeof item !== "object") return [];
+      const record = item as Record<string, unknown>;
+      const url = String(record.url ?? "").trim();
+      if (!url) return [];
+      return [`${String(record.label ?? "").trim()} | ${url}`];
+    })
+    .join("\n");
+}
+
+/** "Label | https://url" per line; a bare URL line is accepted too. */
+function parseSocialsText(text: string) {
+  return text.split("\n").map((line) => line.trim()).filter(Boolean).flatMap((line) => {
+    const [first, ...rest] = line.split("|");
+    const url = rest.length ? rest.join("|").trim() : first.trim();
+    const label = rest.length ? first.trim() : "";
+    return url ? [{ label, url }] : [];
+  });
+}
 
 export function BlogAdminClient() {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -45,6 +96,12 @@ export function BlogAdminClient() {
   const [showTrash, setShowTrash] = useState(false);
   const [showDrafts, setShowDrafts] = useState(false);
   const [availableTags, setAvailableTags] = useState<string[]>([]);
+  const [authors, setAuthors] = useState<Author[]>([]);
+  const [showAuthors, setShowAuthors] = useState(false);
+  const [authorForm, setAuthorForm] = useState(emptyAuthorForm);
+  const [authorSocialsText, setAuthorSocialsText] = useState("");
+  const [editingAuthorId, setEditingAuthorId] = useState<string | null>(null);
+  const [authorBusy, setAuthorBusy] = useState(false);
   const [editorSession, setEditorSession] = useState(0);
   const [autosaveState, setAutosaveState] = useState<"idle" | "pending" | "saving" | "saved" | "error">("idle");
   const [editingIsDraft, setEditingIsDraft] = useState(true);
@@ -66,6 +123,7 @@ export function BlogAdminClient() {
     setDeletedPosts(data.deleted ?? []);
     setRetentionDays(data.retentionDays ?? RETENTION_FALLBACK);
     setAvailableTags(data.availableTags ?? []);
+    setAuthors(data.authors ?? []);
   }, []);
 
   useEffect(() => { load(); }, [load]);
@@ -128,7 +186,7 @@ export function BlogAdminClient() {
     return () => clearTimeout(timer);
   }, [form, view, editingIsDraft, runAutosave]);
 
-  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
   async function save(e: React.FormEvent) {
@@ -175,7 +233,15 @@ export function BlogAdminClient() {
   }
 
   function edit(post: Post) {
-    const loaded = { slug: post.slug, title: post.title, description: post.description, tags: post.tags, cover: post.cover ?? "", author: post.author ?? "", authorImage: post.authorImage ?? "", bodyHtml: post.bodyHtml, published: post.published };
+    const loaded = {
+      slug: post.slug, title: post.title, description: post.description, tags: post.tags,
+      cover: post.cover ?? "", author: post.author ?? "", authorImage: post.authorImage ?? "",
+      authorId: post.authorId ?? "", bodyHtml: post.bodyHtml, published: post.published,
+      seoTitle: post.seoTitle ?? "", metaDescription: post.metaDescription ?? "",
+      primaryKeyword: post.primaryKeyword ?? "", secondaryKeywords: post.secondaryKeywords ?? "",
+      searchIntent: post.searchIntent ?? "", reviewer: post.reviewer ?? "",
+      lastReviewedAt: post.lastReviewedAt ? post.lastReviewedAt.slice(0, 10) : "",
+    };
     editingIdRef.current = post.id;
     baselineRef.current = JSON.stringify(loaded);
     setEditingIsDraft(!post.published);
@@ -215,6 +281,62 @@ export function BlogAdminClient() {
     if (!res.ok) { setError("Permanent delete failed."); return; }
     setMessage(`"${post.title}" permanently deleted.`);
     load();
+  }
+
+  function newAuthor() {
+    setEditingAuthorId(null);
+    setAuthorForm(emptyAuthorForm);
+    setAuthorSocialsText("");
+    setMessage(""); setError("");
+  }
+
+  function editAuthor(author: Author) {
+    setEditingAuthorId(author.id);
+    setAuthorForm({ name: author.name, slug: author.slug, role: author.role ?? "", bio: author.bio ?? "", image: author.image ?? "", website: author.website ?? "" });
+    setAuthorSocialsText(socialsToText(author.socials));
+    setMessage(""); setError("");
+  }
+
+  async function saveAuthor(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthorBusy(true); setError(""); setMessage("");
+    const url = editingAuthorId ? `/api/admin/authors/${editingAuthorId}` : "/api/admin/authors";
+    const res = await fetch(url, {
+      method: editingAuthorId ? "PUT" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...authorForm, socials: parseSocialsText(authorSocialsText) }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setAuthorBusy(false);
+    if (!res.ok) { setError(data.error ?? "Author save failed."); return; }
+    setMessage(editingAuthorId ? "Author updated." : "Author created.");
+    setEditingAuthorId(null); setAuthorForm(emptyAuthorForm); setAuthorSocialsText("");
+    load();
+  }
+
+  async function deleteAuthor(author: Author) {
+    if (!window.confirm(`Delete the author profile "${author.name}"? Their posts stay, but lose the profile link.`)) return;
+    setAuthorBusy(true); setError(""); setMessage("");
+    const res = await fetch(`/api/admin/authors/${author.id}`, { method: "DELETE" });
+    setAuthorBusy(false);
+    if (!res.ok) { setError("Author delete failed."); return; }
+    setMessage(`Author "${author.name}" deleted.`);
+    if (editingAuthorId === author.id) newAuthor();
+    load();
+  }
+
+  async function uploadAuthorProfileImage(file?: File) {
+    if (!file) return;
+    setCoverBusy(true); setError("");
+    const formData = new FormData(); formData.set("image", file);
+    try {
+      const res = await fetch("/api/admin/image", { method: "POST", body: formData });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "Author image upload failed.");
+      setAuthorForm((f) => ({ ...f, image: String(data.src ?? "") }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Author image upload failed.");
+    } finally { setCoverBusy(false); }
   }
 
   async function seed() {
@@ -346,6 +468,48 @@ export function BlogAdminClient() {
                   <div className="blog-article-body max-h-[560px] overflow-y-auto px-5 py-4" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(form.bodyHtml) }} />
                 </details>
               )}
+              <details className="mt-4 rounded-xl border border-border bg-muted/30 p-4 text-sm">
+                <summary className="cursor-pointer font-semibold">Content guidance (optional)</summary>
+                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted-foreground">
+                  <li>Set the search intent in the SEO panel so the article has one clear job.</li>
+                  <li>Use descriptive, question-oriented headings where they genuinely help readers.</li>
+                  <li>Answer important questions concisely, then explain the details.</li>
+                  <li>Define technical concepts the first time they appear.</li>
+                  <li>Include practical examples and implementation details.</li>
+                  <li>Cite credible references instead of vague claims.</li>
+                  <li>Link naturally to relevant services and other articles.</li>
+                </ul>
+                <p className="mt-3 text-xs text-muted-foreground">Writing guidelines only - nothing here is generated automatically.</p>
+              </details>
+            </div>
+          </section>
+
+          <section className={`${cardClass} space-y-4 p-5 md:p-7`}>
+            <div>
+              <h2 className="text-lg font-semibold">SEO &amp; editorial</h2>
+              <p className="text-xs text-muted-foreground">Optional. Empty fields fall back to the title and description above.</p>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="blog-seo-title">SEO title override</label>
+              <input id="blog-seo-title" className={inputClass} maxLength={120} value={form.seoTitle} onChange={set("seoTitle")} placeholder="Defaults to the article title" />
+              <p className={`mt-1 text-right text-xs ${form.seoTitle.length > 60 ? "text-amber-600" : "text-muted-foreground"}`}>{form.seoTitle.length}/60 characters recommended</p>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="blog-meta-description">Meta description override</label>
+              <textarea id="blog-meta-description" className={inputClass} rows={2} maxLength={300} value={form.metaDescription} onChange={set("metaDescription")} placeholder="Defaults to the description above" />
+              <p className={`mt-1 text-right text-xs ${form.metaDescription.length > 160 ? "text-amber-600" : "text-muted-foreground"}`}>{form.metaDescription.length}/160 characters recommended</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block text-sm font-medium">Primary keyword<input className={inputClass} maxLength={100} value={form.primaryKeyword} onChange={set("primaryKeyword")} placeholder="e.g. UX research methods" /></label>
+              <label className="block text-sm font-medium">Secondary keywords<input className={inputClass} maxLength={300} value={form.secondaryKeywords} onChange={set("secondaryKeywords")} placeholder="Comma separated" /></label>
+              <label className="block text-sm font-medium">Search intent
+                <select className={inputClass} value={form.searchIntent} onChange={set("searchIntent")}>
+                  <option value="">Not set</option>
+                  {SEARCH_INTENTS.map((intent) => <option key={intent} value={intent}>{intent}</option>)}
+                </select>
+              </label>
+              <label className="block text-sm font-medium">Reviewer<input className={inputClass} maxLength={120} value={form.reviewer} onChange={set("reviewer")} placeholder="Only if someone actually reviewed it" /></label>
+              <label className="block text-sm font-medium">Last reviewed date<input type="date" className={inputClass} value={form.lastReviewedAt} onChange={set("lastReviewedAt")} /></label>
             </div>
           </section>
 
@@ -368,6 +532,14 @@ export function BlogAdminClient() {
                 >
                   <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${form.published ? "left-[22px]" : "left-0.5"}`} />
                 </button>
+              </div>
+              <div>
+                <label className={labelClass} htmlFor="blog-author-profile">Author profile</label>
+                <select id="blog-author-profile" className={inputClass} value={form.authorId} onChange={set("authorId")}>
+                  <option value="">No profile - use the name &amp; photo below</option>
+                  {authors.map((author) => <option key={author.id} value={author.id}>{author.name}{author.role ? ` - ${author.role}` : ""}</option>)}
+                </select>
+                <p className="mt-1 text-xs text-muted-foreground">Linked profiles get a public author page and Person schema.</p>
               </div>
               <div>
                 <label className={labelClass} htmlFor="blog-author">Author name</label>
@@ -486,6 +658,9 @@ export function BlogAdminClient() {
               <p className="text-xs text-muted-foreground">{posts.filter((p) => p.published).length} published · {posts.filter((p) => !p.published).length} drafts</p>
             </div>
             <input className={`${inputClass} max-w-xs`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by title, tag or slug…" aria-label="Search posts" />
+            <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50" onClick={() => setShowAuthors((v) => !v)} aria-expanded={showAuthors}>
+              {showAuthors ? "Hide authors" : `Authors (${authors.length})`}
+            </button>
             <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50" onClick={() => setShowDrafts((v) => !v)} aria-expanded={showDrafts}>
               {showDrafts ? "Hide drafts" : `Drafts (${drafts.length})`}
             </button>
@@ -534,6 +709,70 @@ export function BlogAdminClient() {
             ))}
           </ul>
         </section>
+
+        {showAuthors && (
+        <section className={`${cardClass} overflow-hidden`}>
+          <div className="border-b border-border p-5">
+            <h2 className="text-base font-semibold">Authors ({authors.length})</h2>
+            <p className="text-xs text-muted-foreground">Public author profiles. Link a post to a profile from its Publishing panel - only add real credentials and social links.</p>
+          </div>
+
+          <form onSubmit={saveAuthor} className="space-y-4 border-b border-border p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold">{editingAuthorId ? "Edit author" : "New author"}</h3>
+              {editingAuthorId && <button type="button" onClick={newAuthor} className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:bg-accent">Cancel edit</button>}
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block text-sm font-medium">Full name *<input className={inputClass} maxLength={120} value={authorForm.name} onChange={(e) => setAuthorForm((f) => ({ ...f, name: e.target.value }))} required /></label>
+              <label className="block text-sm font-medium">URL slug<input className={inputClass} maxLength={120} value={authorForm.slug} onChange={(e) => setAuthorForm((f) => ({ ...f, slug: e.target.value }))} placeholder="auto-from-name" /></label>
+              <label className="block text-sm font-medium">Job title / role<input className={inputClass} maxLength={120} value={authorForm.role} onChange={(e) => setAuthorForm((f) => ({ ...f, role: e.target.value }))} placeholder="e.g. Product Designer" /></label>
+              <label className="block text-sm font-medium">Website<input className={inputClass} maxLength={500} value={authorForm.website} onChange={(e) => setAuthorForm((f) => ({ ...f, website: e.target.value }))} placeholder="https://…" /></label>
+            </div>
+            <label className="block text-sm font-medium">Professional biography<textarea className={inputClass} rows={3} maxLength={2000} value={authorForm.bio} onChange={(e) => setAuthorForm((f) => ({ ...f, bio: e.target.value }))} placeholder="Short, factual bio - no invented credentials." /></label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <p className="mb-1.5 text-sm font-medium">Profile image</p>
+                <div className="flex items-center gap-3">
+                  {authorForm.image
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={authorForm.image} alt="Author preview" className="size-11 shrink-0 rounded-full border border-border object-cover" />
+                    : <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold text-muted-foreground" aria-hidden="true">?</span>}
+                  <label className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-accent has-[input:disabled]:opacity-60">
+                    {coverBusy ? "Uploading…" : "Upload photo"}
+                    <input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={coverBusy} onChange={(e) => { void uploadAuthorProfileImage(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
+                  </label>
+                  {authorForm.image && <button type="button" onClick={() => setAuthorForm((f) => ({ ...f, image: "" }))} className="rounded-lg border border-destructive/40 px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10">Remove</button>}
+                </div>
+              </div>
+              <label className="block text-sm font-medium">Social profiles (one per line: <span className="font-mono text-xs">Label | https://…</span>)<textarea className={inputClass} rows={3} value={authorSocialsText} onChange={(e) => setAuthorSocialsText(e.target.value)} placeholder={"LinkedIn | https://linkedin.com/in/…"} /></label>
+            </div>
+            <button type="submit" disabled={authorBusy} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">{authorBusy ? "Saving…" : editingAuthorId ? "Save author" : "Create author"}</button>
+          </form>
+
+          {authors.length === 0 ? (
+            <p className="p-5 text-sm text-muted-foreground">No author profiles yet.</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {authors.map((author) => (
+                <li key={author.id} className="flex flex-wrap items-center gap-4 px-5 py-4">
+                  {author.image
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={author.image} alt="" className="size-10 shrink-0 rounded-full border border-border object-cover" />
+                    : <span className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold text-muted-foreground" aria-hidden="true">{author.name.slice(0, 2).toUpperCase()}</span>}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{author.name}</p>
+                    <p className="truncate text-xs text-muted-foreground">{author.role || "No role"} · <span className="font-mono">/authors/{author.slug}</span> · {author._count?.posts ?? 0} post(s)</p>
+                  </div>
+                  <div className="flex flex-none gap-2">
+                    <button type="button" className="rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium hover:bg-accent" onClick={() => editAuthor(author)}>Edit</button>
+                    <button type="button" className="rounded-lg border border-red-300 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50" onClick={() => deleteAuthor(author)} disabled={authorBusy}>Delete</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        )}
 
         {showDrafts && (
         <section className={`${cardClass} overflow-hidden`}>
