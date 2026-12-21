@@ -11,6 +11,8 @@ export type BlogPost = {
   author?: string;
   authorImage?: string;
   bodyHtml: string;
+  /** DB posts only: last time the row changed. File posts have no update timestamp. */
+  updatedAt?: string;
 };
 
 const BLOG_DIR = join(process.cwd(), "src/content/blog");
@@ -49,6 +51,7 @@ async function getDbBlogPosts(): Promise<BlogPost[]> {
       author: row.author || undefined,
       authorImage: row.authorImage || undefined,
       bodyHtml: row.bodyHtml,
+      updatedAt: row.updatedAt.toISOString(),
     }));
   } catch {
     return [];
@@ -69,6 +72,7 @@ export async function getAllBlogPostsIncludingDrafts(): Promise<BlogPost[]> {
       author: row.author || undefined,
       authorImage: row.authorImage || undefined,
       bodyHtml: row.bodyHtml,
+      updatedAt: row.updatedAt.toISOString(),
     }));
   } catch {
     return [];

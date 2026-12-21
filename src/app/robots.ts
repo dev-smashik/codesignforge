@@ -6,13 +6,15 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        // Public media and OG images live under /api; allow exactly those
+        // read-only endpoints while the rest of the API stays private.
+        allow: ["/", "/api/media/", "/api/og/"],
         disallow: ["/admin", "/admin/", "/api/", "/home"],
       },
       // AI search / generative engines: explicitly welcome
       {
         userAgent: ["GPTBot", "ChatGPT-User", "OAI-SearchBot", "ClaudeBot", "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended", "CCBot", "Applebot-Extended", "Amazonbot", "cohere-ai"],
-        allow: "/",
+        allow: ["/", "/api/media/", "/api/og/"],
         disallow: ["/admin", "/admin/", "/api/", "/home"],
       },
     ],

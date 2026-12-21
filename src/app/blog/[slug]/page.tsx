@@ -14,6 +14,10 @@ import { pageMetadata, SITE_URL } from "@/lib/seo";
 
 type TocItem = { id: string; text: string; level: number };
 
+function absoluteUrl(value: string) {
+  return value.startsWith("http") ? value : `${SITE_URL}${value.startsWith("/") ? value : `/${value}`}`;
+}
+
 function slugify(text: string) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "section";
 }
@@ -54,6 +58,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     type: "article",
     // Always serve a JPEG preview: covers can be WebP, which some apps refuse.
     image: post.cover ? `/api/og/blog/${post.slug}` : undefined,
+    imageAlt: post.title,
   });
 }
 
@@ -69,28 +74,37 @@ export default async function BlogPostPage({ params }: PageProps) {
       return score(b) - score(a);
     })
     .slice(0, 3);
+  const postUrl = `${SITE_URL}/blog/${post.slug}`;
+  // Use only values that actually exist: the cover falls back to the site card,
+  // and the author image is omitted rather than invented.
+  const coverImage = post.cover ? absoluteUrl(post.cover) : `${SITE_URL}/opengraph-image`;
+  const authorImage = post.authorImage ? absoluteUrl(post.authorImage) : undefined;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "BlogPosting",
+        "@id": `${postUrl}#article`,
         headline: post.title,
         description: post.description,
-        datePublished: post.date,
-        dateModified: post.date,
+        image: [coverImage],
+        datePublished: post.date || undefined,
+        dateModified: post.updatedAt ?? post.date,
         author: post.author
-          ? { "@type": "Person", name: post.author, ...(post.authorImage ? { image: post.authorImage } : {}) }
+          ? { "@type": "Person", name: post.author, ...(authorImage ? { image: authorImage } : {}) }
           : { "@id": `${SITE_URL}/#organization` },
         publisher: { "@id": `${SITE_URL}/#organization` },
-        mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
+        mainEntityOfPage: { "@type": "WebPage", "@id": postUrl },
+        url: postUrl,
         keywords: post.tags.join(", "),
+        isPartOf: { "@id": `${SITE_URL}/#website` },
       },
       {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
           { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blog` },
-          { "@type": "ListItem", position: 3, name: post.title, item: `${SITE_URL}/blog/${post.slug}` },
+          { "@type": "ListItem", position: 3, name: post.title, item: postUrl },
         ],
       },
     ],

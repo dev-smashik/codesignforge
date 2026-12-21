@@ -10,6 +10,7 @@ export function pageMetadata({
   path,
   type = "website",
   image,
+  imageAlt,
 }: {
   title: string;
   description: string;
@@ -17,13 +18,16 @@ export function pageMetadata({
   type?: "website" | "article";
   /** Cover image for social/link previews. Relative paths are made absolute. */
   image?: string;
+  /** Alt text for the preview image (defaults to the page title). */
+  imageAlt?: string;
 }): Metadata {
   const url = path.startsWith("http") ? path : `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
   const imageUrl = image
     ? image.startsWith("http") ? image : `${SITE_URL}${image.startsWith("/") ? image : `/${image}`}`
     : `${SITE_URL}/opengraph-image`;
+  // Custom images come from /api/og/blog, which always renders 1200x630 JPEG.
   const openGraphImages = image
-    ? [{ url: imageUrl, alt: title }]
+    ? [{ url: imageUrl, width: 1200, height: 630, type: "image/jpeg", alt: imageAlt ?? title }]
     : [{ url: imageUrl, width: 1200, height: 630, alt: `${SITE_NAME} — Digital Product Design & Engineering` }];
   return {
     title,
