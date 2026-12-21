@@ -55,7 +55,16 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
         selection.addRange(savedRange.current);
       }
       const safeSrc = String(result.src).replaceAll("&", "&amp;").replaceAll('"', "&quot;");
-      document.execCommand("insertHTML", false, `<img src="${safeSrc}" alt="${file.name.replace(/[<>"&]/g, " ")}" style="max-width:100%;height:auto">`);
+      // Read the real pixel size so the <img> reserves space before it loads
+      // (avoids layout shift); CSS keeps it responsive via height:auto.
+      const dimensions = await new Promise<{ width: number; height: number }>((resolve) => {
+        const probe = new window.Image();
+        probe.onload = () => resolve({ width: probe.naturalWidth, height: probe.naturalHeight });
+        probe.onerror = () => resolve({ width: 0, height: 0 });
+        probe.src = String(result.src);
+      });
+      const sizeAttrs = dimensions.width && dimensions.height ? ` width="${dimensions.width}" height="${dimensions.height}"` : "";
+      document.execCommand("insertHTML", false, `<img src="${safeSrc}" alt="${file.name.replace(/[<>"&]/g, " ")}"${sizeAttrs} loading="lazy" decoding="async" style="max-width:100%;height:auto">`);
       onChange(editor.innerHTML);
       setImageStatus(`${String(result.fileName ?? file.name)} inserted. Save changes to publish it.`);
     } catch (error) {
@@ -189,6 +198,38 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
     onChange(editor.innerHTML);
   };
 
+  const currentImage = (): HTMLImageElement | null => {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) return null;
+    const range = selection.getRangeAt(0);
+    const start = range.startContainer;
+    if (start instanceof HTMLImageElement) return start;
+    const child = start.childNodes[range.startOffset];
+    if (child instanceof HTMLImageElement) return child;
+    if (start instanceof Element) {
+      const closest = start.closest("img");
+      if (closest instanceof HTMLImageElement) return closest;
+    }
+    const picked = range.cloneContents().querySelector("img");
+    if (picked && editorRef.current) {
+      const src = picked.getAttribute("src");
+      return Array.from(editorRef.current.querySelectorAll("img")).find((img) => img.getAttribute("src") === src) ?? null;
+    }
+    return null;
+  };
+
+  const editImageAlt = () => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    const image = currentImage();
+    if (!image) { setImageStatus("Click an image in the article first, then set its alt text."); return; }
+    const next = window.prompt("Image alt text (describe the image; leave empty if it is decorative)", image.getAttribute("alt") ?? "");
+    if (next === null) return;
+    image.setAttribute("alt", next.trim());
+    onChange(editor.innerHTML);
+    setImageStatus("Image alt text updated. Save changes to publish it.");
+  };
+
   const saveSelection = () => {
     const selection = window.getSelection();
     savedRange.current = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
@@ -242,6 +283,7 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
         <option value="deleteColumn">Delete column</option>
       </select>
       <button type="button" title="Insert image" onMouseDown={(event) => event.preventDefault()} onClick={openImagePicker} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Insert image</button>
+      <button type="button" title="Edit alt text of the selected image" onMouseDown={(event) => event.preventDefault()} onClick={editImageAlt} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Image alt</button>
       <input ref={imageInputRef} className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => { void uploadAndInsertImage(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} />
     </div>
     {imageStatus && <p role="status" className={`border-b border-border px-3 py-2 text-xs ${imageStatus.includes("inserted") ? "text-emerald-600" : imageStatus.includes("Uploading") ? "text-muted-foreground" : "text-destructive"}`}>{imageStatus}</p>}
@@ -255,6 +297,16 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
       dangerouslySetInnerHTML={{ __html: initialValue.current }}
       onInput={(event) => onChange(event.currentTarget.innerHTML)}
       onBlur={(event) => onChange(event.currentTarget.innerHTML)}
+      onClick={(event) => {
+        // Clicking an image selects it, so the alt-text button has a target.
+        if (!(event.target instanceof HTMLImageElement)) return;
+        const range = document.createRange();
+        range.selectNode(event.target);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        savedRange.current = range.cloneRange();
+      }}
       aria-label={label}
     />
   </div>;

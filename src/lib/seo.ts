@@ -32,7 +32,10 @@ export function pageMetadata({
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      types: { "application/rss+xml": `${SITE_URL}/blog/feed.xml` },
+    },
     openGraph: {
       title,
       description,

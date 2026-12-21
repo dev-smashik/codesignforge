@@ -9,6 +9,7 @@ import { getBlogPost, getBlogPosts, getReadMinutes } from "@/lib/blog";
 import { BlogCard, formatBlogDate } from "@/components/blog/blog-card";
 import { BlogToc } from "@/components/blog/blog-toc";
 import { CopyCodeBlocks } from "@/components/blog/copy-code-blocks";
+import { RelatedServices } from "@/components/blog/related-services";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
 
@@ -157,11 +158,15 @@ export default async function BlogPostPage({ params }: PageProps) {
             {post.cover && (
               <p className="blog-article-cover">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={post.cover} alt={post.title} />
+                <img src={post.cover} alt={post.title} decoding="async" />
               </p>
             )}
             <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
             <CopyCodeBlocks />
+            <RelatedServices
+              tags={post.tags}
+              services={[...(content.servicePage?.services?.items ?? []), ...(content.services?.items ?? [])]}
+            />
           </article>
 
           <aside className="blog-aside blog-aside-cta-col">

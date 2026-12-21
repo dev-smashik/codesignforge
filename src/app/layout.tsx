@@ -59,6 +59,14 @@ export const metadata: Metadata = {
     description:
       "Strategic product design, modern engineering, and AI powered solutions for ambitious businesses.",
   },
+  // Search Console / Bing verification tokens are public meta values, read on
+  // the server only so they never reach the client bundle as NEXT_PUBLIC vars.
+  verification: {
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+    other: {
+      ...(process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : {}),
+    },
+  },
 };
 
 export const viewport: Viewport = {

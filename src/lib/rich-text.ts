@@ -30,7 +30,7 @@ export function sanitizeRichTextHtml(value: string): string {
     ],
     allowedAttributes: {
       a: ["href"],
-      img: ["src", "alt", "style"],
+      img: ["src", "alt", "style", "width", "height", "loading", "decoding"],
       span: ["style"],
       // Block styles let the editor's line-height and alignment controls survive saving.
       p: ["style"],
