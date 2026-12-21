@@ -53,6 +53,19 @@ jobs:
           tar -czf overlay-deps.tar.gz -C cpanel-deploy node_modules
           tar -czf overlay-assets.tar.gz -C cpanel-deploy public
 
+      - name: Validate SEO on the production build
+        env:
+          PORT: 3000
+          HOSTNAME: 127.0.0.1
+        run: |
+          node cpanel-deploy/server.js & APP_PID=$!
+          trap "kill $APP_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null http://127.0.0.1:3000/; then break; fi
+            sleep 2
+          done
+          node scripts/seo-validate.mjs http://127.0.0.1:3000
+
       - name: Check deployment configuration
         id: deploy_config
         env:
