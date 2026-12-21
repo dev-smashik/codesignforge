@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "postinstall": "node -e \"const p=require('node:path'),c=require('node:child_process');let r=process.cwd(),a=r.split(p.sep),n=a.lastIndexOf('nodevenv');if(n>=0){const t=a.slice(n+1),v=t.findIndex(x=>/^[0-9]/.test(x));if(v<0)throw Error('Cannot resolve cPanel app root');r=p.resolve(p.sep,...a.slice(1,n),...t.slice(0,v));}const cli=p.join(r,'node_modules','prisma','build','index.js');c.execFileSync(process.execPath,[cli,'generate','--config',p.join(r,'prisma7.config.ts'),'--schema',p.join(r,'prisma/schema.prisma')],{cwd:r,stdio:'inherit'});\"",
     "db:migrate": "node ./node_modules/prisma/build/index.js migrate deploy",
+    "seo:validate": "node scripts/seo-validate.mjs",
     "deploy:cpanel": "node scripts/prepare-cpanel.mjs"
   },
   "dependencies": {
@@ -39,6 +40,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.0",
     "@types/sanitize-html": "^2.16.2",
+    "cheerio": "^1.2.0",
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.4.6",
     "prisma": "^7.10.1",
