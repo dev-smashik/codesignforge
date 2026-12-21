@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getReadMinutes, type BlogPost } from "@/lib/blog";
+import { responsiveImageSrcSet } from "@/lib/responsive-image";
 
 export function formatBlogDate(date: string) {
   const parsed = new Date(`${date}T00:00:00`);
@@ -18,11 +19,12 @@ const FALLBACK_GRADIENTS = [
 /** Every card gets a visual: the post cover, or a branded generated panel. */
 export function BlogCover({ post }: { post: BlogPost }) {
   if (post.cover) {
+    const srcSet = responsiveImageSrcSet(post.cover);
     return (
       <span className="blog-card-cover">
         {/* plain img: covers come from frontmatter/admin and may be external URLs */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={post.cover} alt={post.title} loading="lazy" />
+        <img src={post.cover} alt={post.title} loading="lazy" srcSet={srcSet} sizes={srcSet ? "(max-width: 900px) 100vw, 640px" : undefined} />
       </span>
     );
   }

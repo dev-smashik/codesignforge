@@ -12,6 +12,7 @@ import { CopyCodeBlocks } from "@/components/blog/copy-code-blocks";
 import { RelatedServices } from "@/components/blog/related-services";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
+import { responsiveImageSrcSet } from "@/lib/responsive-image";
 
 type TocItem = { id: string; text: string; level: number };
 
@@ -195,7 +196,13 @@ export default async function BlogPostPage({ params }: PageProps) {
             {post.cover && (
               <p className="blog-article-cover">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={post.cover} alt={post.title} decoding="async" />
+                <img
+                  src={post.cover}
+                  alt={post.title}
+                  decoding="async"
+                  srcSet={responsiveImageSrcSet(post.cover)}
+                  sizes={responsiveImageSrcSet(post.cover) ? "(max-width: 1120px) calc(100vw - 48px), 700px" : undefined}
+                />
               </p>
             )}
             <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
