@@ -12,7 +12,7 @@ import { CopyCodeBlocks } from "@/components/blog/copy-code-blocks";
 import { RelatedServices } from "@/components/blog/related-services";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
-import { responsiveImageSrcSet } from "@/lib/responsive-image";
+import { mediaImageAtWidth, responsiveImageSrcSet } from "@/lib/responsive-image";
 
 type TocItem = { id: string; text: string; level: number };
 
@@ -170,7 +170,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 <span className="blog-author-byline">
                 {post.authorImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={post.authorImage} alt="" className="blog-author-avatar" />
+                  <img src={mediaImageAtWidth(post.authorImage, 480)} alt="" className="blog-author-avatar" />
                 ) : post.author ? (
                   <span className="blog-author-avatar blog-author-initials" aria-hidden="true">{post.author.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("")}</span>
                 ) : null}
