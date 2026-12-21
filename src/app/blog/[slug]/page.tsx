@@ -40,14 +40,13 @@ function withHeadingIds(html: string): { html: string; toc: TocItem[] } {
   return { html: out, toc };
 }
 
-export const revalidate = 60;
+// The CSP nonce in the root layout makes every request dynamic, so an ISR
+// cache can never be reused. Declaring it explicitly also prevents Next from
+// attempting on-demand static generation, which crashed on headers() with
+// DYNAMIC_SERVER_USAGE when the build had no prerendered params.
+export const dynamic = "force-dynamic";
 
 type PageProps = { params: Promise<{ slug: string }> };
-
-export async function generateStaticParams() {
-  const posts = await getBlogPosts();
-  return posts.map((p) => ({ slug: p.slug }));
-}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
