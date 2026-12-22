@@ -2072,7 +2072,8 @@ a.blog-tag:hover { border-color:#dc532c;color:#dc532c; }
 .blog-article-body blockquote { margin:32px 0;padding:20px 24px;border-left:4px solid #dc532c;background:#faf5f2;border-radius:0 12px 12px 0; }
 .blog-article-body blockquote p { margin:0; }
 .blog-article-body img { max-width:100%;height:auto;border-radius:12px; }
-.blog-article-body table { width:100%;max-width:100%;margin:0 0 24px;border-collapse:collapse;font-size:.92em; }
+/* Wide tables scroll inside the article instead of widening the whole page. */
+.blog-article-body table { display:block;width:100%;max-width:100%;margin:0 0 24px;overflow-x:auto;border-collapse:collapse;font-size:.92em; }
 .blog-article-body th,.blog-article-body td { border:1px solid #e5e5e5;padding:10px 14px;text-align:left;vertical-align:top; }
 .blog-article-body th { background:#faf5f2;color:#0b0b0b;font-weight:600; }
 .blog-article-body tr:nth-child(even) td { background:#fafafa; }
