@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { SiteContentProvider } from "@/components/home/site-content-provider";
 import { ServiceFooter } from "@/components/services/service-page";
 import { getWebsiteContent } from "@/lib/website-content";
-import { getBlogPost, getBlogPosts, getReadMinutes } from "@/lib/blog";
+import { getBlogPost, getBlogPosts, getReadMinutes, recordBlogView } from "@/lib/blog";
 import { BlogCard, formatBlogDate } from "@/components/blog/blog-card";
 import { BlogToc } from "@/components/blog/blog-toc";
 import { CopyCodeBlocks } from "@/components/blog/copy-code-blocks";
@@ -71,6 +72,11 @@ export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
   const [content, post, allPosts] = await Promise.all([getWebsiteContent(), getBlogPost(slug), getBlogPosts()]);
   if (!post) notFound();
+  // Count real readers only: crawlers, link-preview fetchers and AI bots would
+  // otherwise inflate the number. No IP or visitor data is stored.
+  const userAgent = (await headers()).get("user-agent") ?? "";
+  const isBot = /bot|crawl|spider|slurp|chatgpt|perplexity|claude|google-inspectiontool|facebookexternalhit|whatsapp|telegram|slack|discord|bingpreview|applebot|linkedin/i.test(userAgent);
+  const views = isBot ? post.views : await recordBlogView(post.slug);
   const { html: bodyHtml, toc } = withHeadingIds(sanitizeRichTextHtml(post.bodyHtml));
   const related = allPosts
     .filter((p) => p.slug !== post.slug)
@@ -190,6 +196,12 @@ export default async function BlogPostPage({ params }: PageProps) {
                   </>
                 )}
                 <span> · {getReadMinutes(post)} min read</span>
+                {typeof views === "number" && (
+                  <>
+                    <span> · </span>
+                    <span>{views.toLocaleString("en-US")} views</span>
+                  </>
+                )}
               </p>
             </header>
             {post.cover && (

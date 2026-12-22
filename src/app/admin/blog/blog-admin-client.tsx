@@ -25,6 +25,7 @@ type Post = {
   searchIntent?: string;
   reviewer?: string;
   lastReviewedAt?: string | null;
+  views?: number;
   createdAt: string;
   updatedAt?: string;
 };
@@ -693,7 +694,7 @@ export function BlogAdminClient() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{post.title}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    <span className="font-mono">/blog/{post.slug}</span> · {new Date(post.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                    <span className="font-mono">/blog/{post.slug}</span> · {new Date(post.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · {(post.views ?? 0).toLocaleString("en-US")} views
                   </p>
                   {post.description && <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{post.description}</p>}
                 </div>

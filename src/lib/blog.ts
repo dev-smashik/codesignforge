@@ -26,6 +26,8 @@ export type BlogPost = {
   searchIntent?: string;
   reviewer?: string;
   lastReviewedAt?: string;
+  /** DB posts only: public view counter. */
+  views?: number;
 };
 
 const BLOG_DIR = join(process.cwd(), "src/content/blog");
@@ -57,6 +59,7 @@ function toBlogPost(row: BlogRowWithAuthor): BlogPost {
     searchIntent: row.searchIntent || undefined,
     reviewer: row.reviewer || undefined,
     lastReviewedAt: row.lastReviewedAt?.toISOString(),
+    views: row.views,
   };
 }
 
@@ -139,6 +142,21 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
     });
   }
   return [...bySlug.values()].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** Atomically increments and returns the view count of a DB-backed post. */
+export async function recordBlogView(slug: string): Promise<number | undefined> {
+  try {
+    const { prisma } = await import("@/lib/prisma");
+    const updated = await prisma.blogPost.update({
+      where: { slug },
+      data: { views: { increment: 1 } },
+      select: { views: true },
+    });
+    return updated.views;
+  } catch {
+    return undefined;
+  }
 }
 
 export async function getFileBlogPosts(): Promise<BlogPost[]> {
