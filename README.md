@@ -1,20 +1,24 @@
 # Codesign Forge
 
-Codesign Forge is a digital product design and engineering agency based in Dhaka, Bangladesh, working with teams around the world.
+Codesign Forge is a digital product design and engineering agency based in Dhaka, Bangladesh, working with startups, SaaS teams and growing businesses around the world.
 
-We help startups, SaaS companies and growing businesses turn ideas into digital products through:
+We bring strategy, design and engineering together to build digital products that are clear, useful and built to last.
+
+## What we do
 
 - UI/UX and product design
 - Web and software development
 - Branding and identity
-- Webflow and Framer builds
+- Webflow and Framer development
 
-Think of us as one team from idea to launch - strategy, design, engineering and everything in between.
-
-## Get in touch
+## Work with us
 
 - Website: [codesignforge.com](https://codesignforge.com)
 - Email: [hello@codesignforge.com](mailto:hello@codesignforge.com)
 - Book a call: [codesignforge.com/booking](https://codesignforge.com/booking)
 
-Have a project in mind? Tell us what you are building - we reply within one business day.
+Tell us what you are building - we reply within one business day.
+
+---
+
+© Codesign Forge. All rights reserved.
