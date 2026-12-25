@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { type CSSProperties, type ReactNode } from "react";
 import { HomeNavbar } from "@/components/home/home-navbar";
@@ -64,12 +63,9 @@ function DetailHero({ project }: { project: Project }) {
   </section>;
 }
 
-function OverviewArtwork({ project }: { project: Project }) {
-  const overview = resolveProjectOverview(project.overview);
-  const image = overview.heroImage || project.image;
-  if (!image) return null;
+function OverviewArtwork() {
   return <section className="project-overview-feature" aria-label="Featured project interface">
-    <Image src={image} alt={overview.heroImageAlt || project.imageAlt || project.title} width={1280} height={880} priority sizes="(max-width: 760px) calc(100vw - 32px), min(1280px, calc(100vw - 48px))" unoptimized={image.startsWith("/api/")} />
+    <div className="project-overview-feature-placeholder" aria-hidden="true" />
   </section>;
 }
 
@@ -203,14 +199,9 @@ function ProjectOutcomeSection() {
   </section>;
 }
 
-function ProjectStoryPanels({ project }: { project: Project }) {
-  const overview = resolveProjectOverview(project.overview);
-  const blocks = overview.blocks;
-  const fallback = overview.heroImage || project.image || "/assets/project-overview/feature-preview.png";
-  const imageAt = (index: number) => blocks[index]?.image || fallback;
-  const altAt = (index: number) => blocks[index]?.imageAlt || blocks[index]?.heading || project.title;
+function ProjectStoryPanels() {
   const media = (index: number, paired = false) => <figure className={`project-overview-panel project-overview-panel--image${paired ? " project-overview-panel--paired" : ""}`} key={`story-image-${index}`}>
-    <Image src={imageAt(index)} alt={altAt(index)} width={1280} height={900} sizes={paired ? "(max-width: 760px) calc(100vw - 32px), min(632px, calc(50vw - 24px))" : "(max-width: 760px) calc(100vw - 32px), min(1280px, calc(100vw - 48px))"} unoptimized={imageAt(index).startsWith("/api/")} />
+    <div className="project-overview-placeholder" aria-hidden="true" />
   </figure>;
   return <div className="project-overview-panels">
     {media(0)}
@@ -237,9 +228,7 @@ function RelatedProjects({ current, items }: { current: Project; items: Project[
       <header><h2 id="related-projects-title">Related Projects</h2><Link href="/projects" className="project-overview-related-action">Show More <span aria-hidden="true">→</span></Link></header>
       <div className="project-overview-related-grid">
         {related.map((project) => <article className="project-overview-related-card" key={project.id}>
-          <Link className="project-overview-related-image" href={projectOverviewHref(project)} aria-label={`View ${project.title} project overview`}>
-            {(project.image || current.image) ? <Image src={project.image || current.image} alt={project.imageAlt || project.title} fill sizes="(max-width: 760px) 88vw, 42vw" /> : <span aria-hidden="true" />}
-          </Link>
+          <Link className="project-overview-related-image" href={projectOverviewHref(project)} aria-label={`View ${project.title} project overview`}><span aria-hidden="true" /></Link>
           <h3><Link href={projectOverviewHref(project)}>{project.title}</Link></h3>
           <div className="project-overview-related-description" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
           <span className="project-overview-related-tag">{project.category}</span>
@@ -258,9 +247,9 @@ function ProjectOverviewContent({ project, content }: { project: Project; conten
     <HomeNavbar page="service-detail" />
     <main className="project-overview-page" style={{ "--project-heading-font": `"${overview.headingFont}"`, "--project-body-font": `"${overview.bodyFont}"` } as CSSProperties}>
       <DetailHero project={project} />
-      <OverviewArtwork project={project} />
+      <OverviewArtwork />
       <ProjectStoryIntro project={project} />
-      <ProjectStoryPanels project={project} />
+      <ProjectStoryPanels />
       <RelatedProjects current={project} items={content.projectsPage.items} />
       <TestimonialsSection />
       <ImmersiveMotionCTA />
