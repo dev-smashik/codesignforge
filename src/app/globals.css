@@ -1499,7 +1499,7 @@ input {
 .project-overview-media-group>.project-overview-panel { grid-column:1/-1;height:580px;padding:0; }
 .project-overview-media-group>.project-overview-image-pair { grid-column:1/-1; }
 .project-overview-media-group>.project-overview-image-pair .project-overview-panel { height:580px; }
-.project-overview-post-solutions-gallery { box-sizing:border-box;grid-template-columns:minmax(0,1fr);gap:16px;padding:100px max(24px,calc((100vw - 1280px)/2));background:#f8fafc; }
+.project-overview-post-solutions-gallery { box-sizing:border-box;grid-template-columns:minmax(0,1fr);gap:16px;padding:16px max(24px,calc((100vw - 1280px)/2));background:#f8fafc; }
 .project-overview-post-solutions-gallery .project-overview-panel { overflow:hidden;border-radius:16px; }
 .project-overview-post-solutions-gallery .project-overview-panel img { height:580px;border-radius:16px;clip-path:inset(0 round 16px); }
 .project-overview-research { display:flex;grid-column:1/-1;min-height:2118px;flex-direction:column;padding-top:100px;background:#f8fafc; }
@@ -1603,7 +1603,7 @@ input {
   .project-overview-product-images .project-overview-panel,.project-overview-product-images .project-overview-panel img { height:auto;aspect-ratio:4/3; }
   .project-overview-media-group { grid-template-columns:1fr;gap:14px;padding:0; }
   .project-overview-media-group>.project-overview-panel,.project-overview-media-group>.project-overview-image-pair .project-overview-panel { height:auto;aspect-ratio:4/3; }
-  .project-overview-post-solutions-gallery { gap:14px;padding:40px 16px;background:#f8fafc; }
+  .project-overview-post-solutions-gallery { gap:16px;padding:16px;background:#f8fafc; }
   .project-overview-post-solutions-gallery .project-overview-panel,.project-overview-post-solutions-gallery .project-overview-panel img { height:auto;aspect-ratio:4/3; }
   .project-overview-research { grid-template-columns:1fr;gap:24px;padding:64px 16px; }
   .project-overview-research>div:first-child { grid-template-columns:1fr;gap:18px; }
