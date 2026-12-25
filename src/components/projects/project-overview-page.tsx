@@ -73,16 +73,42 @@ function OverviewArtwork({ project }: { project: Project }) {
   </section>;
 }
 
+function ProjectStoryIntro({ project }: { project: Project }) {
+  const overview = resolveProjectOverview(project.overview);
+  const details = [
+    ["Industry", overview.industry],
+    ["Services", project.tags?.length ? project.tags.join(" · ") : project.category],
+    ["Duration", overview.duration],
+    ["Year", "2026"],
+  ];
+
+  return <section className="project-overview-story-intro" aria-labelledby="project-story-title">
+    <div className="project-overview-story-intro-inner">
+      <p className="project-overview-eyebrow"><span aria-hidden="true" />Project Overview</p>
+      <div className="project-overview-story-copy">
+        <h2 id="project-story-title">{project.title}</h2>
+        <div className="project-overview-story-description" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
+        <dl className="project-overview-story-meta">
+          {details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>)}
+        </dl>
+      </div>
+    </div>
+  </section>;
+}
+
 function ProjectStoryPanels({ project }: { project: Project }) {
   const blocks = resolveProjectOverview(project.overview).blocks;
   if (!blocks.length) return null;
   return <div className="project-overview-panels">
-    {blocks.map((block) => <figure className={`project-overview-panel project-overview-panel--${block.layout}`} key={block.id}>
+    {blocks.map((block, index) => {
+      const pairedImage = block.layout === "image" && [1, 2, 4, 5].includes(index);
+      return <figure className={`project-overview-panel project-overview-panel--${block.layout}${pairedImage ? " project-overview-panel--paired" : ""}`} key={block.id}>
       {(block.layout === "text-image" || block.layout === "text") && <div className="project-overview-panel-copy">{block.heading && <h2>{block.heading}</h2>}<div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(block.body) }} /></div>}
-      {block.image && <Image src={block.image} alt={block.imageAlt || block.heading || project.title} width={1280} height={900} sizes="(max-width: 760px) calc(100vw - 32px), min(1280px, calc(100vw - 48px))" unoptimized={block.image.startsWith("/api/")} />}
+      {block.image && <Image src={block.image} alt={block.imageAlt || block.heading || project.title} width={1280} height={900} sizes="(max-width: 760px) calc(100vw - 32px), min(1280px, calc(50vw - 24px))" unoptimized={block.image.startsWith("/api/")} />}
       {block.layout === "image-text" && <div className="project-overview-panel-copy">{block.heading && <h2>{block.heading}</h2>}<div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(block.body) }} /></div>}
       {block.layout === "image" && (block.heading || block.body) && <figcaption className="project-overview-panel-copy">{block.heading && <h2>{block.heading}</h2>}{block.body && <div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(block.body) }} />}</figcaption>}
-    </figure>)}
+      </figure>;
+    })}
   </div>;
 }
 
@@ -117,6 +143,7 @@ function ProjectOverviewContent({ project, content }: { project: Project; conten
     <main className="project-overview-page" style={{ "--project-heading-font": `"${overview.headingFont}"`, "--project-body-font": `"${overview.bodyFont}"` } as CSSProperties}>
       <DetailHero project={project} />
       <OverviewArtwork project={project} />
+      <ProjectStoryIntro project={project} />
       <ProjectStoryPanels project={project} />
       <RelatedProjects current={project} items={content.projectsPage.items} />
       <TestimonialsSection />
