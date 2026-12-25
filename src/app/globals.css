@@ -1572,7 +1572,7 @@ input {
 
 @media(max-width:760px) {
   .project-overview-hero { height:auto;min-height:0;padding:112px 16px 40px; }
-  .project-overview-hero-bars span { width:calc(100% + 2px);margin-right:-1px;margin-left:-1px; }
+  .project-overview-hero-bars span { width:calc(100% + 1px);margin-right:-1px;margin-left:-1px; }
   .project-overview-heading-row { min-height:0;grid-template-columns:1fr;gap:18px;margin-top:40px; }
   .project-overview-heading-row h1 { font-size:clamp(38px,10vw,54px); }
   .project-overview-lede { font-size:16px; }
