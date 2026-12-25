@@ -1500,7 +1500,7 @@ input {
 .project-overview-media-group>.project-overview-image-pair { grid-column:1/-1; }
 .project-overview-media-group>.project-overview-image-pair .project-overview-panel { height:580px; }
 .project-overview-post-solutions-gallery { box-sizing:border-box;grid-template-columns:minmax(0,1fr);gap:16px;padding:16px max(24px,calc((100vw - 1280px)/2));background:#f8fafc; }
-.project-overview-post-solutions-gallery .project-overview-panel { overflow:hidden;border-radius:16px; }
+.project-overview-post-solutions-gallery .project-overview-panel { height:580px;margin:0;padding:0;overflow:hidden;border:0;border-radius:16px;background:transparent; }
 .project-overview-post-solutions-gallery .project-overview-panel img { height:580px;border-radius:16px;clip-path:inset(0 round 16px); }
 .project-overview-research { display:flex;grid-column:1/-1;min-height:2118px;flex-direction:column;padding-top:100px;background:#f8fafc; }
 .project-overview-research-intro,.project-overview-feature-story-copy { display:grid;width:min(1280px,calc(100% - 48px));grid-template-columns:200px minmax(0,848px);justify-content:space-between;gap:32px;margin:0 auto; }
