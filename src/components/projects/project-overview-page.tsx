@@ -27,6 +27,14 @@ function DetailHero({ project }: { project: Project }) {
 
   return <section className="project-overview-hero" aria-labelledby="project-overview-title">
     <div className="project-overview-hero-glass" aria-hidden="true" />
+    <div className="project-overview-hero-bars" aria-hidden="true">
+      {Array.from({ length: 15 }, (_, index) => {
+        const position = index / 14;
+        const distanceFromCenter = Math.abs(position - 0.5) * 2;
+        const scale = 0.3 + 0.7 * Math.pow(distanceFromCenter, 1.2);
+        return <span key={index} style={{ "--bar-scale": scale, animationDelay: `${index * 0.1}s` } as CSSProperties} />;
+      })}
+    </div>
     <div className="project-overview-hero-content">
       <div className="project-overview-heading-row">
         <h1 id="project-overview-title">{project.title}</h1>
