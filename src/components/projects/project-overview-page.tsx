@@ -168,18 +168,17 @@ function ProjectProcessSection() {
 
 function ResearchSection({ media }: { media: (index: number, paired?: boolean) => ReactNode }) {
   const findings = [
-    ["Fragmented sales workflows:", "Teams tracked revenue, orders, and inventory in separate places, slowing everyday decisions."],
-    ["Different roles, different needs:", "Sales leaders and account teams needed views tailored to their priorities."],
-    ["Data without clarity:", "Dense tables made performance difficult to scan, compare, and act on."],
-    ["Approvals slowed everything down:", "Manual handoffs created delays, so we clarified status and next actions."],
+    ["HR workflows were scattered:", "Teams managed attendance, leave, and payroll across spreadsheets and separate tools, so we unified every workflow into one platform."],
+    ["Different roles, different needs:", "Admins, managers, and employees needed different views, so we designed role-based dashboards and flows for each."],
+    ["Data without clarity:", "Dense tables made workforce data hard to read, so we introduced clear charts, KPIs, and visual hierarchy."],
+    ["Approvals slowed everything down:", "Manual approvals created delays, so we streamlined requests, notifications, and one-tap actions on web and mobile."],
   ];
   return <section className="project-overview-research" aria-labelledby="project-research-title">
     <div className="project-overview-research-intro">
       <p className="project-overview-eyebrow"><span aria-hidden="true" />Research</p>
-      <div><h2 id="project-research-title">UX research &amp; design artifacts</h2><p>For Sellora, our process focused on understanding how sales teams actually work. We mapped real workflows, organized a large feature set into clear modules, and designed an interface that keeps complex data easy to scan, act on, and trust.</p></div>
+      <div><h2 id="project-research-title">UX research &amp; design artifacts</h2><p>For Worktail, our process focused on understanding how HR admins, managers, and employees actually work. We mapped real HR workflows, structured a large feature set into clear modules, and designed an interface that keeps complex data easy to scan, act on, and trust.</p></div>
     </div>
     <div className="project-overview-research-findings"><ul>{findings.map(([title, body]) => <li key={title}><strong>{title}</strong> {body}</li>)}</ul>{media(6)}</div>
-    <div className="project-overview-research-gallery">{media(7)}<div className="project-overview-image-pair">{media(8, true)}{media(9, true)}</div></div>
   </section>;
 }
 
@@ -221,6 +220,7 @@ function ProjectStoryPanels({ project }: { project: Project }) {
     <div className="project-overview-media-group project-overview-post-solutions-gallery" id="sellora-demo-gallery">{media(3)}<div className="project-overview-image-pair">{media(4, true)}{media(5, true)}</div></div>
     <ProjectProcessSection />
     <ResearchSection media={media} />
+    <div className="project-overview-research-gallery-wrap"><div className="project-overview-research-gallery">{media(7)}<div className="project-overview-image-pair">{media(8, true)}{media(9, true)}</div></div></div>
     <ProjectFeatureSection eyebrow="Visual Design" heading="Visual identity and brand story" description="A considered visual language makes sales data easier to understand while giving the Sellora product a distinctive, confident presence." media={media} startIndex={10} variant="project-overview-visual-design" />
     <ProjectFeatureSection eyebrow="Design System" heading="A scalable system for a sales platform" description="Reusable patterns, clear type, and a focused palette create consistency across analytics, order management, and inventory workflows." media={media} startIndex={11} variant="project-overview-design-system" />
     <ProjectOutcomeSection media={media} />
