@@ -24,6 +24,7 @@ export type ProjectOverviewData = {
   heroImage: string;
   heroImageAlt: string;
   behanceUrl: string;
+  liveUrl: string;
   headingFont: string;
   bodyFont: string;
   blocks: ProjectOverviewBlock[];
@@ -85,7 +86,8 @@ export const defaultProjectOverview: ProjectOverviewData = {
   heroImage: "/assets/project-overview/feature-preview.png",
   heroImageAlt: "Featured product interface in a dimensional frame",
   behanceUrl: "",
-  headingFont: "Inter Tight",
+  liveUrl: "",
+  headingFont: "Bricolage Grotesque",
   bodyFont: "Inter Tight",
   blocks: [
     { id: "overview", heading: "", body: "", image: "/assets/project-overview/project-overview.png", imageAlt: "Project overview and product interface presentation", layout: "image" },

@@ -18,12 +18,11 @@ function DetailHero({ project }: { project: Project }) {
   const overview = resolveProjectOverview(project.overview);
   const category = project.tags?.length ? project.tags.join(" · ") : project.category;
   const behanceUrl = /^https:\/\//i.test(overview.behanceUrl) ? overview.behanceUrl : "";
+  const liveUrl = /^https:\/\//i.test(overview.liveUrl) ? overview.liveUrl : "";
   const toolNames = overview.tools.split(",").map((tool) => tool.trim()).filter(Boolean);
   const meta = [
-    ["Project", overview.client],
+    ["Client", overview.client],
     ["Duration", overview.duration],
-    ["Categories", category],
-    ["Industry", overview.industry],
   ] as const;
 
   return <section className="project-overview-hero" aria-labelledby="project-overview-title">
@@ -33,11 +32,15 @@ function DetailHero({ project }: { project: Project }) {
         <h1 id="project-overview-title">{project.title}</h1>
         <div className="project-overview-intro">
           <div className="project-overview-lede" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
-          {behanceUrl && <a className="project-overview-behance" href={behanceUrl} target="_blank" rel="noreferrer" aria-label="View on Behance">Be</a>}
+          <div className="project-overview-actions">
+            {behanceUrl && <a className="project-overview-action project-overview-action--primary" href={behanceUrl} target="_blank" rel="noreferrer">Behance Preview <span aria-hidden="true">↗</span></a>}
+            {liveUrl && <a className="project-overview-action project-overview-action--secondary" href={liveUrl} target="_blank" rel="noreferrer">Live Preview <span aria-hidden="true">◉</span></a>}
+          </div>
         </div>
       </div>
       <dl className="project-overview-meta">
         {meta.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        <div><dt>Categories</dt><dd>{category}</dd></div>
         <div>
           <dt>Tools</dt>
           <dd>
