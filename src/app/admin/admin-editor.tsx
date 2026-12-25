@@ -503,7 +503,7 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
   const addBlock = () => setOverview("blocks", [...blocks, { id: `block-${crypto.randomUUID()}`, heading: "New section", body: "<p>Write your project story here.</p>", image: "", imageAlt: "", layout: "image" }]);
 
   return <section className="space-y-5 rounded-xl border-2 border-primary/20 bg-primary/[0.025] p-4 md:p-5">
-    <div><h4 className="text-base font-semibold">Project Overview page</h4><p className="mt-1 text-xs leading-5 text-muted-foreground">Edit the case-study details shown when visitors open this project. Upload screenshots, build rich text sections, and add a Behance link.</p></div>
+    <div><h4 className="text-base font-semibold">Project Overview · Hero (Step 1)</h4><p className="mt-1 text-xs leading-5 text-muted-foreground">Manage the project hero shown at the top of each overview page. Title and description are edited above; this section controls preview links, client metadata, tools, and the cover image. Save changes to publish.</p></div>
     <div className="grid gap-4 sm:grid-cols-2">
       <label className="block text-sm font-medium">Page URL slug<input className={inputClass} value={String(project.slug ?? project.id ?? "")} onChange={(event) => onChange([...projectPath, "slug"], event.target.value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, ""))} placeholder="my-project-case-study" /></label>
       <label className="block text-sm font-medium">Behance or live project URL<input className={inputClass} type="url" value={String(overview.behanceUrl ?? "")} onChange={(event) => setOverview("behanceUrl", event.target.value)} placeholder="https://www.behance.net/gallery/…" /></label>
