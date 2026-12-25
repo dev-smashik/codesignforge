@@ -191,15 +191,15 @@ function ProjectFeatureSection({ eyebrow, heading, description, media, startInde
 
 function ProjectOutcomeSection({ media }: { media: (index: number, paired?: boolean) => ReactNode }) {
   const results = [
-    ["Faster onboarding and activation:", "New teams reached their first useful insight sooner, with fewer steps."],
-    ["Stronger feature engagement:", "Sales teams used analytics and core workflows more consistently."],
-    ["Reduced early drop-off:", "Clear navigation and guided flows improved confidence during first sessions."],
-    ["Higher task completion and confidence:", "Teams completed key actions faster and trusted the data they saw."],
+    ["Faster onboarding and activation:", "New users reached their first success moment sooner, with less confusion and fewer steps."],
+    ["Stronger feature engagement:", "Developers interacted more consistently with AI-assisted workflows and core tools."],
+    ["Reduced early drop-off :", "Clear navigation and guided flows improved retention during the first sessions."],
+    ["Higher task completion and confidence:", "Users completed key actions faster and trusted AI suggestions more during critical coding moments."],
   ];
   return <section className="project-overview-outcome" aria-labelledby="project-outcome-title">
-    <div className="project-overview-feature-story-copy"><p className="project-overview-eyebrow"><span aria-hidden="true" />Result and Outcome</p><div><h2 id="project-outcome-title">Real outcomes, not just redesign</h2><p>We brought sales performance, order management, and inventory into one focused experience designed to help teams make better decisions.</p><h3>Key Results:</h3><ul>{results.map(([label, text]) => <li key={label}><strong>{label}</strong> {text}</li>)}</ul></div></div>
+    <div className="project-overview-feature-story-copy"><p className="project-overview-eyebrow"><span aria-hidden="true" />Result and Outcome</p><div><h2 id="project-outcome-title">Real outcomes, not just redesign</h2><p>We are a digital product design and engineering partner helping startups, scaleups, and enterprises build meaningful digital experiences through human centered design, modern technology, and AI powered innovation.</p><h3>Key Results:</h3><ul>{results.map(([label, text]) => <li key={label}><strong>{label}</strong> {text}</li>)}</ul></div></div>
     <div className="project-overview-outcome-images">{media(15, true)}{media(16, true)}</div>
-    <blockquote className="project-overview-project-quote">{media(17)}<div><p className="project-overview-eyebrow"><span aria-hidden="true" />Testimonials</p><p className="project-overview-project-quote-text">“We needed a platform that could simplify complex sales operations without overwhelming our teams. Sellora delivered a clear, scalable product that our people genuinely enjoy using every day.”</p><footer><strong>Sheikh Muhammad Ashik</strong><span>Co-Founder, CoDesign Forge</span></footer></div></blockquote>
+    <blockquote className="project-overview-project-quote">{media(17)}<div><p className="project-overview-eyebrow"><span aria-hidden="true" />Testimonials</p><p className="project-overview-project-quote-text">“We needed a platform that could simplify complex HR operations without overwhelming our users. Seative delivered an intuitive, scalable product that our HR teams and employees genuinely enjoy using every day.”</p><footer><strong>Sheikh Muhammad Ashik</strong><span>Co-Founder, CoDesign Forge</span></footer></div></blockquote>
   </section>;
 }
 
