@@ -153,8 +153,13 @@ function ProjectProcessSection() {
       </header>
       <ol className="project-overview-process-steps">
         {steps.map(([heading, body], index) => <li key={heading}>
-          <span className="project-overview-process-number">{String(index + 1).padStart(2, "0")}</span>
-          <div><h3>{heading}</h3><p>{body}</p><ul><li>Research and discovery</li><li>Interface design</li><li>UX flows and prototypes</li><li>Design systems</li></ul></div>
+          <div className="project-overview-process-card-main">
+            <span className="project-overview-process-number">{String(index + 1).padStart(2, "0")}</span>
+            <span className="project-overview-process-divider" aria-hidden="true" />
+            <h3>{heading}</h3>
+            <p>{body}</p>
+          </div>
+          <ul><li>Research and discovery</li><li>Interface design</li><li>UX flows and prototypes</li><li>Design systems</li></ul>
         </li>)}
       </ol>
     </div>

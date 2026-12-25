@@ -1478,7 +1478,9 @@ input {
 .project-overview-process header>div p { margin:0; }
 .project-overview-process-steps { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:64px 0 0;padding:32px;list-style:none;background:#e5e5e5; }
 .project-overview-process-steps li { display:flex;min-height:385px;box-sizing:border-box;flex-direction:column;gap:32px;padding:24px;border-radius:8px;background:#fff; }
-.project-overview-process-number { color:#dc532c;font:500 16px/1.4 var(--font-inter-tight),sans-serif; }
+.project-overview-process-card-main { width:100%; }
+.project-overview-process-number { display:inline-flex;min-height:40px;align-items:center;box-sizing:border-box;padding:8px 12px;border-radius:4px;background:#e5e5e5;color:#201d1d;font:500 16px/1.48 var(--font-inter-tight),sans-serif; }
+.project-overview-process-divider { display:block;width:100%;height:1px;box-sizing:border-box;margin:16px 0 20px;border-top:1px dashed #5d5d5d; }
 .project-overview-process-steps h3 { margin:0 0 8px;color:#4a4c56;font:500 20px/1.4 var(--font-inter-tight),sans-serif; }
 .project-overview-process-steps p { margin:0;color:#4a4c56;font:400 16px/1.48 var(--font-inter-tight),sans-serif; }
 .project-overview-process-steps ul { display:grid;gap:8px;margin:8px 0 0;padding:0;list-style:none; }
