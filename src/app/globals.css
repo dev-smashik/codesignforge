@@ -1622,7 +1622,8 @@ input {
   .project-overview-media-group { grid-template-columns:1fr;gap:14px;padding:0; }
   .project-overview-media-group>.project-overview-panel,.project-overview-media-group>.project-overview-image-pair .project-overview-panel { height:auto;aspect-ratio:4/3; }
   .project-overview-post-solutions-gallery { gap:16px;padding:16px;background:#f8fafc; }
-  .project-overview-post-solutions-gallery .project-overview-panel { height:auto;aspect-ratio:4/3; }
+  .project-overview-post-solutions-gallery .project-overview-panel { height:auto;aspect-ratio:4/3;padding:0;border-radius:16px; }
+  .project-overview-post-solutions-gallery .project-overview-placeholder { width:100%;height:100%;aspect-ratio:auto;border-radius:16px; }
   .project-overview-research { grid-template-columns:1fr;gap:24px;padding:64px 16px; }
   .project-overview-research>div:first-child { grid-template-columns:1fr;gap:18px; }
   .project-overview-research h2 { font-size:28px; }
