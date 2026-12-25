@@ -142,13 +142,38 @@ function ProjectSolutionSection({ project }: { project: Project }) {
   </section>;
 }
 
+function ProjectProcessSection({ project }: { project: Project }) {
+  const steps = [
+    ["Research & discovery", "Understand the people, goals, and constraints shaping the work."],
+    ["Information architecture", "Organize content and journeys into a clear structure."],
+    ["Visual & interaction design", "Turn the structure into a useful and consistent interface."],
+    ["Delivery & refinement", "Prepare the design for implementation and improve it with feedback."],
+  ];
+
+  return <section className="project-overview-process" aria-labelledby="project-process-title">
+    <div className="project-overview-process-inner">
+      <header>
+        <p className="project-overview-eyebrow"><span aria-hidden="true" />Process</p>
+        <h2 id="project-process-title">A user-centered design process</h2>
+        <div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
+      </header>
+      <ol className="project-overview-process-steps">
+        {steps.map(([heading, body], index) => <li key={heading}>
+          <span className="project-overview-process-number">{String(index + 1).padStart(2, "0")}</span>
+          <div><h3>{heading}</h3><p>{body}</p></div>
+        </li>)}
+      </ol>
+    </div>
+  </section>;
+}
+
 function ProjectStoryPanels({ project }: { project: Project }) {
   const blocks = resolveProjectOverview(project.overview).blocks;
   if (!blocks.length) return null;
   return <div className="project-overview-panels">
     {blocks.map((block, index) => {
       const pairedImage = block.layout === "image" && [1, 2, 4, 5].includes(index);
-      return <Fragment key={block.id}>{index === 1 && <ProjectProblemSection project={project} />}{index === 3 && <ProjectSolutionSection project={project} />}<figure className={`project-overview-panel project-overview-panel--${block.layout}${pairedImage ? " project-overview-panel--paired" : ""}`}>
+      return <Fragment key={block.id}>{index === 1 && <ProjectProblemSection project={project} />}{index === 3 && <ProjectSolutionSection project={project} />}{index === 6 && <ProjectProcessSection project={project} />}<figure className={`project-overview-panel project-overview-panel--${block.layout}${pairedImage ? " project-overview-panel--paired" : ""}`}>
       {(block.layout === "text-image" || block.layout === "text") && <div className="project-overview-panel-copy">{block.heading && <h2>{block.heading}</h2>}<div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(block.body) }} /></div>}
       {block.image && <Image src={block.image} alt={block.imageAlt || block.heading || project.title} width={1280} height={900} sizes="(max-width: 760px) calc(100vw - 32px), min(1280px, calc(50vw - 24px))" unoptimized={block.image.startsWith("/api/")} />}
       {block.layout === "image-text" && <div className="project-overview-panel-copy">{block.heading && <h2>{block.heading}</h2>}<div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(block.body) }} /></div>}
