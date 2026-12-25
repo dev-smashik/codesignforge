@@ -213,7 +213,7 @@ function ProjectStoryPanels({ project }: { project: Project }) {
     <ProjectProblemSection />
     <div className="project-overview-image-pair project-overview-product-images">{media(1, true)}{media(2, true)}</div>
     <ProjectSolutionSection />
-    <div className="project-overview-media-group" id="sellora-demo-gallery">{media(3)}<div className="project-overview-image-pair">{media(4, true)}{media(5, true)}</div></div>
+    <div className="project-overview-media-group project-overview-post-solutions-gallery" id="sellora-demo-gallery">{media(3)}<div className="project-overview-image-pair">{media(4, true)}{media(5, true)}</div></div>
     <ProjectProcessSection />
     <ResearchSection media={media} />
     <ProjectFeatureSection eyebrow="Visual Design" heading="Visual identity and brand story" description="A considered visual language makes sales data easier to understand while giving the Sellora product a distinctive, confident presence." media={media} startIndex={10} variant="project-overview-visual-design" />

@@ -1499,6 +1499,9 @@ input {
 .project-overview-media-group>.project-overview-panel { grid-column:1/-1;height:580px;padding:0; }
 .project-overview-media-group>.project-overview-image-pair { grid-column:1/-1; }
 .project-overview-media-group>.project-overview-image-pair .project-overview-panel { height:580px; }
+.project-overview-post-solutions-gallery { box-sizing:border-box;grid-template-columns:minmax(0,1fr);gap:16px;padding:100px max(24px,calc((100vw - 1280px)/2));background:#f8fafc; }
+.project-overview-post-solutions-gallery .project-overview-panel { overflow:hidden;border-radius:16px; }
+.project-overview-post-solutions-gallery .project-overview-panel img { height:580px;border-radius:16px;clip-path:inset(0 round 16px); }
 .project-overview-research { display:flex;grid-column:1/-1;min-height:2118px;flex-direction:column;padding-top:100px;background:#f8fafc; }
 .project-overview-research-intro,.project-overview-feature-story-copy { display:grid;width:min(1280px,calc(100% - 48px));grid-template-columns:200px minmax(0,848px);justify-content:space-between;gap:32px;margin:0 auto; }
 .project-overview-research-intro h2,.project-overview-feature-story-copy h2 { margin:0 0 20px;color:#0b0b0b;font:500 32px/1.3 var(--font-inter-tight),sans-serif; }
@@ -1600,6 +1603,8 @@ input {
   .project-overview-product-images .project-overview-panel,.project-overview-product-images .project-overview-panel img { height:auto;aspect-ratio:4/3; }
   .project-overview-media-group { grid-template-columns:1fr;gap:14px;padding:0; }
   .project-overview-media-group>.project-overview-panel,.project-overview-media-group>.project-overview-image-pair .project-overview-panel { height:auto;aspect-ratio:4/3; }
+  .project-overview-post-solutions-gallery { gap:14px;padding:40px 16px;background:#f8fafc; }
+  .project-overview-post-solutions-gallery .project-overview-panel,.project-overview-post-solutions-gallery .project-overview-panel img { height:auto;aspect-ratio:4/3; }
   .project-overview-research { grid-template-columns:1fr;gap:24px;padding:64px 16px; }
   .project-overview-research>div:first-child { grid-template-columns:1fr;gap:18px; }
   .project-overview-research h2 { font-size:28px; }
