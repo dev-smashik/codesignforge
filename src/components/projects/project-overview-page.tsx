@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { ImmersiveMotionCTA } from "@/components/home/immersive-motion-cta";
 import { Accordion as HomeFaqAccordion, TestimonialsSection } from "@/components/home/home-page";
@@ -96,18 +96,41 @@ function ProjectStoryIntro({ project }: { project: Project }) {
   </section>;
 }
 
+function ProjectProblemSection({ project }: { project: Project }) {
+  const copy = [
+    ["Fragmented workflows", "Important information and actions are spread across too many places."],
+    ["Slow everyday tasks", "People spend extra time completing work that should feel straightforward."],
+    ["Low visibility", "Teams need a clearer picture of status, activity, and next steps."],
+  ];
+
+  return <section className="project-overview-card-section project-overview-problems" aria-labelledby="project-problems-title">
+    <div className="project-overview-card-section-inner">
+      <header className="project-overview-section-heading">
+        <p className="project-overview-eyebrow"><span aria-hidden="true" />Problems</p>
+        <div><h2 id="project-problems-title">What needed to work better</h2><div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} /></div>
+      </header>
+      <div className="project-overview-challenge-grid">
+        {copy.map(([heading, body], index) => <article className="project-overview-challenge-card" key={heading}>
+          <span className="project-overview-challenge-label">Problem {index + 1}</span>
+          <div><h3>{heading}</h3><p>{body}</p></div>
+        </article>)}
+      </div>
+    </div>
+  </section>;
+}
+
 function ProjectStoryPanels({ project }: { project: Project }) {
   const blocks = resolveProjectOverview(project.overview).blocks;
   if (!blocks.length) return null;
   return <div className="project-overview-panels">
     {blocks.map((block, index) => {
       const pairedImage = block.layout === "image" && [1, 2, 4, 5].includes(index);
-      return <figure className={`project-overview-panel project-overview-panel--${block.layout}${pairedImage ? " project-overview-panel--paired" : ""}`} key={block.id}>
+      return <Fragment key={block.id}>{index === 1 && <ProjectProblemSection project={project} />}<figure className={`project-overview-panel project-overview-panel--${block.layout}${pairedImage ? " project-overview-panel--paired" : ""}`}>
       {(block.layout === "text-image" || block.layout === "text") && <div className="project-overview-panel-copy">{block.heading && <h2>{block.heading}</h2>}<div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(block.body) }} /></div>}
       {block.image && <Image src={block.image} alt={block.imageAlt || block.heading || project.title} width={1280} height={900} sizes="(max-width: 760px) calc(100vw - 32px), min(1280px, calc(50vw - 24px))" unoptimized={block.image.startsWith("/api/")} />}
       {block.layout === "image-text" && <div className="project-overview-panel-copy">{block.heading && <h2>{block.heading}</h2>}<div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(block.body) }} /></div>}
       {block.layout === "image" && (block.heading || block.body) && <figcaption className="project-overview-panel-copy">{block.heading && <h2>{block.heading}</h2>}{block.body && <div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(block.body) }} />}</figcaption>}
-      </figure>;
+      </figure></Fragment>;
     })}
   </div>;
 }
