@@ -1664,9 +1664,12 @@ input {
   .project-overview-feature-story,.project-overview-outcome,.project-overview-visual-design,.project-overview-design-system { min-height:0;padding:64px 0 0; }
   .project-overview-feature-story>.project-overview-panel { height:auto;margin-top:32px; }
   .project-overview-feature-story>.project-overview-panel .project-overview-placeholder { height:auto;aspect-ratio:4/3; }
-  .project-overview-visual-design>.project-overview-panel { height:auto;margin-top:32px; }
-  .project-overview-design-system-media { width:100%;gap:12px;margin:32px auto 0;padding:0 16px 64px; }
-  .project-overview-design-system-media>.project-overview-panel,.project-overview-design-system-media .project-overview-panel { height:auto;aspect-ratio:4/3; }
+  .project-overview-visual-design>.project-overview-panel { width:calc(100% - 32px);height:auto;margin:32px 16px 0;padding:0;border-radius:16px;overflow:hidden;background:transparent; }
+  .project-overview-visual-design>.project-overview-panel .project-overview-placeholder { width:100%;height:auto;aspect-ratio:4/3;border-radius:16px; }
+  .project-overview-design-system-media { width:100%;gap:16px;margin:32px auto 0;padding:0 16px 64px; }
+  .project-overview-design-system-media>.project-overview-panel,.project-overview-design-system-media .project-overview-panel,.project-overview-design-system-media .project-overview-image-pair .project-overview-panel { height:auto;aspect-ratio:auto;padding:0;overflow:hidden;border-radius:16px;background:transparent; }
+  .project-overview-design-system-media .project-overview-image-pair { gap:16px; }
+  .project-overview-design-system-media>.project-overview-panel .project-overview-placeholder,.project-overview-design-system-media .project-overview-panel .project-overview-placeholder,.project-overview-design-system-media .project-overview-image-pair .project-overview-panel .project-overview-placeholder { width:100%;height:auto;aspect-ratio:4/3;border-radius:16px; }
   .project-overview-outcome { padding-bottom:64px; }
   .project-overview-outcome .project-overview-feature-story-copy { margin-bottom:32px; }
   .project-overview-outcome-images { width:calc(100% - 32px);grid-template-columns:1fr;gap:12px;margin-bottom:32px; }
