@@ -1493,8 +1493,8 @@ input {
 .project-overview-image-pair { display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }
 .project-overview-image-pair .project-overview-panel { height:780px; }
 .project-overview-product-images { box-sizing:border-box;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:100px max(24px,calc((100vw - 1280px)/2));background:linear-gradient(180deg,#0b0b0b 0%,#dc532c 100%); }
-.project-overview-product-images .project-overview-panel { height:580px;padding:0; }
-.project-overview-product-images .project-overview-panel img { height:580px;border-radius:16px; }
+.project-overview-product-images .project-overview-panel { height:580px;padding:0;overflow:hidden;border-radius:16px; }
+.project-overview-product-images .project-overview-panel img { height:580px;overflow:hidden;border-radius:16px;clip-path:inset(0 round 16px); }
 .project-overview-media-group { display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:100px 24px; }
 .project-overview-media-group>.project-overview-panel { grid-column:1/-1;height:580px;padding:0; }
 .project-overview-media-group>.project-overview-image-pair { grid-column:1/-1; }
