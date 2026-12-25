@@ -1544,11 +1544,9 @@ input {
 .project-overview-outcome .project-overview-feature-story-copy h2 { margin-bottom:32px; }
 .project-overview-outcome .project-overview-feature-story-copy h3 { margin:32px 0;color:#404040;font:500 20px/1.4 var(--font-inter-tight),sans-serif; }
 .project-overview-outcome-images { display:grid;width:min(1280px,calc(100% - 48px));grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 auto 64px; }
-.project-overview-outcome-images .project-overview-panel { height:580px;padding:0;overflow:hidden;border-radius:16px; }
-.project-overview-outcome-images .project-overview-panel img { height:580px;border-radius:16px;clip-path:inset(0 round 16px);object-fit:cover; }
+.project-overview-outcome-placeholder { height:580px;border-radius:16px;background:#d9d9d9; }
 .project-overview-project-quote { display:grid;width:min(1280px,calc(100% - 48px));min-height:544px;grid-template-columns:416px minmax(0,740px);gap:60px;box-sizing:border-box;margin:0 auto;padding:32px;border-radius:16px;background:#fff; }
-.project-overview-project-quote>.project-overview-panel { grid-column:1;grid-row:1;width:100%;height:480px;padding:0; }
-.project-overview-project-quote>.project-overview-panel img { width:100%;height:480px;border-radius:12px;object-fit:cover; }
+.project-overview-testimonial-placeholder { grid-column:1;grid-row:1;width:100%;height:480px;border-radius:12px;background:#d9d9d9; }
 .project-overview-project-quote>div { display:flex;flex-direction:column;gap:32px; }
 .project-overview-project-quote-text { margin:0 0 auto;color:#404040;font:400 36px/1.2 var(--font-bricolage),sans-serif; }
 .project-overview-project-quote footer { display:flex;flex-direction:column;gap:8px;font:400 20px/1.2 var(--font-bricolage),sans-serif; }
@@ -1665,9 +1663,9 @@ input {
   .project-overview-outcome { padding-bottom:64px; }
   .project-overview-outcome .project-overview-feature-story-copy { margin-bottom:32px; }
   .project-overview-outcome-images { width:calc(100% - 32px);grid-template-columns:1fr;gap:12px;margin-bottom:32px; }
-  .project-overview-outcome-images .project-overview-panel,.project-overview-outcome-images .project-overview-panel img { height:auto;aspect-ratio:4/3; }
+  .project-overview-outcome-placeholder { height:auto;aspect-ratio:4/3; }
   .project-overview-project-quote { width:calc(100% - 32px);min-height:0;grid-template-columns:1fr;gap:20px;padding:16px; }
-  .project-overview-project-quote>.project-overview-panel,.project-overview-project-quote>.project-overview-panel img { height:auto;aspect-ratio:4/3; }
+  .project-overview-testimonial-placeholder { height:auto;aspect-ratio:4/3; }
   .project-overview-project-quote-text { margin:24px 0 32px;font-size:24px; }
   .project-overview-process-steps li { min-height:0; }
 }

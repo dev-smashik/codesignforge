@@ -189,7 +189,7 @@ function ProjectFeatureSection({ eyebrow, heading, description, media, startInde
   </section>;
 }
 
-function ProjectOutcomeSection({ media }: { media: (index: number, paired?: boolean) => ReactNode }) {
+function ProjectOutcomeSection() {
   const results = [
     ["Faster onboarding and activation:", "New users reached their first success moment sooner, with less confusion and fewer steps."],
     ["Stronger feature engagement:", "Developers interacted more consistently with AI-assisted workflows and core tools."],
@@ -198,8 +198,8 @@ function ProjectOutcomeSection({ media }: { media: (index: number, paired?: bool
   ];
   return <section className="project-overview-outcome" aria-labelledby="project-outcome-title">
     <div className="project-overview-feature-story-copy"><p className="project-overview-eyebrow"><span aria-hidden="true" />Result and Outcome</p><div><h2 id="project-outcome-title">Real outcomes, not just redesign</h2><p>We are a digital product design and engineering partner helping startups, scaleups, and enterprises build meaningful digital experiences through human centered design, modern technology, and AI powered innovation.</p><h3>Key Results:</h3><ul>{results.map(([label, text]) => <li key={label}><strong>{label}</strong> {text}</li>)}</ul></div></div>
-    <div className="project-overview-outcome-images">{media(15, true)}{media(16, true)}</div>
-    <blockquote className="project-overview-project-quote">{media(17)}<div><p className="project-overview-eyebrow"><span aria-hidden="true" />Testimonials</p><p className="project-overview-project-quote-text">“We needed a platform that could simplify complex HR operations without overwhelming our users. Seative delivered an intuitive, scalable product that our HR teams and employees genuinely enjoy using every day.”</p><footer><strong>Sheikh Muhammad Ashik</strong><span>Co-Founder, CoDesign Forge</span></footer></div></blockquote>
+    <div className="project-overview-outcome-images" aria-label="Project outcome image placeholders"><div className="project-overview-outcome-placeholder" aria-hidden="true" /><div className="project-overview-outcome-placeholder" aria-hidden="true" /></div>
+    <blockquote className="project-overview-project-quote"><div className="project-overview-testimonial-placeholder" aria-hidden="true" /><div><p className="project-overview-eyebrow"><span aria-hidden="true" />Testimonials</p><p className="project-overview-project-quote-text">“We needed a platform that could simplify complex HR operations without overwhelming our users. Seative delivered an intuitive, scalable product that our HR teams and employees genuinely enjoy using every day.”</p><footer><strong>Sheikh Muhammad Ashik</strong><span>Co-Founder, CoDesign Forge</span></footer></div></blockquote>
   </section>;
 }
 
@@ -223,7 +223,7 @@ function ProjectStoryPanels({ project }: { project: Project }) {
     <div className="project-overview-research-gallery-wrap"><div className="project-overview-research-gallery">{media(7)}<div className="project-overview-image-pair">{media(8, true)}{media(9, true)}</div></div></div>
     <ProjectFeatureSection eyebrow="Visual Design" heading="Visual identity and brand story" description="A considered visual language makes sales data easier to understand while giving the Sellora product a distinctive, confident presence." media={media} startIndex={10} variant="project-overview-visual-design" />
     <ProjectFeatureSection eyebrow="Design System" heading="A scalable system for an AI developer platform" description="We are a digital product design and engineering partner helping startups, scaleups, and enterprises build meaningful digital experiences through human centered design, modern technology, and AI powered innovation." media={media} startIndex={11} variant="project-overview-design-system" />
-    <ProjectOutcomeSection media={media} />
+    <ProjectOutcomeSection />
     {media(18)}
   </div>;
 }
