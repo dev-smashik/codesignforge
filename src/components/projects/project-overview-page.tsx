@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { type CSSProperties, type ReactNode } from "react";
 import { HomeNavbar } from "@/components/home/home-navbar";
@@ -228,7 +229,9 @@ function RelatedProjects({ current, items }: { current: Project; items: Project[
       <header><h2 id="related-projects-title">Related Projects</h2><Link href="/projects" className="project-overview-related-action">Show More <span aria-hidden="true">→</span></Link></header>
       <div className="project-overview-related-grid">
         {related.map((project) => <article className="project-overview-related-card" key={project.id}>
-          <Link className="project-overview-related-image" href={projectOverviewHref(project)} aria-label={`View ${project.title} project overview`}><span aria-hidden="true" /></Link>
+          <Link className="project-overview-related-image" href={projectOverviewHref(project)} aria-label={`View ${project.title} project overview`}>
+            {project.image ? <Image src={project.image} alt={project.imageAlt || project.title} fill sizes="(max-width: 760px) 88vw, 42vw" /> : <span aria-hidden="true" />}
+          </Link>
           <h3><Link href={projectOverviewHref(project)}>{project.title}</Link></h3>
           <div className="project-overview-related-description" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
           <span className="project-overview-related-tag">{project.category}</span>
