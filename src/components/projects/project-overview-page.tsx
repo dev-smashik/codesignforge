@@ -211,7 +211,7 @@ function ProjectStoryPanels({ project }: { project: Project }) {
   return <div className="project-overview-panels">
     {media(0)}
     <ProjectProblemSection />
-    <div className="project-overview-image-pair">{media(1, true)}{media(2, true)}</div>
+    <div className="project-overview-image-pair project-overview-product-images">{media(1, true)}{media(2, true)}</div>
     <ProjectSolutionSection />
     <div className="project-overview-media-group" id="sellora-demo-gallery">{media(3)}<div className="project-overview-image-pair">{media(4, true)}{media(5, true)}</div></div>
     <ProjectProcessSection />
