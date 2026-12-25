@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { type CSSProperties } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { ImmersiveMotionCTA } from "@/components/home/immersive-motion-cta";
 import { Accordion as HomeFaqAccordion, TestimonialsSection } from "@/components/home/home-page";
@@ -18,7 +18,7 @@ function DetailHero({ project }: { project: Project }) {
   const overview = resolveProjectOverview(project.overview);
   const category = project.tags?.length ? project.tags.join(" · ") : project.category;
   const behanceUrl = /^https:\/\//i.test(overview.behanceUrl) ? overview.behanceUrl : "";
-  const liveUrl = /^https:\/\//i.test(overview.liveUrl) ? overview.liveUrl : "";
+  const liveUrl = /^https:\/\//i.test(overview.liveUrl) || /^#[\w-]+$/.test(overview.liveUrl) ? overview.liveUrl : "";
   const toolNames = overview.tools.split(",").map((tool) => tool.trim()).filter(Boolean);
   const meta = [
     ["Client", overview.client],
@@ -34,7 +34,7 @@ function DetailHero({ project }: { project: Project }) {
           <div className="project-overview-lede" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
           <div className="project-overview-actions">
             {behanceUrl && <a className="project-overview-action project-overview-action--primary" href={behanceUrl} target="_blank" rel="noreferrer">Behance Preview <span aria-hidden="true">↗</span></a>}
-            {liveUrl && <a className="project-overview-action project-overview-action--secondary" href={liveUrl} target="_blank" rel="noreferrer">Live Preview <span aria-hidden="true">◉</span></a>}
+            {liveUrl && <a className="project-overview-action project-overview-action--secondary" href={liveUrl} {...(liveUrl.startsWith("https://") ? { target: "_blank", rel: "noreferrer" } : {})}>Live Preview <span aria-hidden="true">◉</span></a>}
           </div>
         </div>
       </div>
@@ -86,8 +86,8 @@ function ProjectStoryIntro({ project }: { project: Project }) {
     <div className="project-overview-story-intro-inner">
       <p className="project-overview-eyebrow"><span aria-hidden="true" />Project Overview</p>
       <div className="project-overview-story-copy">
-        <h2 id="project-story-title">{project.title}</h2>
-        <div className="project-overview-story-description" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
+        <h2 id="project-story-title">We are a digital product design and engineering partner helping startups, scaleups, and enterprises build meaningful digital experiences through human centered design, modern technology, and AI powered innovation.</h2>
+        <p className="project-overview-story-summary">We are a digital product design and engineering partner helping startups, scaleups, and enterprises build meaningful digital experiences through human centered design, modern technology, and AI powered innovation.</p>
         <dl className="project-overview-story-meta">
           {details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>)}
         </dl>
@@ -96,58 +96,52 @@ function ProjectStoryIntro({ project }: { project: Project }) {
   </section>;
 }
 
-function ProjectProblemSection({ project }: { project: Project }) {
-  const copy = [
-    ["Fragmented workflows", "Important information and actions are spread across too many places."],
-    ["Slow everyday tasks", "People spend extra time completing work that should feel straightforward."],
-    ["Low visibility", "Teams need a clearer picture of status, activity, and next steps."],
-  ];
+function ProjectProblemSection() {
+  const copy = Array.from({ length: 3 }, (_, index) => `Problem ${index + 1}`);
 
   return <section className="project-overview-card-section project-overview-problems" aria-labelledby="project-problems-title">
     <div className="project-overview-card-section-inner">
       <header className="project-overview-section-heading">
         <p className="project-overview-eyebrow"><span aria-hidden="true" />Problems</p>
-        <div><h2 id="project-problems-title">What needed to work better</h2><div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} /></div>
+        <div><h2 id="project-problems-title">We are a digital product design and engineering partner helping startups, scaleups, and enterprises build meaningful digital experiences through human centered design, modern technology, and AI powered innovation.</h2></div>
       </header>
       <div className="project-overview-challenge-grid">
-        {copy.map(([heading, body], index) => <article className="project-overview-challenge-card" key={heading}>
-          <span className="project-overview-challenge-label">Problem {index + 1}</span>
-          <div><h3>{heading}</h3><p>{body}</p></div>
+        {copy.map((label) => <article className="project-overview-challenge-card" key={label}>
+          <span className="project-overview-challenge-label">{label}</span>
+          <span className="project-overview-card-divider" aria-hidden="true" />
+          <p>Get multiple offers fast and commit with confidence to the right product experience.</p>
         </article>)}
       </div>
     </div>
   </section>;
 }
 
-function ProjectSolutionSection({ project }: { project: Project }) {
-  const copy = [
-    ["One clear experience", "Bring the most important information into a connected, easy-to-understand interface."],
-    ["Simpler task flows", "Make key actions easier to find and complete with fewer unnecessary steps."],
-    ["Useful feedback", "Give people timely status and context so they can move forward with confidence."],
-  ];
+function ProjectSolutionSection() {
+  const copy = Array.from({ length: 3 }, (_, index) => `Solution ${index + 1}`);
 
   return <section className="project-overview-card-section project-overview-solutions" aria-labelledby="project-solutions-title">
     <div className="project-overview-card-section-inner">
       <header className="project-overview-section-heading">
         <p className="project-overview-eyebrow"><span aria-hidden="true" />Solutions</p>
-        <div><h2 id="project-solutions-title">A clearer way forward</h2><div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} /></div>
+        <div><h2 id="project-solutions-title">We are a digital product design and engineering partner helping startups, scaleups, and enterprises build meaningful digital experiences through human centered design, modern technology, and AI powered innovation.</h2><p>We are a digital product design and engineering partner helping startups, scaleups, and enterprises build meaningful digital experiences through human centered design, modern technology, and AI powered innovation.</p></div>
       </header>
       <div className="project-overview-solution-grid">
-        {copy.map(([heading, body], index) => <article className={`project-overview-solution-card project-overview-solution-card--${index + 1}`} key={heading}>
-          <span className="project-overview-solution-label">Solution {index + 1}</span>
-          <div><h3>{heading}</h3><p>{body}</p></div>
+        {copy.map((label, index) => <article className={`project-overview-solution-card project-overview-solution-card--${index + 1}`} key={label}>
+          <span className="project-overview-solution-label">Problem {index + 1}</span>
+          <span className="project-overview-card-divider" aria-hidden="true" />
+          <p>Get multiple offers fast and commit with confidence to the right product experience.</p>
         </article>)}
       </div>
     </div>
   </section>;
 }
 
-function ProjectProcessSection({ project }: { project: Project }) {
+function ProjectProcessSection() {
   const steps = [
-    ["Research & discovery", "Understand the people, goals, and constraints shaping the work."],
-    ["Information architecture", "Organize content and journeys into a clear structure."],
-    ["Visual & interaction design", "Turn the structure into a useful and consistent interface."],
-    ["Delivery & refinement", "Prepare the design for implementation and improve it with feedback."],
+    ["Research and discovery", "Understand sales teams, business goals, and daily decisions."],
+    ["Information architecture", "Organize analytics, orders, and inventory into clear modules."],
+    ["Visual & Interaction Design", "Create a clear dashboard and consistent interaction patterns."],
+    ["Dev Support & Delivery", "Prepare a complete, scalable design system for implementation."],
   ];
 
   return <section className="project-overview-process" aria-labelledby="project-process-title">
@@ -155,15 +149,53 @@ function ProjectProcessSection({ project }: { project: Project }) {
       <header>
         <p className="project-overview-eyebrow"><span aria-hidden="true" />Process</p>
         <h2 id="project-process-title">A user-centered design process</h2>
-        <div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
+        <div><p>We researched user needs and business goals to set the direction and key features for Sellora.</p></div>
       </header>
       <ol className="project-overview-process-steps">
         {steps.map(([heading, body], index) => <li key={heading}>
           <span className="project-overview-process-number">{String(index + 1).padStart(2, "0")}</span>
-          <div><h3>{heading}</h3><p>{body}</p></div>
+          <div><h3>{heading}</h3><p>{body}</p><ul><li>Research and discovery</li><li>Interface design</li><li>UX flows and prototypes</li><li>Design systems</li></ul></div>
         </li>)}
       </ol>
     </div>
+  </section>;
+}
+
+function ResearchSection({ media }: { media: (index: number, paired?: boolean) => ReactNode }) {
+  const findings = [
+    ["Fragmented sales workflows:", "Teams tracked revenue, orders, and inventory in separate places, slowing everyday decisions."],
+    ["Different roles, different needs:", "Sales leaders and account teams needed views tailored to their priorities."],
+    ["Data without clarity:", "Dense tables made performance difficult to scan, compare, and act on."],
+    ["Approvals slowed everything down:", "Manual handoffs created delays, so we clarified status and next actions."],
+  ];
+  return <section className="project-overview-research" aria-labelledby="project-research-title">
+    <div className="project-overview-research-intro">
+      <p className="project-overview-eyebrow"><span aria-hidden="true" />Research</p>
+      <div><h2 id="project-research-title">UX research &amp; design artifacts</h2><p>For Sellora, our process focused on understanding how sales teams actually work. We mapped real workflows, organized a large feature set into clear modules, and designed an interface that keeps complex data easy to scan, act on, and trust.</p></div>
+    </div>
+    <div className="project-overview-research-findings"><ul>{findings.map(([title, body]) => <li key={title}><strong>{title}</strong> {body}</li>)}</ul>{media(6)}</div>
+    <div className="project-overview-research-gallery">{media(7)}<div className="project-overview-image-pair">{media(8, true)}{media(9, true)}</div></div>
+  </section>;
+}
+
+function ProjectFeatureSection({ eyebrow, heading, description, media, startIndex, variant = "" }: { eyebrow: string; heading: string; description: string; media: (index: number, paired?: boolean) => ReactNode; startIndex: number; variant?: string }) {
+  return <section className={`project-overview-feature-story ${variant}`}>
+    <div className="project-overview-feature-story-copy"><p className="project-overview-eyebrow"><span aria-hidden="true" />{eyebrow}</p><div><h2>{heading}</h2><p>{description}</p></div></div>
+    {variant === "project-overview-design-system" ? <div className="project-overview-design-system-media">{media(startIndex)}<div className="project-overview-image-pair">{media(startIndex + 1, true)}{media(startIndex + 2, true)}</div>{media(startIndex + 3)}</div> : media(startIndex)}
+  </section>;
+}
+
+function ProjectOutcomeSection({ media }: { media: (index: number, paired?: boolean) => ReactNode }) {
+  const results = [
+    ["Faster onboarding and activation:", "New teams reached their first useful insight sooner, with fewer steps."],
+    ["Stronger feature engagement:", "Sales teams used analytics and core workflows more consistently."],
+    ["Reduced early drop-off:", "Clear navigation and guided flows improved confidence during first sessions."],
+    ["Higher task completion and confidence:", "Teams completed key actions faster and trusted the data they saw."],
+  ];
+  return <section className="project-overview-outcome" aria-labelledby="project-outcome-title">
+    <div className="project-overview-feature-story-copy"><p className="project-overview-eyebrow"><span aria-hidden="true" />Result and Outcome</p><div><h2 id="project-outcome-title">Real outcomes, not just redesign</h2><p>We brought sales performance, order management, and inventory into one focused experience designed to help teams make better decisions.</p><h3>Key Results:</h3><ul>{results.map(([label, text]) => <li key={label}><strong>{label}</strong> {text}</li>)}</ul></div></div>
+    <div className="project-overview-outcome-images">{media(15, true)}{media(16, true)}</div>
+    <blockquote className="project-overview-project-quote">{media(17)}<div><p className="project-overview-eyebrow"><span aria-hidden="true" />Testimonials</p><p className="project-overview-project-quote-text">“We needed a platform that could simplify complex sales operations without overwhelming our teams. Sellora delivered a clear, scalable product that our people genuinely enjoy using every day.”</p><footer><strong>Sheikh Muhammad Ashik</strong><span>Co-Founder, CoDesign Forge</span></footer></div></blockquote>
   </section>;
 }
 
@@ -178,16 +210,16 @@ function ProjectStoryPanels({ project }: { project: Project }) {
   </figure>;
   return <div className="project-overview-panels">
     {media(0)}
-    <ProjectProblemSection project={project} />
+    <ProjectProblemSection />
     <div className="project-overview-image-pair">{media(1, true)}{media(2, true)}</div>
-    <ProjectSolutionSection project={project} />
-    <div className="project-overview-media-group">{media(3)}<div className="project-overview-image-pair">{media(4, true)}{media(5, true)}</div></div>
-    <ProjectProcessSection project={project} />
-    <section className="project-overview-research" aria-labelledby="project-research-title">
-      <div><p className="project-overview-eyebrow"><span aria-hidden="true" />Research</p><h2 id="project-research-title">Designed around real needs</h2><p>Research helped shape the priorities, content, and experience behind the final product.</p></div>
-      {media(6)}
-    </section>
-    <div className="project-overview-image-pair">{media(7, true)}{media(8, true)}</div>
+    <ProjectSolutionSection />
+    <div className="project-overview-media-group" id="sellora-demo-gallery">{media(3)}<div className="project-overview-image-pair">{media(4, true)}{media(5, true)}</div></div>
+    <ProjectProcessSection />
+    <ResearchSection media={media} />
+    <ProjectFeatureSection eyebrow="Visual Design" heading="Visual identity and brand story" description="A considered visual language makes sales data easier to understand while giving the Sellora product a distinctive, confident presence." media={media} startIndex={10} variant="project-overview-visual-design" />
+    <ProjectFeatureSection eyebrow="Design System" heading="A scalable system for a sales platform" description="Reusable patterns, clear type, and a focused palette create consistency across analytics, order management, and inventory workflows." media={media} startIndex={11} variant="project-overview-design-system" />
+    <ProjectOutcomeSection media={media} />
+    {media(18)}
   </div>;
 }
 
@@ -201,7 +233,7 @@ function RelatedProjects({ current, items }: { current: Project; items: Project[
       <div className="project-overview-related-grid">
         {related.map((project) => <article className="project-overview-related-card" key={project.id}>
           <Link className="project-overview-related-image" href={projectOverviewHref(project)} aria-label={`View ${project.title} project overview`}>
-            {project.image ? <Image src={project.image} alt={project.imageAlt || project.title} fill sizes="(max-width: 760px) 88vw, 42vw" /> : <span aria-hidden="true" />}
+            {(project.image || current.image) ? <Image src={project.image || current.image} alt={project.imageAlt || project.title} fill sizes="(max-width: 760px) 88vw, 42vw" /> : <span aria-hidden="true" />}
           </Link>
           <h3><Link href={projectOverviewHref(project)}>{project.title}</Link></h3>
           <div className="project-overview-related-description" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
