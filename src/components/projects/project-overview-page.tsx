@@ -26,7 +26,6 @@ function DetailHero({ project }: { project: Project }) {
   ] as const;
 
   return <section className="project-overview-hero" aria-labelledby="project-overview-title">
-    <div className="project-overview-hero-glass" aria-hidden="true" />
     <div className="project-overview-hero-bars" aria-hidden="true">
       {Array.from({ length: 15 }, (_, index) => {
         const position = index / 14;
