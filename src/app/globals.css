@@ -1656,11 +1656,11 @@ input {
   .project-overview-research-findings { grid-template-columns:1fr; }
   .project-overview-research-findings .project-overview-panel { height:auto;aspect-ratio:4/3; }
   .project-overview-research-findings .project-overview-placeholder { height:auto;aspect-ratio:4/3; }
-  .project-overview-research-gallery-wrap { width:calc(100% + 32px);gap:12px;margin:0 -16px;padding:40px 16px; }
-  .project-overview-research-gallery { gap:12px; }
-  .project-overview-research-gallery>.project-overview-panel,.project-overview-research-gallery .project-overview-panel,.project-overview-research-gallery .project-overview-image-pair .project-overview-panel { height:auto;aspect-ratio:auto;padding:16px;overflow:hidden;border-radius:16px;background:transparent; }
+  .project-overview-research-gallery-wrap { width:calc(100% + 32px);gap:16px;margin:0 -16px;padding:40px 16px; }
+  .project-overview-research-gallery { gap:16px; }
+  .project-overview-research-gallery>.project-overview-panel,.project-overview-research-gallery .project-overview-panel,.project-overview-research-gallery .project-overview-image-pair .project-overview-panel { height:auto;aspect-ratio:auto;padding:0 16px;overflow:hidden;border-radius:16px;background:transparent; }
   .project-overview-research-gallery>.project-overview-panel .project-overview-placeholder,.project-overview-research-gallery .project-overview-panel .project-overview-placeholder,.project-overview-research-gallery .project-overview-image-pair .project-overview-panel .project-overview-placeholder { width:100%;height:auto;aspect-ratio:4/3;border-radius:16px; }
-  .project-overview-research-gallery>.project-overview-image-pair { width:100%;grid-template-columns:1fr;gap:12px; }
+  .project-overview-research-gallery>.project-overview-image-pair { width:100%;grid-template-columns:1fr;gap:16px; }
   .project-overview-feature-story,.project-overview-outcome,.project-overview-visual-design,.project-overview-design-system { min-height:0;padding:64px 0 0; }
   .project-overview-feature-story>.project-overview-panel { height:auto;margin-top:32px; }
   .project-overview-feature-story>.project-overview-panel .project-overview-placeholder { height:auto;aspect-ratio:4/3; }
