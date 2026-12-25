@@ -1421,9 +1421,9 @@ input {
 .project-overview-action:hover { transform:translateY(-2px); }
 .project-overview-action--primary { background:#f9fafb;color:#0b0b0b; }
 .project-overview-action--secondary { border-color:#ffffff33;background:#ffffff14;color:#fff; }
-.project-overview-action span { font-size:20px;line-height:1; }
+.project-overview-action img { display:block;width:24px;height:24px;flex:none;object-fit:contain; }
 .project-overview-meta { display:grid;height:125px;box-sizing:border-box;grid-template-columns:repeat(4,minmax(0,235px));justify-content:space-between;gap:0;margin:40px 0 0;padding:32px 0; }
-.project-overview-meta>div { min-width:0;padding:0 24px;border-left:1px solid #ffffff3d; }
+.project-overview-meta>div { position:relative;min-width:0;padding:0 24px;border-left:1px solid #ffffff3d; }
 .project-overview-meta>div:first-child { padding-left:0;border-left:0; }
 .project-overview-meta>div:last-child { padding-right:0; }
 .project-overview-meta dt { margin:0 0 8px;color:#fff;font:500 24px/1.2 var(--project-body-font,var(--font-inter-tight)),sans-serif; }

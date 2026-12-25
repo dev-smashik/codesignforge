@@ -43,6 +43,12 @@ const TOOL_BADGES: Record<string, { label: string; bg: string; color: string }> 
   blender: { label: "B", bg: "#ea7600", color: "#fff" },
 };
 
+const TOOL_IMAGES: Record<string, string> = {
+  figma: "/assets/project-overview/tool-figma.svg",
+  figjam: "/assets/project-overview/tool-figjam.svg",
+  illustrator: "/assets/project-overview/tool-illustrator.svg",
+};
+
 /** Badge shown for a tool in the overview hero: admin override, known brand, or initials. */
 export function toolIconFor(name: string, overrides: ProjectToolIcon[] = []): { label: string; bg: string; color: string; image: string } {
   const key = name.trim().toLowerCase();
@@ -56,7 +62,7 @@ export function toolIconFor(name: string, overrides: ProjectToolIcon[] = []): { 
     };
   }
   const known = TOOL_BADGES[key] ?? { label: name.trim().slice(0, 2).toUpperCase() || "?", bg: "#ffffff1f", color: "#fff" };
-  return { ...known, image: "" };
+  return { ...known, image: TOOL_IMAGES[key] ?? "" };
 }
 
 export type OverviewProject = {

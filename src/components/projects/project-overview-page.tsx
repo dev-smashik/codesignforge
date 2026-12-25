@@ -33,8 +33,8 @@ function DetailHero({ project }: { project: Project }) {
         <div className="project-overview-intro">
           <div className="project-overview-lede" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
           <div className="project-overview-actions">
-            {behanceUrl && <a className="project-overview-action project-overview-action--primary" href={behanceUrl} target="_blank" rel="noreferrer">Behance Preview <span aria-hidden="true">↗</span></a>}
-            {liveUrl && <a className="project-overview-action project-overview-action--secondary" href={liveUrl} {...(liveUrl.startsWith("https://") ? { target: "_blank", rel: "noreferrer" } : {})}>Live Preview <span aria-hidden="true">◉</span></a>}
+            {behanceUrl && <a className="project-overview-action project-overview-action--primary" href={behanceUrl} target="_blank" rel="noreferrer">Behance Preview <img src="/assets/project-overview/arrow-right.svg" alt="" aria-hidden="true" /></a>}
+            {liveUrl && <a className="project-overview-action project-overview-action--secondary" href={liveUrl} {...(liveUrl.startsWith("https://") ? { target: "_blank", rel: "noreferrer" } : {})}>Live Preview <img src="/assets/project-overview/eye.svg" alt="" aria-hidden="true" /></a>}
           </div>
         </div>
       </div>
