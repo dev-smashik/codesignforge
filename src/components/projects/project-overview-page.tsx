@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment, type CSSProperties } from "react";
+import { type CSSProperties } from "react";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { ImmersiveMotionCTA } from "@/components/home/immersive-motion-cta";
 import { Accordion as HomeFaqAccordion, TestimonialsSection } from "@/components/home/home-page";
@@ -168,18 +168,26 @@ function ProjectProcessSection({ project }: { project: Project }) {
 }
 
 function ProjectStoryPanels({ project }: { project: Project }) {
-  const blocks = resolveProjectOverview(project.overview).blocks;
-  if (!blocks.length) return null;
+  const overview = resolveProjectOverview(project.overview);
+  const blocks = overview.blocks;
+  const fallback = overview.heroImage || project.image || "/assets/project-overview/feature-preview.png";
+  const imageAt = (index: number) => blocks[index]?.image || fallback;
+  const altAt = (index: number) => blocks[index]?.imageAlt || blocks[index]?.heading || project.title;
+  const media = (index: number, paired = false) => <figure className={`project-overview-panel project-overview-panel--image${paired ? " project-overview-panel--paired" : ""}`} key={`story-image-${index}`}>
+    <Image src={imageAt(index)} alt={altAt(index)} width={1280} height={900} sizes={paired ? "(max-width: 760px) calc(100vw - 32px), min(632px, calc(50vw - 24px))" : "(max-width: 760px) calc(100vw - 32px), min(1280px, calc(100vw - 48px))"} unoptimized={imageAt(index).startsWith("/api/")} />
+  </figure>;
   return <div className="project-overview-panels">
-    {blocks.map((block, index) => {
-      const pairedImage = block.layout === "image" && [1, 2, 4, 5].includes(index);
-      return <Fragment key={block.id}>{index === 1 && <ProjectProblemSection project={project} />}{index === 3 && <ProjectSolutionSection project={project} />}{index === 6 && <ProjectProcessSection project={project} />}<figure className={`project-overview-panel project-overview-panel--${block.layout}${pairedImage ? " project-overview-panel--paired" : ""}`}>
-      {(block.layout === "text-image" || block.layout === "text") && <div className="project-overview-panel-copy">{block.heading && <h2>{block.heading}</h2>}<div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(block.body) }} /></div>}
-      {block.image && <Image src={block.image} alt={block.imageAlt || block.heading || project.title} width={1280} height={900} sizes="(max-width: 760px) calc(100vw - 32px), min(1280px, calc(50vw - 24px))" unoptimized={block.image.startsWith("/api/")} />}
-      {block.layout === "image-text" && <div className="project-overview-panel-copy">{block.heading && <h2>{block.heading}</h2>}<div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(block.body) }} /></div>}
-      {block.layout === "image" && (block.heading || block.body) && <figcaption className="project-overview-panel-copy">{block.heading && <h2>{block.heading}</h2>}{block.body && <div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(block.body) }} />}</figcaption>}
-      </figure></Fragment>;
-    })}
+    {media(0)}
+    <ProjectProblemSection project={project} />
+    <div className="project-overview-image-pair">{media(1, true)}{media(2, true)}</div>
+    <ProjectSolutionSection project={project} />
+    <div className="project-overview-media-group">{media(3)}<div className="project-overview-image-pair">{media(4, true)}{media(5, true)}</div></div>
+    <ProjectProcessSection project={project} />
+    <section className="project-overview-research" aria-labelledby="project-research-title">
+      <div><p className="project-overview-eyebrow"><span aria-hidden="true" />Research</p><h2 id="project-research-title">Designed around real needs</h2><p>Research helped shape the priorities, content, and experience behind the final product.</p></div>
+      {media(6)}
+    </section>
+    <div className="project-overview-image-pair">{media(7, true)}{media(8, true)}</div>
   </div>;
 }
 
