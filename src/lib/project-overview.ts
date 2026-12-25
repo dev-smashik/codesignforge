@@ -71,6 +71,58 @@ export type OverviewProject = {
   overview?: Partial<ProjectOverviewData>;
 };
 
+/** A complete local case-study demo that follows the Project Overview Figma frame. */
+export const selloraDemoProject: OverviewProject = {
+  id: "sellora-dashboard-demo",
+  slug: "sellora-dashboard-demo",
+  title: "Sellora | SaaS Sales Dashboard UI/UX Design",
+  description: "<p>Sellora is a modern SaaS sales dashboard UI concept designed to help businesses track sales performance, manage orders, monitor inventory, and make data-driven decisions from one centralized platform.</p>",
+  category: "UI/UX Design",
+  tags: ["UI/UX Design"],
+  image: "/assets/project-overview/sellora-dashboard.svg",
+  imageAlt: "Sellora sales dashboard product preview",
+  overview: {
+    client: "Sellora",
+    duration: "12 weeks",
+    industry: "SaaS (Software as a Service)",
+    tools: "Figma, FigJam, Illustrator",
+    heroImage: "/assets/project-overview/sellora-dashboard.svg",
+    heroImageAlt: "Sellora SaaS product concept preview",
+    behanceUrl: "https://www.behance.net/codesignforge",
+    liveUrl: "#sellora-demo-gallery",
+    headingFont: "Bricolage Grotesque",
+    bodyFont: "Inter Tight",
+    blocks: [
+      ["sellora-dashboard.svg", "Sellora project overview dashboard"],
+      ["sellora-analytics.svg", "Sellora sales analytics interface"],
+      ["sellora-orders.svg", "Sellora order management interface"],
+      ["sellora-dashboard.svg", "Sellora sales dashboard overview"],
+      ["sellora-orders.svg", "Sellora orders and fulfillment screen"],
+      ["sellora-analytics.svg", "Sellora performance analytics screen"],
+      ["sellora-dashboard.svg", "Sellora sales team research artifact"],
+      ["sellora-analytics.svg", "Sellora analytics design concepts"],
+      ["sellora-orders.svg", "Sellora order management design concepts"],
+      ["sellora-dashboard.svg", "Sellora product design synthesis"],
+      ["sellora-analytics.svg", "Sellora visual design and data display"],
+      ["sellora-dashboard.svg", "Sellora design system overview"],
+      ["sellora-analytics.svg", "Sellora design system analytics screen"],
+      ["sellora-orders.svg", "Sellora design system order screen"],
+      ["sellora-dashboard.svg", "Sellora design system dashboard screen"],
+      ["sellora-analytics.svg", "Sellora outcome analytics"],
+      ["sellora-orders.svg", "Sellora order workflow results"],
+      ["/assets/testimonials/c39de.png", "Sellora project testimonial portrait"],
+      ["thanks.png", "Sellora project closing artwork"],
+    ].map(([asset, imageAlt], index) => ({
+      id: `sellora-demo-${index + 1}`,
+      heading: "",
+      body: "",
+      image: asset.startsWith("/") ? asset : `/assets/project-overview/${asset}`,
+      imageAlt,
+      layout: "image" as const,
+    })),
+  },
+};
+
 export const projectOverviewFontOptions = [
   "Inter Tight", "Inter", "Bricolage Grotesque", "Manrope", "DM Sans", "Space Grotesk",
   "Plus Jakarta Sans", "Outfit", "Poppins", "Roboto", "Lato", "Montserrat", "Source Sans 3",

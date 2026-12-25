@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { defaultSiteContent, normalizeTagList } from "@/lib/site-content";
+import { selloraDemoProject } from "@/lib/project-overview";
 import type { SiteContent } from "@/lib/site-content";
 import { prisma } from "@/lib/prisma";
 
@@ -23,6 +24,12 @@ function normalizePricingFooterLink(content: SiteContent): SiteContent {
 
   return {
     ...content,
+    projectsPage: {
+      ...content.projectsPage,
+      items: content.projectsPage.items.some((project) => project.id === selloraDemoProject.id)
+        ? content.projectsPage.items
+        : [...content.projectsPage.items, selloraDemoProject],
+    },
     // Older saves stored this as an array; the admin edits it as one comma-separated field.
     blogPage: { ...content.blogPage, tags: normalizeTagList(content.blogPage.tags).join(", ") },
     footer: { ...content.footer, groups: normalizeGroups(content.footer.groups) },
