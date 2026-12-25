@@ -222,7 +222,7 @@ function ProjectStoryPanels({ project }: { project: Project }) {
     <ResearchSection media={media} />
     <div className="project-overview-research-gallery-wrap"><div className="project-overview-research-gallery">{media(7)}<div className="project-overview-image-pair">{media(8, true)}{media(9, true)}</div></div></div>
     <ProjectFeatureSection eyebrow="Visual Design" heading="Visual identity and brand story" description="A considered visual language makes sales data easier to understand while giving the Sellora product a distinctive, confident presence." media={media} startIndex={10} variant="project-overview-visual-design" />
-    <ProjectFeatureSection eyebrow="Design System" heading="A scalable system for a sales platform" description="Reusable patterns, clear type, and a focused palette create consistency across analytics, order management, and inventory workflows." media={media} startIndex={11} variant="project-overview-design-system" />
+    <ProjectFeatureSection eyebrow="Design System" heading="A scalable system for an AI developer platform" description="We are a digital product design and engineering partner helping startups, scaleups, and enterprises build meaningful digital experiences through human centered design, modern technology, and AI powered innovation." media={media} startIndex={11} variant="project-overview-design-system" />
     <ProjectOutcomeSection media={media} />
     {media(18)}
   </div>;

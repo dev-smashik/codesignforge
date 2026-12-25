@@ -1532,9 +1532,11 @@ input {
 .project-overview-visual-design>.project-overview-panel { height:1380px;margin-top:100px;padding:0; }
 .project-overview-visual-design>.project-overview-panel img { height:1280px; }
 .project-overview-design-system { min-height:2200px; }
-.project-overview-design-system-media { display:grid;gap:16px;margin-top:auto;padding:0 24px 100px; }
-.project-overview-design-system-media>.project-overview-panel,.project-overview-design-system-media .project-overview-panel { height:580px;padding:0; }
-.project-overview-design-system-media>.project-overview-panel img,.project-overview-design-system-media .project-overview-panel img { height:580px; }
+.project-overview-design-system .project-overview-feature-story-copy h2 { margin-bottom:32px; }
+.project-overview-design-system-media { display:grid;width:min(1280px,calc(100% - 48px));gap:16px;box-sizing:border-box;margin:64px auto 0;padding:0 0 100px; }
+.project-overview-design-system-media>.project-overview-panel,.project-overview-design-system-media .project-overview-panel { height:580px;padding:0;overflow:hidden;border-radius:16px; }
+.project-overview-design-system-media>.project-overview-panel img,.project-overview-design-system-media .project-overview-panel img { height:580px;border-radius:16px;clip-path:inset(0 round 16px);object-fit:cover; }
+.project-overview-design-system-media .project-overview-image-pair .project-overview-panel:nth-child(2) img { object-position:right center; }
 .project-overview-outcome { min-height:1948px;padding-bottom:80px; }
 .project-overview-outcome .project-overview-feature-story-copy { margin-bottom:48px; }
 .project-overview-outcome .project-overview-feature-story-copy h3 { margin:28px 0 12px;color:#404040;font:500 18px/1.5 var(--font-inter-tight),sans-serif; }
@@ -1654,7 +1656,7 @@ input {
   .project-overview-feature-story>.project-overview-panel { height:auto;margin-top:32px; }
   .project-overview-feature-story>.project-overview-panel img { height:auto;aspect-ratio:4/3; }
   .project-overview-visual-design>.project-overview-panel { height:auto;margin-top:32px; }
-  .project-overview-design-system-media { gap:12px;padding:0 16px 64px; }
+  .project-overview-design-system-media { width:100%;gap:12px;margin:32px auto 0;padding:0 16px 64px; }
   .project-overview-design-system-media>.project-overview-panel,.project-overview-design-system-media .project-overview-panel,.project-overview-design-system-media>.project-overview-panel img,.project-overview-design-system-media .project-overview-panel img { height:auto;aspect-ratio:4/3; }
   .project-overview-outcome { padding-bottom:64px; }
   .project-overview-outcome .project-overview-feature-story-copy { margin-bottom:32px; }
