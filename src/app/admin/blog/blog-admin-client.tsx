@@ -1,5 +1,11 @@
 "use client";
 
+import { AdminShell } from "../admin-shell";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
@@ -402,25 +408,9 @@ export function BlogAdminClient() {
   const cardClass = "rounded-2xl border border-border bg-card shadow-sm";
 
   return (
-    <div className="min-h-screen bg-muted/40 text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-3 px-4 md:px-8">
-          <div className="flex items-center gap-3">
-            <div className="grid size-9 place-items-center rounded-lg bg-primary font-bold text-primary-foreground">CF</div>
-            <div>
-              <p className="text-sm font-semibold leading-tight">Blog manager</p>
-              <p className="text-xs text-muted-foreground">Write, publish and organize articles</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <a className="hidden rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent sm:inline-flex" href="/admin">← Content editor</a>
-            <a className="hidden rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent sm:inline-flex" href="/blog" target="_blank" rel="noreferrer">View blog ↗</a>
-            <button type="button" onClick={newPost} className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:opacity-90">+ Add new blog</button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-[1280px] space-y-6 p-4 md:p-8">
+    <AdminShell title="Blog manager" previewHref="/blog">
+      <main className="admin-subpage mx-auto max-w-[1280px] space-y-6">
+        {view !== "editor" && <div className="admin-page-heading"><div><h1 className="admin-title">Blog manager</h1><p className="mt-2 text-sm text-muted-foreground">Write, publish and organize articles.</p></div><Button size="lg" onClick={newPost}><Plus /> Add new blog</Button></div>}
         {message && <p role="status" className="rounded-xl bg-emerald-100 px-4 py-3 text-sm font-medium text-emerald-900">{message}</p>}
         {error && <p role="alert" className="rounded-xl bg-red-100 px-4 py-3 text-sm font-medium text-red-900">{error}</p>}
 
@@ -452,7 +442,7 @@ export function BlogAdminClient() {
 
             <div>
               <label className={labelClass} htmlFor="blog-desc">Description (used in cards &amp; Google results)</label>
-              <textarea id="blog-desc" className={inputClass} rows={3} value={form.description} onChange={set("description")} placeholder="One or two sentences that summarize the article…" />
+              <Textarea id="blog-desc" className={inputClass} rows={3} value={form.description} onChange={set("description")} placeholder="One or two sentences that summarize the article…" />
               <p className={`mt-1 text-right text-xs ${form.description.length > 160 ? "text-amber-600" : "text-muted-foreground"}`}>{form.description.length}/160 characters recommended</p>
             </div>
 
@@ -492,25 +482,25 @@ export function BlogAdminClient() {
             </div>
             <div>
               <label className={labelClass} htmlFor="blog-seo-title">SEO title override</label>
-              <input id="blog-seo-title" className={inputClass} maxLength={120} value={form.seoTitle} onChange={set("seoTitle")} placeholder="Defaults to the article title" />
+              <Input id="blog-seo-title" className={inputClass} maxLength={120} value={form.seoTitle} onChange={set("seoTitle")} placeholder="Defaults to the article title" />
               <p className={`mt-1 text-right text-xs ${form.seoTitle.length > 60 ? "text-amber-600" : "text-muted-foreground"}`}>{form.seoTitle.length}/60 characters recommended</p>
             </div>
             <div>
               <label className={labelClass} htmlFor="blog-meta-description">Meta description override</label>
-              <textarea id="blog-meta-description" className={inputClass} rows={2} maxLength={300} value={form.metaDescription} onChange={set("metaDescription")} placeholder="Defaults to the description above" />
+              <Textarea id="blog-meta-description" className={inputClass} rows={2} maxLength={300} value={form.metaDescription} onChange={set("metaDescription")} placeholder="Defaults to the description above" />
               <p className={`mt-1 text-right text-xs ${form.metaDescription.length > 160 ? "text-amber-600" : "text-muted-foreground"}`}>{form.metaDescription.length}/160 characters recommended</p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-sm font-medium">Primary keyword<input className={inputClass} maxLength={100} value={form.primaryKeyword} onChange={set("primaryKeyword")} placeholder="e.g. UX research methods" /></label>
-              <label className="block text-sm font-medium">Secondary keywords<input className={inputClass} maxLength={300} value={form.secondaryKeywords} onChange={set("secondaryKeywords")} placeholder="Comma separated" /></label>
+              <label className="block text-sm font-medium">Primary keyword<Input className={inputClass} maxLength={100} value={form.primaryKeyword} onChange={set("primaryKeyword")} placeholder="e.g. UX research methods" /></label>
+              <label className="block text-sm font-medium">Secondary keywords<Input className={inputClass} maxLength={300} value={form.secondaryKeywords} onChange={set("secondaryKeywords")} placeholder="Comma separated" /></label>
               <label className="block text-sm font-medium">Search intent
                 <select className={inputClass} value={form.searchIntent} onChange={set("searchIntent")}>
                   <option value="">Not set</option>
                   {SEARCH_INTENTS.map((intent) => <option key={intent} value={intent}>{intent}</option>)}
                 </select>
               </label>
-              <label className="block text-sm font-medium">Reviewer<input className={inputClass} maxLength={120} value={form.reviewer} onChange={set("reviewer")} placeholder="Only if someone actually reviewed it" /></label>
-              <label className="block text-sm font-medium">Last reviewed date<input type="date" className={inputClass} value={form.lastReviewedAt} onChange={set("lastReviewedAt")} /></label>
+              <label className="block text-sm font-medium">Reviewer<Input className={inputClass} maxLength={120} value={form.reviewer} onChange={set("reviewer")} placeholder="Only if someone actually reviewed it" /></label>
+              <label className="block text-sm font-medium">Last reviewed date<Input type="date" className={inputClass} value={form.lastReviewedAt} onChange={set("lastReviewedAt")} /></label>
             </div>
           </section>
 
@@ -544,7 +534,7 @@ export function BlogAdminClient() {
               </div>
               <div>
                 <label className={labelClass} htmlFor="blog-author">Author name</label>
-                <input id="blog-author" className={inputClass} value={form.author} onChange={set("author")} placeholder="e.g. Smashik Hossain" />
+                <Input id="blog-author" className={inputClass} value={form.author} onChange={set("author")} placeholder="e.g. Smashik Hossain" />
                 <p className="mt-1 text-xs text-muted-foreground">Shown as “By …” on the article. Leave empty for Codesign Forge Team.</p>
                 <div className="mt-3 flex items-center gap-3">
                   {form.authorImage ? (
@@ -555,13 +545,13 @@ export function BlogAdminClient() {
                   )}
                   <div className="min-w-0 flex-1">
                     <label className={labelClass} htmlFor="blog-author-image">Author photo (optional, square works best)</label>
-                    <input id="blog-author-image" className={`${inputClass} font-mono text-xs`} value={form.authorImage} onChange={set("authorImage")} placeholder="Upload or paste image URL…" />
+                    <Input id="blog-author-image" className={`${inputClass} font-mono text-xs`} value={form.authorImage} onChange={set("authorImage")} placeholder="Upload or paste image URL…" />
                   </div>
                 </div>
                 <div className="mt-2 flex gap-2">
                   <label className="inline-flex flex-1 cursor-pointer items-center justify-center rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-accent has-[input:disabled]:opacity-60">
                     {coverBusy ? "Uploading…" : "Upload photo"}
-                    <input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={coverBusy} onChange={(e) => { void uploadAuthorImage(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
+                    <Input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={coverBusy} onChange={(e) => { void uploadAuthorImage(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
                   </label>
                   {form.authorImage && (
                     <button type="button" onClick={() => setForm((f) => ({ ...f, authorImage: "" }))} className="rounded-lg border border-destructive/40 px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10">Remove</button>
@@ -576,9 +566,9 @@ export function BlogAdminClient() {
                   {autosaveState === "error" && "Autosave failed - text is still in the editor"}
                 </p>
               )}
-              <button type="submit" className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50" disabled={busy}>
+              <Button type="submit" className="w-full" disabled={busy}>
                 {busy ? "Saving…" : editingId ? "Save changes" : "Create post"}
-              </button>
+              </Button>
               <div className="flex gap-2">
                 {editingId && (
                   <>
@@ -594,7 +584,7 @@ export function BlogAdminClient() {
               <p className="text-sm text-muted-foreground">
                 codesignforge.com/blog/<span className="font-mono text-foreground">{form.slug || "auto-from-title"}</span>
               </p>
-              <input id="blog-slug" className={`${inputClass} font-mono text-xs`} value={form.slug} onChange={set("slug")} placeholder="how-much-does-ui-ux-design-cost" />
+              <Input id="blog-slug" className={`${inputClass} font-mono text-xs`} value={form.slug} onChange={set("slug")} placeholder="how-much-does-ui-ux-design-cost" />
               <p className="text-xs text-muted-foreground">Leave empty to generate from the title.</p>
             </section>
 
@@ -635,11 +625,11 @@ export function BlogAdminClient() {
                 Recommended: <span className="font-semibold text-foreground">1600 × 900 px</span> (16:9, same ratio as cards &amp; hero). Minimum 1200 × 675 px.
                 {coverSize && <> Current image: <span className="font-semibold text-foreground">{coverSize}</span>.</>}
               </p>
-              <input id="blog-cover" className={`${inputClass} font-mono text-xs`} value={form.cover} onChange={set("cover")} placeholder="https://… or /path/to/image.jpg" />
+              <Input id="blog-cover" className={`${inputClass} font-mono text-xs`} value={form.cover} onChange={set("cover")} placeholder="https://… or /path/to/image.jpg" />
               <div className="flex gap-2">
                 <label className="inline-flex flex-1 cursor-pointer items-center justify-center rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-accent has-[input:disabled]:opacity-60">
                   {coverBusy ? "Uploading…" : "Upload image"}
-                  <input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={coverBusy} onChange={(e) => { void uploadCover(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
+                  <Input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={coverBusy} onChange={(e) => { void uploadCover(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
                 </label>
                 {form.cover && (
                   <button type="button" onClick={() => { setCoverSize(""); setForm((f) => ({ ...f, cover: "" })); }} className="rounded-lg border border-destructive/40 px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10">Remove</button>
@@ -658,7 +648,7 @@ export function BlogAdminClient() {
               <h2 className="text-base font-semibold">All posts ({posts.length})</h2>
               <p className="text-xs text-muted-foreground">{posts.filter((p) => p.published).length} published · {posts.filter((p) => !p.published).length} drafts</p>
             </div>
-            <input className={`${inputClass} max-w-xs`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by title, tag or slug…" aria-label="Search posts" />
+            <Input className={`${inputClass} max-w-xs`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by title, tag or slug…" aria-label="Search posts" />
             <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50" onClick={() => setShowAuthors((v) => !v)} aria-expanded={showAuthors}>
               {showAuthors ? "Hide authors" : `Authors (${authors.length})`}
             </button>
@@ -724,10 +714,10 @@ export function BlogAdminClient() {
               {editingAuthorId && <button type="button" onClick={newAuthor} className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:bg-accent">Cancel edit</button>}
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-sm font-medium">Full name *<input className={inputClass} maxLength={120} value={authorForm.name} onChange={(e) => setAuthorForm((f) => ({ ...f, name: e.target.value }))} required /></label>
-              <label className="block text-sm font-medium">URL slug<input className={inputClass} maxLength={120} value={authorForm.slug} onChange={(e) => setAuthorForm((f) => ({ ...f, slug: e.target.value }))} placeholder="auto-from-name" /></label>
-              <label className="block text-sm font-medium">Job title / role<input className={inputClass} maxLength={120} value={authorForm.role} onChange={(e) => setAuthorForm((f) => ({ ...f, role: e.target.value }))} placeholder="e.g. Product Designer" /></label>
-              <label className="block text-sm font-medium">Website<input className={inputClass} maxLength={500} value={authorForm.website} onChange={(e) => setAuthorForm((f) => ({ ...f, website: e.target.value }))} placeholder="https://…" /></label>
+              <label className="block text-sm font-medium">Full name *<Input className={inputClass} maxLength={120} value={authorForm.name} onChange={(e) => setAuthorForm((f) => ({ ...f, name: e.target.value }))} required /></label>
+              <label className="block text-sm font-medium">URL slug<Input className={inputClass} maxLength={120} value={authorForm.slug} onChange={(e) => setAuthorForm((f) => ({ ...f, slug: e.target.value }))} placeholder="auto-from-name" /></label>
+              <label className="block text-sm font-medium">Job title / role<Input className={inputClass} maxLength={120} value={authorForm.role} onChange={(e) => setAuthorForm((f) => ({ ...f, role: e.target.value }))} placeholder="e.g. Product Designer" /></label>
+              <label className="block text-sm font-medium">Website<Input className={inputClass} maxLength={500} value={authorForm.website} onChange={(e) => setAuthorForm((f) => ({ ...f, website: e.target.value }))} placeholder="https://…" /></label>
             </div>
             <label className="block text-sm font-medium">Professional biography<textarea className={inputClass} rows={3} maxLength={2000} value={authorForm.bio} onChange={(e) => setAuthorForm((f) => ({ ...f, bio: e.target.value }))} placeholder="Short, factual bio - no invented credentials." /></label>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -740,7 +730,7 @@ export function BlogAdminClient() {
                     : <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold text-muted-foreground" aria-hidden="true">?</span>}
                   <label className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-accent has-[input:disabled]:opacity-60">
                     {coverBusy ? "Uploading…" : "Upload photo"}
-                    <input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={coverBusy} onChange={(e) => { void uploadAuthorProfileImage(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
+                    <Input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={coverBusy} onChange={(e) => { void uploadAuthorProfileImage(e.currentTarget.files?.[0]); e.currentTarget.value = ""; }} />
                   </label>
                   {authorForm.image && <button type="button" onClick={() => setAuthorForm((f) => ({ ...f, image: "" }))} className="rounded-lg border border-destructive/40 px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10">Remove</button>}
                 </div>
@@ -844,6 +834,6 @@ export function BlogAdminClient() {
         </>
         )}
       </main>
-    </div>
+    </AdminShell>
   );
 }

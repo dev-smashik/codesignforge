@@ -1,5 +1,9 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { AdminShell } from "../admin-shell";
+
 import { useCallback, useEffect, useState } from "react";
 
 type Status = { enabled: boolean; setupPending: boolean; recoveryCodesRemaining: number };
@@ -67,16 +71,9 @@ export function SecurityClient() {
   });
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur md:px-8">
-        <div className="flex items-center gap-3">
-          <div className="grid size-9 place-items-center rounded-lg bg-primary font-bold text-primary-foreground">CF</div>
-          <div><p className="text-sm font-semibold">Security settings</p><p className="text-xs text-muted-foreground">Two-factor authentication for admin sign-in</p></div>
-        </div>
-        <a className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" href="/admin">← Content editor</a>
-      </header>
-
-      <main className="mx-auto max-w-2xl space-y-6 p-4 md:p-8">
+    <AdminShell title="Security" previewHref="/">
+      <main className="admin-subpage mx-auto max-w-2xl space-y-6">
+        <div><h1 className="admin-title">Security</h1><p className="mt-2 text-sm text-muted-foreground">Manage two-factor authentication for admin sign-in.</p></div>
         {error && <p role="alert" className="rounded-md bg-red-100 px-3 py-2 text-sm text-red-900">{error}</p>}
         {message && <p role="status" className="rounded-md bg-green-100 px-3 py-2 text-sm text-green-900">{message}</p>}
 
@@ -92,9 +89,9 @@ export function SecurityClient() {
               After your password, sign-in will require a 6-digit code from an authenticator app (Google Authenticator, Authy, 1Password…). This protects the admin even if the password leaks.
             </p>
             {status.setupPending && <p className="mt-2 text-sm text-amber-700">A setup is in progress but not confirmed. Starting again generates a new secret.</p>}
-            <button disabled={busy} onClick={startSetup} className="mt-4 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60">
+            <Button disabled={busy} onClick={startSetup} className="mt-4">
               {busy ? "Preparing…" : "Enable two-factor authentication"}
-            </button>
+            </Button>
           </section>
         )}
 
@@ -111,7 +108,7 @@ export function SecurityClient() {
               </div>
             </div>
             <div className="mt-5 flex gap-2">
-              <input
+              <Input
                 className="w-44 rounded-md border border-input bg-background px-3 py-2 text-center text-lg tracking-[0.25em] outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 inputMode="text"
                 autoComplete="one-time-code"
@@ -171,6 +168,6 @@ export function SecurityClient() {
           </section>
         )}
       </main>
-    </div>
+    </AdminShell>
   );
 }
