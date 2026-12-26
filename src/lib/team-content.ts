@@ -10,6 +10,7 @@ import { blogPostSchema, blogPostWriteData } from "@/lib/blog-post-admin";
 import { revalidateBlog, slugify } from "@/lib/blog-admin";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
 import type { TeamResource } from "@/lib/team-permissions";
+import { serviceSlug } from "@/lib/service-detail-content";
 
 export type ContentRecord = Record<string, unknown>;
 type Db = Prisma.TransactionClient;
@@ -43,7 +44,22 @@ export async function recordFor(resource: TeamResource, id: string, db: Db = pri
   return (await records(resource, db)).find((item) => item.id === id) ?? null;
 }
 const short = z.string().trim().max(1000);
-const project = z.object({ title: z.string().trim().min(3).max(200), description: z.string().max(200000), category: short, tags: z.array(z.string().max(100)).max(30), image: short, imageAlt: short, slug: z.string().trim().max(120).optional(), overview: z.record(z.string(), z.unknown()).optional() });
+const mediaPath = z.string().max(1000).refine(v => !v || /^(https?:\/\/|\/(?![\/\\]))/i.test(v), "Invalid image URL.");
+const sectionSchema = z.object({
+  id: z.string().max(80), enabled: z.boolean().optional(), heading: short.optional(), body: z.string().max(200000).optional(),
+  attribution: short.optional(),
+  images: z.array(z.object({ src: mediaPath, alt: short }).passthrough()).max(10).optional(),
+  cards: z.array(z.object({ heading: short, body: z.string().max(20000), bullets: z.array(short).max(50) }).passthrough()).max(30).optional(),
+}).passthrough();
+const overviewSchema = z.object({
+  client: short.optional(), duration: short.optional(), industry: short.optional(), year: short.optional(), tools: short.optional(),
+  heroImage: mediaPath.optional(), heroImageAlt: short.optional(), behanceUrl: short.optional(), liveUrl: short.optional(),
+  headingFont: short.optional(), bodyFont: short.optional(),
+  toolIcons: z.array(z.object({ name: short, label: short, bg: short, color: short, image: mediaPath }).passthrough()).max(40).optional(),
+  blocks: z.array(z.object({ id: short.optional(), heading: short.optional(), body: z.string().max(200000).optional(), image: mediaPath.optional(), imageAlt: short.optional(), layout: short.optional() }).passthrough()).max(100).optional(),
+  sections: z.array(sectionSchema).max(20).optional(),
+}).passthrough();
+const project = z.object({ title: z.string().trim().min(3).max(200), description: z.string().max(200000), category: short, tags: z.array(z.string().max(100)).max(30), image: mediaPath, imageAlt: short, slug: z.string().trim().max(120).optional(), overview: overviewSchema.optional() });
 const service = z.object({ title: z.string().trim().min(3).max(200), description: z.string().max(200000), bullets: z.array(z.string().max(300)).max(40), imageSrc: short, imageAlt: short });
 export function validateRecord(resource: TeamResource, value: unknown): ContentRecord {
   if (resource === "blogs") {
@@ -55,8 +71,7 @@ export function validateRecord(resource: TeamResource, value: unknown): ContentR
     if (data.slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(data.slug)) throw new WorkflowError("Use a lowercase, hyphen-separated project slug.");
     if (data.overview) {
       const overview = { ...data.overview };
-      if (Array.isArray(overview.sections)) overview.sections = overview.sections.map((section) => {
-        const s = object(section);
+      if (Array.isArray(overview.sections)) overview.sections = overview.sections.map((s) => {
         return { ...s, body: sanitizeRichTextHtml(String(s.body ?? "")) };
       });
       if (Array.isArray(overview.blocks)) overview.blocks = overview.blocks.map((block) => {
@@ -72,6 +87,7 @@ export function validateRecord(resource: TeamResource, value: unknown): ContentR
     return { ...data, description: sanitizeRichTextHtml(data.description) };
   }
   const data = service.parse(value);
+  if (!serviceSlug(data.title)) throw new WorkflowError("Use a service title that produces a valid URL.");
   return { ...data, description: sanitizeRichTextHtml(data.description) };
 }
 export class WorkflowError extends Error { constructor(message: string, public status = 400) { super(message); } }
@@ -125,12 +141,34 @@ export async function publishRevision(tx: Db, revision: { resource: string; reco
       }
     } else {
       const items = site.servicePage.services.items as ContentRecord[];
+      const homeItems = site.services.items as ContentRecord[];
       const index = items.findIndex((item) => itemId(item) === revision.recordId);
-      if (!next) { if (index >= 0) items.splice(index, 1); }
+      const oldSlug = current ? serviceSlug(String(current.title)) : "";
+      const newSlug = next ? serviceSlug(String(next.title)) : "";
+      const redirects = (site as SiteContent & { serviceRedirects?: Record<string, string> }).serviceRedirects ?? {};
+      if (next && [...items, ...homeItems].some((item) => {
+        const slug = serviceSlug(String(item.title));
+        return slug === newSlug && slug !== oldSlug;
+      })) throw new WorkflowError("A service already uses this URL.", 409);
+      if (!next) {
+        if (index >= 0) items.splice(index, 1);
+        for (let i = homeItems.length - 1; i >= 0; i--) if (serviceSlug(String(homeItems[i].title)) === oldSlug) homeItems.splice(i, 1);
+        for (const key of Object.keys(redirects)) if (redirects[key] === oldSlug || key === oldSlug) delete redirects[key];
+      }
       else {
         const item = { ...(index >= 0 ? items[index] : {}), ...next, id: revision.recordId };
         if (index >= 0) items[index] = item; else items.push(item);
+        const homeIndex = homeItems.findIndex((entry) => serviceSlug(String(entry.title)) === oldSlug);
+        if (homeIndex >= 0) homeItems[homeIndex] = { ...homeItems[homeIndex], ...next };
+        else if (!oldSlug) homeItems.push({ ...next });
+        if (oldSlug && oldSlug !== newSlug) {
+          for (const key of Object.keys(redirects)) if (redirects[key] === oldSlug) redirects[key] = newSlug;
+          redirects[oldSlug] = newSlug;
+          delete redirects[newSlug];
+          if (site.serviceDetails.overrides[oldSlug] && !site.serviceDetails.overrides[newSlug]) site.serviceDetails.overrides[newSlug] = site.serviceDetails.overrides[oldSlug];
+        }
       }
+      (site as SiteContent & { serviceRedirects?: Record<string, string> }).serviceRedirects = redirects;
     }
     await tx.websiteContent.update({ where: { id: "home" }, data: { content: json(site) } });
   }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ServiceDetailsPage } from "@/components/services/service-details-page";
-import { findServiceBySlug, getServiceDetailCopy, serviceSlug } from "@/lib/service-detail-content";
+import { findServiceBySlug, getServiceDetailCopy, serviceSlug, serviceRedirectTarget } from "@/lib/service-detail-content";
 import { getWebsiteContent } from "@/lib/website-content";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
 
@@ -24,7 +24,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function Page({ params }: PageProps) {
   const [{ slug }, content] = await Promise.all([params, getWebsiteContent()]);
   const service = findServiceBySlug(content, slug);
-  if (!service) notFound();
+  if (!service) {
+    const target = serviceRedirectTarget(content, slug);
+    if (target) permanentRedirect(`/services/${target}`);
+    notFound();
+  }
   const serviceJsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",

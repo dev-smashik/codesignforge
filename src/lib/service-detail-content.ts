@@ -26,6 +26,12 @@ export function serviceSlug(title: string) {
   return title.toLowerCase().replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
+export function serviceRedirectTarget(content: SiteContent, slug: string) {
+  const redirects = (content as SiteContent & { serviceRedirects?: Record<string, string> }).serviceRedirects ?? {};
+  const target = redirects[slug];
+  return target && target !== slug && findServiceBySlug(content, target) ? target : null;
+}
+
 const designCopies: Record<string, ServiceDetailCopy> = {
   "ui-ux-product-design": {
     heroTitle: "UI/UX Design That Powers Exceptional Digital Products",
