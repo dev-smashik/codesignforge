@@ -839,7 +839,7 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
         depth: false,
         stencil: false,
         premultipliedAlpha: false,
-        preserveDrawingBuffer: true
+        preserveDrawingBuffer: false
       };
       let gl = null;
       try {
@@ -1020,6 +1020,17 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
 
       let width = 2;
       let height = 2;
+      let viewportDirty = true;
+      const uniformLocations = new Map();
+      function uniformLocation(program, name) {
+        let locations = uniformLocations.get(program);
+        if (!locations) {
+          locations = new Map();
+          uniformLocations.set(program, locations);
+        }
+        if (!locations.has(name)) locations.set(name, gl.getUniformLocation(program, name));
+        return locations.get(name);
+      }
 
       function syncViewport() {
         const rect = stageEl.getBoundingClientRect();
@@ -1062,15 +1073,18 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
         bindQuad(progBlur, fsQuadBuf);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, srcTex);
-        gl.uniform1i(gl.getUniformLocation(progBlur, 'uTex'), 0);
-        gl.uniform2f(gl.getUniformLocation(progBlur, 'uDir'), dx, dy);
-        gl.uniform1f(gl.getUniformLocation(progBlur, 'uBoostBokeh'), boostBokeh ? 0.99999 : 0.0);
+        gl.uniform1i(uniformLocation(progBlur, 'uTex'), 0);
+        gl.uniform2f(uniformLocation(progBlur, 'uDir'), dx, dy);
+        gl.uniform1f(uniformLocation(progBlur, 'uBoostBokeh'), boostBokeh ? 0.99999 : 0.0);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       }
 
       function drawNow() {
         if (destroyed || !gl || !slideRecords.length) return;
-        syncViewport();
+        if (viewportDirty) {
+          syncViewport();
+          viewportDirty = false;
+        }
 
         const aspect = width / height;
         const bgRgb = hexToRgb01(cfg.background);
@@ -1129,13 +1143,13 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
         gl.disable(gl.BLEND);
 
         bindQuad(progBg, fsQuadBuf);
-        gl.uniform3fv(gl.getUniformLocation(progBg, 'uBg'), bgRgb);
-        gl.uniform3fv(gl.getUniformLocation(progBg, 'uLeftAccent'), leftAccent);
-        gl.uniform3fv(gl.getUniformLocation(progBg, 'uCenterAccent'), centerAccent);
-        gl.uniform3fv(gl.getUniformLocation(progBg, 'uRightAccent'), rightAccent);
-        gl.uniform1f(gl.getUniformLocation(progBg, 'uAspect'), aspect);
-        gl.uniform1f(gl.getUniformLocation(progBg, 'uIsLight'), isLight);
-        gl.uniform1f(gl.getUniformLocation(progBg, 'uAmbientGlow'), cfg.ambientGlow);
+        gl.uniform3fv(uniformLocation(progBg, 'uBg'), bgRgb);
+        gl.uniform3fv(uniformLocation(progBg, 'uLeftAccent'), leftAccent);
+        gl.uniform3fv(uniformLocation(progBg, 'uCenterAccent'), centerAccent);
+        gl.uniform3fv(uniformLocation(progBg, 'uRightAccent'), rightAccent);
+        gl.uniform1f(uniformLocation(progBg, 'uAspect'), aspect);
+        gl.uniform1f(uniformLocation(progBg, 'uIsLight'), isLight);
+        gl.uniform1f(uniformLocation(progBg, 'uAmbientGlow'), cfg.ambientGlow);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
 
         gl.enable(gl.BLEND);
@@ -1159,14 +1173,14 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
             shadowQuadH
           );
           const shadowMvp = mat4Mul(proj, shadowModel);
-          gl.uniformMatrix4fv(gl.getUniformLocation(progCard, 'uMVP'), false, shadowMvp);
-          gl.uniform2f(gl.getUniformLocation(progCard, 'uQuadSize'), shadowQuadW, shadowQuadH);
-          gl.uniform2f(gl.getUniformLocation(progCard, 'uCardSize'), pose.w, pose.h);
-          gl.uniform1f(gl.getUniformLocation(progCard, 'uRadius'), cornerRadius);
-          gl.uniform1f(gl.getUniformLocation(progCard, 'uOpacity'), pose.opacity * (isLight > 0.499999 ? 0.17 : 0.480001));
-          gl.uniform1f(gl.getUniformLocation(progCard, 'uIsShadow'), 0.99999);
-          gl.uniform1f(gl.getUniformLocation(progCard, 'uIsRim'), 0.0);
-          gl.uniform1f(gl.getUniformLocation(progCard, 'uShadowSoftness'), idealCardH * 0.0949999);
+          gl.uniformMatrix4fv(uniformLocation(progCard, 'uMVP'), false, shadowMvp);
+          gl.uniform2f(uniformLocation(progCard, 'uQuadSize'), shadowQuadW, shadowQuadH);
+          gl.uniform2f(uniformLocation(progCard, 'uCardSize'), pose.w, pose.h);
+          gl.uniform1f(uniformLocation(progCard, 'uRadius'), cornerRadius);
+          gl.uniform1f(uniformLocation(progCard, 'uOpacity'), pose.opacity * (isLight > 0.499999 ? 0.17 : 0.480001));
+          gl.uniform1f(uniformLocation(progCard, 'uIsShadow'), 0.99999);
+          gl.uniform1f(uniformLocation(progCard, 'uIsRim'), 0.0);
+          gl.uniform1f(uniformLocation(progCard, 'uShadowSoftness'), idealCardH * 0.0949999);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
 
           gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -1175,21 +1189,21 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
 
           gl.activeTexture(gl.TEXTURE0);
           gl.bindTexture(gl.TEXTURE_2D, slide.tex);
-          gl.uniform1i(gl.getUniformLocation(progCard, 'uTex'), 0);
-          gl.uniformMatrix4fv(gl.getUniformLocation(progCard, 'uMVP'), false, mvp);
-          gl.uniform2f(gl.getUniformLocation(progCard, 'uQuadSize'), pose.w, pose.h);
-          gl.uniform2f(gl.getUniformLocation(progCard, 'uCardSize'), pose.w, pose.h);
-          gl.uniform1f(gl.getUniformLocation(progCard, 'uRadius'), cornerRadius);
-          gl.uniform1f(gl.getUniformLocation(progCard, 'uOpacity'), pose.opacity);
-          gl.uniform1f(gl.getUniformLocation(progCard, 'uCardAspect'), cardAspect);
-          gl.uniform1f(gl.getUniformLocation(progCard, 'uTexAspect'), slide.texAspect);
-          gl.uniform1f(gl.getUniformLocation(progCard, 'uFit'), slide.fit);
-          gl.uniform3fv(gl.getUniformLocation(progCard, 'uGround'), slide.groundRgb);
-          gl.uniform3fv(gl.getUniformLocation(progCard, 'uAccent'), slide.accentRgb);
-          gl.uniform1f(gl.getUniformLocation(progCard, 'uTurnGlow'), pose.turnGlow);
-          gl.uniform1f(gl.getUniformLocation(progCard, 'uDim'), pose.dim);
-          gl.uniform1f(gl.getUniformLocation(progCard, 'uIsShadow'), 0.0);
-          gl.uniform1f(gl.getUniformLocation(progCard, 'uIsRim'), 0.0);
+          gl.uniform1i(uniformLocation(progCard, 'uTex'), 0);
+          gl.uniformMatrix4fv(uniformLocation(progCard, 'uMVP'), false, mvp);
+          gl.uniform2f(uniformLocation(progCard, 'uQuadSize'), pose.w, pose.h);
+          gl.uniform2f(uniformLocation(progCard, 'uCardSize'), pose.w, pose.h);
+          gl.uniform1f(uniformLocation(progCard, 'uRadius'), cornerRadius);
+          gl.uniform1f(uniformLocation(progCard, 'uOpacity'), pose.opacity);
+          gl.uniform1f(uniformLocation(progCard, 'uCardAspect'), cardAspect);
+          gl.uniform1f(uniformLocation(progCard, 'uTexAspect'), slide.texAspect);
+          gl.uniform1f(uniformLocation(progCard, 'uFit'), slide.fit);
+          gl.uniform3fv(uniformLocation(progCard, 'uGround'), slide.groundRgb);
+          gl.uniform3fv(uniformLocation(progCard, 'uAccent'), slide.accentRgb);
+          gl.uniform1f(uniformLocation(progCard, 'uTurnGlow'), pose.turnGlow);
+          gl.uniform1f(uniformLocation(progCard, 'uDim'), pose.dim);
+          gl.uniform1f(uniformLocation(progCard, 'uIsShadow'), 0.0);
+          gl.uniform1f(uniformLocation(progCard, 'uIsRim'), 0.0);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
 
           if (Math.abs(pose.rotY) > 0.05 && pose.rimW > 0.000500001) {
@@ -1204,10 +1218,10 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
             const rimRotY = pose.rotY + edgeSign * (Math.PI * 0.499999);
             const rimModel = mat4Model(rimX, pose.y, rimZ - CAMERA_Z, rimRotY, pose.rotX, 0, rimW, rimH);
             const rimMvp = mat4Mul(proj, rimModel);
-            gl.uniformMatrix4fv(gl.getUniformLocation(progCard, 'uMVP'), false, rimMvp);
-            gl.uniform2f(gl.getUniformLocation(progCard, 'uQuadSize'), rimW, rimH);
-            gl.uniform2f(gl.getUniformLocation(progCard, 'uCardSize'), rimW, rimH);
-            gl.uniform1f(gl.getUniformLocation(progCard, 'uIsRim'), 0.99999);
+            gl.uniformMatrix4fv(uniformLocation(progCard, 'uMVP'), false, rimMvp);
+            gl.uniform2f(uniformLocation(progCard, 'uQuadSize'), rimW, rimH);
+            gl.uniform2f(uniformLocation(progCard, 'uCardSize'), rimW, rimH);
+            gl.uniform1f(uniformLocation(progCard, 'uIsRim'), 0.99999);
             gl.drawArrays(gl.TRIANGLES, 0, 6);
           }
         }
@@ -1231,38 +1245,37 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
 
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, fboScene.tex);
-        gl.uniform1i(gl.getUniformLocation(progComp, 'uSharp'), 0);
+        gl.uniform1i(uniformLocation(progComp, 'uSharp'), 0);
 
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, fboBlurMid.tex);
-        gl.uniform1i(gl.getUniformLocation(progComp, 'uBlurMid'), 1);
+        gl.uniform1i(uniformLocation(progComp, 'uBlurMid'), 1);
 
         gl.activeTexture(gl.TEXTURE2);
         gl.bindTexture(gl.TEXTURE_2D, fboBlurWide.tex);
-        gl.uniform1i(gl.getUniformLocation(progComp, 'uBlurWide'), 2);
+        gl.uniform1i(uniformLocation(progComp, 'uBlurWide'), 2);
 
-        gl.uniform3fv(gl.getUniformLocation(progComp, 'uBg'), bgRgb);
-        gl.uniform3fv(gl.getUniformLocation(progComp, 'uLeftAccent'), leftAccent);
-        gl.uniform3fv(gl.getUniformLocation(progComp, 'uCenterAccent'), centerAccent);
-        gl.uniform3fv(gl.getUniformLocation(progComp, 'uRightAccent'), rightAccent);
-        gl.uniform1f(gl.getUniformLocation(progComp, 'uAspect'), aspect);
-        gl.uniform1f(gl.getUniformLocation(progComp, 'uHeroHalfW'), heroProjectedHalfW);
-        gl.uniform1f(gl.getUniformLocation(progComp, 'uStackOuterW'), stackProjectedOuterW);
-        gl.uniform1f(gl.getUniformLocation(progComp, 'uIntensity'), cfg.lateralIntensity * (aspect < 1.55 ? 0.55 : 1));
-        gl.uniform1f(gl.getUniformLocation(progComp, 'uWingReach'), cfg.wingReach);
-        gl.uniform1f(gl.getUniformLocation(progComp, 'uAmbientGlow'), cfg.ambientGlow);
-        gl.uniform1f(gl.getUniformLocation(progComp, 'uMode'), modeIdx);
-        gl.uniform1f(gl.getUniformLocation(progComp, 'uTime'), reducedMotion && !cfg.preview ? 0 : simTime);
-        gl.uniform1f(gl.getUniformLocation(progComp, 'uMotion'), motionNorm);
-        gl.uniform2f(gl.getUniformLocation(progComp, 'uPointer'), smoothPointer[0], smoothPointer[1]);
-        gl.uniform2f(gl.getUniformLocation(progComp, 'uResolution'), width, height);
-        gl.uniform1f(gl.getUniformLocation(progComp, 'uIsLight'), isLight);
+        gl.uniform3fv(uniformLocation(progComp, 'uBg'), bgRgb);
+        gl.uniform3fv(uniformLocation(progComp, 'uLeftAccent'), leftAccent);
+        gl.uniform3fv(uniformLocation(progComp, 'uCenterAccent'), centerAccent);
+        gl.uniform3fv(uniformLocation(progComp, 'uRightAccent'), rightAccent);
+        gl.uniform1f(uniformLocation(progComp, 'uAspect'), aspect);
+        gl.uniform1f(uniformLocation(progComp, 'uHeroHalfW'), heroProjectedHalfW);
+        gl.uniform1f(uniformLocation(progComp, 'uStackOuterW'), stackProjectedOuterW);
+        gl.uniform1f(uniformLocation(progComp, 'uIntensity'), cfg.lateralIntensity * (aspect < 1.55 ? 0.55 : 1));
+        gl.uniform1f(uniformLocation(progComp, 'uWingReach'), cfg.wingReach);
+        gl.uniform1f(uniformLocation(progComp, 'uAmbientGlow'), cfg.ambientGlow);
+        gl.uniform1f(uniformLocation(progComp, 'uMode'), modeIdx);
+        gl.uniform1f(uniformLocation(progComp, 'uTime'), reducedMotion && !cfg.preview ? 0 : simTime);
+        gl.uniform1f(uniformLocation(progComp, 'uMotion'), motionNorm);
+        gl.uniform2f(uniformLocation(progComp, 'uPointer'), smoothPointer[0], smoothPointer[1]);
+        gl.uniform2f(uniformLocation(progComp, 'uResolution'), width, height);
+        gl.uniform1f(uniformLocation(progComp, 'uIsLight'), isLight);
 
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       }
 
       let rafId = 0;
-      let lastDrawNow = 0;
       let stageVisible = true;
       if (typeof IntersectionObserver !== 'undefined') {
         new IntersectionObserver((entries) => { stageVisible = entries[0]?.isIntersecting ?? true; }, { threshold: 0.02 }).observe(stageEl);
@@ -1333,8 +1346,6 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
         }
 
         if (!stageVisible || document.hidden) { rafId = requestAnimationFrame(tick); return; }
-        if (!isDragging && now - lastDrawNow < 40) { rafId = requestAnimationFrame(tick); return; }
-        lastDrawNow = now;
         drawNow();
         rafId = requestAnimationFrame(tick);
       }
@@ -1357,7 +1368,7 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
       }
 
       function onPointerMove(e) {
-        if (cfg.preview) return;
+        if (cfg.preview || (!isDragging && !isHovered)) return;
         const rect = canvas.getBoundingClientRect();
         if (rect.width > 0 && rect.height > 0) {
           pointerNorm[0] = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -1486,7 +1497,9 @@ export default function PrismWingCarousel({ slides: slidesProp } = {}) {
       const resizeObserver =
         typeof ResizeObserver !== 'undefined'
           ? new ResizeObserver(() => {
+              viewportDirty = true;
               syncViewport();
+              viewportDirty = false;
               drawNow();
             })
           : null;
