@@ -92,7 +92,33 @@ export function validateRecord(resource: TeamResource, value: unknown): ContentR
 }
 export class WorkflowError extends Error { constructor(message: string, public status = 400) { super(message); } }
 
-export async function publishRevision(tx: Db, revision: { resource: string; recordId: string; operation: string; baseHash: string; proposed: unknown }) {
+async function promoteAssets(tx: Db, value: ContentRecord, authorId: string, resource: string) {
+  const ids = new Set<string>();
+  const pattern = /\/api\/team\/assets\/([a-f0-9-]{36})/gi;
+  const collect = (v: unknown): void => {
+    if (typeof v === "string") for (const match of v.matchAll(pattern)) ids.add(match[1]);
+    else if (Array.isArray(v)) v.forEach(collect);
+    else if (v && typeof v === "object") Object.values(v).forEach(collect);
+  };
+  collect(value);
+  if (!ids.size) return value;
+  const assets = await tx.teamAsset.findMany({ where: { id: { in: [...ids] }, ownerId: authorId, resource } });
+  if (assets.length !== ids.size) throw new WorkflowError("A draft image is unavailable or belongs to another account.", 409);
+  for (const asset of assets) await tx.imageAsset.upsert({
+    where: { id: asset.id },
+    create: { id: asset.id, fileName: "workspace-image.webp", mimeType: asset.mimeType, data: asset.data },
+    update: {},
+  });
+  const replace = (v: unknown): unknown => {
+    if (typeof v === "string") return v.replace(pattern, "/api/media/images/$1");
+    if (Array.isArray(v)) return v.map(replace);
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, replace(x)]));
+    return v;
+  };
+  return replace(value) as ContentRecord;
+}
+
+export async function publishRevision(tx: Db, revision: { resource: string; recordId: string; operation: string; baseHash: string; proposed: unknown; authorId: string }) {
   const resource = revision.resource as TeamResource;
   // Serialize edits to the shared site document and lock blog rows during approval.
   if (resource !== "blogs") {
@@ -105,14 +131,14 @@ export async function publishRevision(tx: Db, revision: { resource: string; reco
   if (contentHash(current) !== revision.baseHash) throw new WorkflowError("Published content changed. Create a new revision from the latest version.", 409);
   if (revision.operation !== "create" && !current) throw new WorkflowError("Content no longer exists.", 409);
   if (revision.operation === "create" && current) throw new WorkflowError("Content already exists.", 409);
-  const next = revision.operation === "delete" ? null : validateRecord(resource, revision.proposed);
+  const next = revision.operation === "delete" ? null : await promoteAssets(tx, validateRecord(resource, revision.proposed), revision.authorId, resource);
   if (resource === "blogs") {
     if (!next) {
       await tx.blogPost.update({ where: { id: revision.recordId }, data: { deletedAt: new Date(), draftExpiresAt: null } });
       await tx.deletedBlogSlug.upsert({ where: { slug: String(current!.slug) }, create: { slug: String(current!.slug) }, update: {} });
     } else {
       const parsed = blogPostSchema.parse(next);
-      const write = await blogPostWriteData(parsed, String(next.slug), { draftExpiresAt: null });
+      const write = await blogPostWriteData(parsed, String(next.slug), { draftExpiresAt: null }, tx);
       if ("error" in write) throw new WorkflowError(write.error ?? "Invalid blog author.");
       if (current) await tx.blogPost.update({ where: { id: revision.recordId }, data: { ...write.data, deletedAt: null } });
       else {

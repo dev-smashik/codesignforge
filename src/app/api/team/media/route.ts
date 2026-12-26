@@ -22,8 +22,14 @@ export async function POST(request: Request) {
     if (!["jpeg", "png", "webp"].includes(meta.format ?? "")) return fail("Use JPEG, PNG or WebP.", 400);
     const data = await image.rotate().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true }).webp({ quality: 85 }).toBuffer();
     const id = randomUUID();
-    await prisma.imageAsset.create({ data: { id, fileName: "workspace-image.webp", mimeType: "image/webp", data } });
+    await prisma.teamAsset.create({ data: { id, ownerId: actor.id, resource, mimeType: "image/webp", data } });
+    // Only discard old uploads that no saved revision references.
+    await prisma.$executeRaw`DELETE FROM "team_assets" AS a
+      WHERE a."createdAt" < CURRENT_TIMESTAMP - INTERVAL '30 days'
+      AND NOT EXISTS (SELECT 1 FROM "team_revisions" r
+        WHERE position('/api/team/assets/' || a.id in r.proposed::text) > 0
+           OR position('/api/team/assets/' || a.id in r."before"::text) > 0)`.catch(() => {});
     await teamAudit(actor.id, "media.uploaded", id);
-    return NextResponse.json({ url: "/api/media/images/" + id });
+    return NextResponse.json({ url: "/api/team/assets/" + id });
   } catch { return fail("Could not process the image.", 400); }
 }

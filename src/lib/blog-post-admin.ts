@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@/generated/prisma/client";
 
 /** Shared server-side validation for creating and updating blog posts. */
 export const blogPostSchema = z.object({
@@ -25,7 +26,7 @@ export const blogPostSchema = z.object({
 export type BlogPostAdminInput = z.infer<typeof blogPostSchema>;
 
 /** Validates the author relation and review date, then shapes the Prisma write. */
-export async function blogPostWriteData(input: BlogPostAdminInput, slug: string, extra: { draftExpiresAt: Date | null }) {
+export async function blogPostWriteData(input: BlogPostAdminInput, slug: string, extra: { draftExpiresAt: Date | null }, db: Prisma.TransactionClient = prisma) {
   const { authorId, lastReviewedAt, ...rest } = input;
   let reviewedAt: Date | null = null;
   if (lastReviewedAt) {
@@ -34,7 +35,7 @@ export async function blogPostWriteData(input: BlogPostAdminInput, slug: string,
     reviewedAt = parsed;
   }
   if (authorId) {
-    const author = await prisma.author.findUnique({ where: { id: authorId }, select: { id: true } });
+    const author = await db.author.findUnique({ where: { id: authorId }, select: { id: true } });
     if (!author) return { error: "Author profile not found." as const };
   }
   return {
