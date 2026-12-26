@@ -5,6 +5,9 @@ import { isAdminSessionValid } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { getWebsiteContent } from "@/lib/website-content";
+import { ownerContentAudit } from "@/lib/owner-content-audit";
+import { readLimitedText } from "@/lib/request-limits";
+import { hasProjectUrlCollision } from "@/lib/project-urls";
 
 const contentSchema = z.record(z.string(), z.unknown());
 
@@ -22,8 +25,8 @@ export async function PUT(request: Request) {
   if (!(await isAdminSessionValid())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const expected = request.headers.get("if-match");
   if (!expected) return NextResponse.json({ error: "Reload the editor before saving." }, { status: 428 });
-  const raw = await request.text();
-  if (raw.length > 1_000_000) return NextResponse.json({ error: "Content exceeds the 1 MB limit." }, { status: 413 });
+  const raw = await readLimitedText(request, 1_000_000).catch(() => null);
+  if (raw === null) return NextResponse.json({ error: "Content exceeds the 1 MB limit." }, { status: 413 });
   let json: unknown;
   try { json = JSON.parse(raw); } catch { return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 }); }
   const parsed = contentSchema.safeParse(json);
@@ -31,6 +34,10 @@ export async function PUT(request: Request) {
   if (parsed.data.brandColors !== undefined) {
     const colors = z.object({ primary: z.string().regex(/^#[\da-f]{6}$/i) }).safeParse(parsed.data.brandColors);
     if (!colors.success) return NextResponse.json({ error: "Enter a valid six-digit primary color." }, { status: 400 });
+  }
+  const projectsPage = parsed.data.projectsPage as { items?: unknown } | undefined;
+  if (projectsPage && hasProjectUrlCollision(projectsPage.items)) {
+    return NextResponse.json({ error: "Project IDs and URL slugs must be unique." }, { status: 409 });
   }
   if (parsed.data.bookingUrl !== undefined) {
     if (typeof parsed.data.bookingUrl !== "string") return NextResponse.json({ error: "Booking URL must be a string." }, { status: 400 });
@@ -55,9 +62,11 @@ export async function PUT(request: Request) {
       await tx.$queryRaw`SELECT id FROM "website_content" WHERE id = 'home' FOR UPDATE`;
       const current = await tx.websiteContent.findUnique({ where: { id: "home" } });
       if ((current?.updatedAt.toISOString() ?? "none") !== expected) return null;
-      return current
-        ? tx.websiteContent.update({ where: { id: "home" }, data: { content: parsed.data as Prisma.InputJsonValue } })
-        : tx.websiteContent.create({ data: { id: "home", content: parsed.data as Prisma.InputJsonValue } });
+      const updated = current
+        ? await tx.websiteContent.update({ where: { id: "home" }, data: { content: parsed.data as Prisma.InputJsonValue } })
+        : await tx.websiteContent.create({ data: { id: "home", content: parsed.data as Prisma.InputJsonValue } });
+      await ownerContentAudit(tx, "site.updated", "home", current?.content ?? null, updated.content);
+      return updated;
     });
     if (!row) return NextResponse.json({ error: "Content changed since this editor opened. Copy your edits and reload before saving." }, { status: 409 });
     revalidateTag("site-brand-primary", { expire: 0 });

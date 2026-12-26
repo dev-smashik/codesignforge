@@ -8,7 +8,7 @@ import { defaultProjectOverview, projectOverviewFontOptions, toolIconFor, type P
 import { getServiceDetailCopy, serviceSlug, type ServiceDetailCopy, type ServiceRecord } from "@/lib/service-detail-content";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { ProjectSectionsEditor } from "@/components/admin/project-sections-editor";
-import { resolveProjectSections } from "@/lib/project-sections";
+import { createBlankProjectOverview } from "@/lib/project-sections";
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 type EditorSection = { id: string; label: string; path: string[]; group: string; allowImageUpload?: boolean };
@@ -585,7 +585,7 @@ function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: J
       tags: ["UI/UX Design"],
       image: "",
       imageAlt: "New project preview",
-      overview: { client: "", duration: "", industry: "", tools: "", toolIcons: [], heroImage: "", heroImageAlt: "", behanceUrl: "", headingFont: "Inter Tight", bodyFont: "Inter Tight", blocks: [], sections: resolveProjectSections(undefined) as unknown as JsonValue },
+      overview: createBlankProjectOverview() as unknown as JsonValue,
     }]);
   };
   const moveProject = (index: number, delta: number) => {

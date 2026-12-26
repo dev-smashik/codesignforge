@@ -6,6 +6,8 @@ import { BLOG_TRASH_RETENTION_DAYS, purgeExpiredBlogPosts, purgeExpiredDrafts, s
 import { getWebsiteContent } from "@/lib/website-content";
 import { normalizeTagList } from "@/lib/site-content";
 import { blogPostSchema, blogPostWriteData } from "@/lib/blog-post-admin";
+import { ownerContentAudit } from "@/lib/owner-content-audit";
+import { readLimitedText } from "@/lib/request-limits";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +32,8 @@ export async function GET() {
 
 export async function POST(request: Request) {
   if (!(await isAdminSessionValid())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const raw = await request.text();
-  if (raw.length > 1_000_000) return NextResponse.json({ error: "Post exceeds the 1 MB limit." }, { status: 413 });
+  const raw = await readLimitedText(request, 1_000_000).catch(() => null);
+  if (raw === null) return NextResponse.json({ error: "Post exceeds the 1 MB limit." }, { status: 413 });
   let json: unknown;
   try { json = JSON.parse(raw); } catch { return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 }); }
   const parsed = blogPostSchema.safeParse(json);
@@ -41,9 +43,12 @@ export async function POST(request: Request) {
   if (existing) return NextResponse.json({ error: `A post with slug "${slug}" already exists.` }, { status: 409 });
   const write = await blogPostWriteData(parsed.data, slug, { draftExpiresAt: null });
   if ("error" in write) return NextResponse.json({ error: write.error }, { status: 400 });
-  const post = await prisma.blogPost.create({ data: write.data });
-  // Creating a post with a previously deleted slug revives it intentionally.
-  await prisma.deletedBlogSlug.deleteMany({ where: { slug } });
+  const post = await prisma.$transaction(async tx => {
+    const created = await tx.blogPost.create({ data: write.data });
+    await tx.deletedBlogSlug.deleteMany({ where: { slug } });
+    await ownerContentAudit(tx, "blog.created", created.id, null, created);
+    return created;
+  });
   revalidateBlog(slug);
   await auditLog(`[admin] blog post created: ${slug}`);
   return NextResponse.json({ post }, { status: 201 });
