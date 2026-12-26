@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { WorkspaceAuth } from "./auth";
 import { TeamManager } from "./team-manager";
 import { ContentEditor } from "./content-editor";
@@ -14,12 +14,18 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
   const [notice, setNotice] = useState("");
   const [tab, setTab] = useState("overview");
   const [editor, setEditor] = useState<Editor | null>(null);
+  const page = useRef({ view: "history", cursor: "", search: "" });
+  const requestId = useRef(0);
+  const [search, setSearch] = useState("");
   const notify = useCallback((s: string) => setNotice(s), []);
   const load = useCallback(async () => {
-    const response = await fetch("/api/team/workspace", { cache: "no-store" });
+    const id = ++requestId.current;
+    const response = await fetch("/api/team/workspace?" + new URLSearchParams(page.current), { cache: "no-store" });
+    if (id !== requestId.current) return;
     if (response.status === 401) { setData(null); setError(""); return; }
     if (!response.ok) throw new Error("Workspace could not be loaded. Check database configuration.");
-    setData(await response.json()); setError("");
+    const result = await response.json();
+    if (id === requestId.current) { setData(result); setError(""); }
   }, []);
   useEffect(() => { load().catch(e => setError(e.message)).finally(() => setLoading(false)); }, [load]);
   const refresh = useCallback(async () => { await load(); }, [load]);
@@ -45,14 +51,27 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
   if (loading) return <main className="tw"><p>Loading workspace…</p></main>;
   if (error) return <main className="tw"><div className="tw-card"><h1>Workspace unavailable</h1><p role="alert">{error}</p><button onClick={() => { setLoading(true); load().catch(e => setError(e.message)).finally(() => setLoading(false)); }}>Retry</button></div></main>;
   if (!data || linkMode) return <main className="tw"><WorkspaceAuth mode={linkMode} token={token} onLogin={() => { setLinkMode(undefined); setLoading(true); load().catch(e => setError(e.message)).finally(() => setLoading(false)); }} /></main>;
-  const reviewCount = data.revisions.filter(r => r.status === "pending" && allowed(r.resource + ".approve") && (data.actor.owner || r.authorId !== data.actor.id)).length;
+  const reviewCount = data.reviewCount;
   const tabs = ["overview", ...resources.filter(r => allowed(r + ".read") || allowed(r + ".create")), "reviews", "history", ...(data.actor.owner ? ["team"] : []), "profile", ...(data.actor.owner ? ["activity"] : [])];
   const open = (resource: Resource, record?: RecordData, revision?: Revision) => setEditor({ resource, record, revision, key: crypto.randomUUID() });
-  const go = (t: string) => { setTab(t); setEditor(null); setNotice(""); };
+  const go = (t: string) => {
+    setTab(t); setEditor(null); setNotice(""); setSearch("");
+    page.current = { view: t === "reviews" || t === "activity" ? t : "history", cursor: "", search: "" };
+    void load().catch(e => notify(e.message));
+  };
+  const changePage = (cursor: string, query = page.current.search) => {
+    page.current = { ...page.current, cursor, search: query };
+    void load().catch(e => notify(e.message));
+  };
   return <main className="tw"><header className="tw-header"><div><div className="tw-eyebrow">Codesign Forge</div><h1>Team workspace</h1></div>
-    <div className="tw-actions"><span>{data.member?.name || data.actor.name}</span>{data.actor.owner && <a className="tw-secondary" href="/admin">Main admin</a>}<button className="tw-secondary" onClick={logout}>{data.actor.owner ? "Admin home" : "Sign out"}</button></div></header>
+    <div className="tw-actions"><span>{data.member?.name || data.actor.name}</span>{data.actor.owner && <><a className="tw-secondary" href="/admin">Main admin</a><button className="tw-secondary" onClick={async () => {
+      if (!window.confirm("Sign out of the main admin to switch accounts?")) return;
+      try { await api("auth", { action: "switch" }); setData(null); setTab("overview"); setEditor(null); }
+      catch (e) { notify(e instanceof Error ? e.message : "Could not switch accounts."); }
+    }}>Switch account</button></>}<button className="tw-secondary" onClick={logout}>{data.actor.owner ? "Admin home" : "Sign out"}</button></div></header>
     <div className="tw-layout"><nav className="tw-nav" aria-label="Workspace sections">{tabs.map(t => <button key={t} className={tab === t ? "tw-active" : ""} onClick={() => go(t)}>{titleCase(t)}{t === "reviews" && reviewCount > 0 ? " (" + reviewCount + ")" : ""}</button>)}</nav>
     <div className="tw-main">
+      {data.actor.needsAuthenticator && tab !== "profile" && <div className="tw-notice"><span>Enable an authenticator to use your approval permissions.</span><button className="tw-secondary" onClick={() => go("profile")}>Set up</button></div>}
       {notice && <div className="tw-notice" role="status"><span>{notice}</span><button className="tw-link" onClick={() => setNotice("")}>Dismiss</button></div>}
       {editor ? <ContentEditor key={editor.key} resource={editor.resource} record={editor.record} revision={editor.revision} canSubmit={allowed(editor.resource + ".submit")} onClose={() => setEditor(null)} onSaved={refresh} notify={notify} /> :
       <>
@@ -70,6 +89,7 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
         {data.revisions.filter(r => r.status === "pending" && allowed(r.resource + ".approve") && (data.actor.owner || r.authorId !== data.actor.id)).map(r => <ReviewCard key={r.id} revision={r} data={data} action={action} />)}
         {!reviewCount && <p>No changes await your approval.</p>}</section>}
       {tab === "history" && <section className="tw-card"><h2>Revision history</h2><p>Published changes, drafts and review feedback.</p>
+        <form className="tw-inline" onSubmit={e => { e.preventDefault(); changePage("", search); }}><label>Search titles<input value={search} maxLength={100} onChange={e => setSearch(e.target.value)} /></label><button>Search</button></form>
         {data.revisions.map(r => <div key={r.id} className="tw-history-item"><RevisionList list={[r]} data={data} />
           <div className="tw-actions">
           {r.authorId === data.actor.id && ["draft", "changes_requested"].includes(r.status) && allowed(r.resource + "." + r.operation) && <>
@@ -83,6 +103,10 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
       {tab === "profile" && <Profile data={data} refresh={refresh} notify={notify} />}
       {tab === "activity" && <section className="tw-card"><h2>Activity log</h2>{data.audit.map(a => <div className="tw-row" key={a.id}><div><strong>{a.action}</strong><small>{data.names[a.actorId] || a.actorId} · {a.subject}</small></div><small>{dateLabel(a.createdAt)}</small></div>)}</section>}
       </>}
+      {["history", "reviews", "activity"].includes(tab) && <div className="tw-actions tw-pagination">
+        {page.current.cursor && <button className="tw-secondary" onClick={() => changePage("")}>First page</button>}
+        {data.nextCursor && <button className="tw-secondary" onClick={() => changePage(data.nextCursor!)}>Next page</button>}
+      </div>}
     </div></div>
   </main>;
 }
@@ -93,8 +117,20 @@ function RevisionList({ list, data }: { list: Revision[]; data: WorkspaceData })
 }
 function ReviewCard({ revision: r, data, action }: { revision: Revision; data: WorkspaceData; action: (body: unknown, message: string) => Promise<void> }) {
   const [note, setNote] = useState("");
+  const flatten = (value: unknown, path = "", out: Record<string, unknown> = {}) => {
+    if (Array.isArray(value)) value.forEach((v, i) => flatten(v, path + "[" + i + "]", out));
+    else if (value && typeof value === "object") Object.entries(value).forEach(([k, v]) => flatten(v, path ? path + "." + k : k, out));
+    else out[path] = value;
+    return out;
+  };
+  const before = flatten(r.before), after = flatten(r.proposed);
+  const changed = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(k => JSON.stringify(before[k]) !== JSON.stringify(after[k]));
+  const value = (v: unknown) => typeof v === "string" ? v : v === undefined ? "—" : JSON.stringify(v);
   return <article className="tw-review"><RevisionList list={[r]} data={data} />
-    <details><summary>Compare versions</summary><div className="tw-compare"><div><h3>Published before</h3><pre>{JSON.stringify(r.before, null, 2)}</pre></div><div><h3>Proposed</h3><pre>{JSON.stringify(r.proposed, null, 2)}</pre></div></div></details>
+    <details><summary>Compare changed fields ({changed.length})</summary>{changed.map(k => <div className="tw-diff" key={k}><strong>{k}</strong><div className="tw-compare">
+      <div><small>Published before</small><pre>{value(before[k])}</pre></div><div><small>Proposed</small><pre>{value(after[k])}</pre>
+      {typeof after[k] === "string" && /^\/(?:api\/(?:media\/images|team\/assets)\/|assets\/)/.test(after[k] as string) && <img className="tw-preview" src={after[k] as string} alt="Proposed image" />}</div>
+    </div></div>)}</details>
     <label>Review note<textarea value={note} maxLength={2000} onChange={e => setNote(e.target.value)} placeholder="Required when requesting changes" /></label>
     <div className="tw-actions"><button onClick={() => void action({ action: "review", id: r.id, decision: "approve", note }, "Changes published.")}>Approve & publish</button>
     <button className="tw-secondary" disabled={!note.trim()} onClick={() => void action({ action: "review", id: r.id, decision: "changes", note }, "Changes requested.")}>Request changes</button></div>
@@ -116,8 +152,37 @@ function Profile({ data, refresh, notify }: { data: WorkspaceData; refresh: () =
       <label>Name<input required maxLength={100} value={name} onChange={e => setName(e.target.value)} /></label>
       <label>Job title<input maxLength={100} value={jobTitle} onChange={e => setTitle(e.target.value)} /></label>
       <label>Bio<textarea maxLength={1000} value={bio} onChange={e => setBio(e.target.value)} /></label><button>Save profile</button></form></section>
+    {!data.actor.owner && <Authenticator enabled={Boolean(data.member?.totpEnabled)} refresh={refresh} notify={notify} />}
     {!data.actor.owner && <section className="tw-card"><h2>Change password</h2><form className="tw-form" onSubmit={e => { e.preventDefault(); void run(async () => { await api("auth", { action: "password", currentPassword, password }); setCurrent(""); setPassword(""); }, "Password changed."); }}>
       <label>Current password<input type="password" autoComplete="current-password" required value={currentPassword} onChange={e => setCurrent(e.target.value)} /></label>
       <label>New password<input type="password" autoComplete="new-password" minLength={12} maxLength={128} required value={password} onChange={e => setPassword(e.target.value)} /></label><button>Update password</button></form></section>}
   </div>;
+}
+
+function Authenticator({ enabled, refresh, notify }: { enabled: boolean; refresh: () => Promise<void>; notify: (s: string) => void }) {
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [setup, setSetup] = useState<{ secret: string; uri: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function submit(e: React.FormEvent) {
+    e.preventDefault(); setBusy(true);
+    try {
+      if (!setup) setSetup(await api("totp", { action: "setup", password }));
+      else {
+        await api("totp", { action: "confirm", password, code });
+        setSetup(null); setPassword(""); setCode(""); await refresh(); notify("Authenticator enabled.");
+      }
+    } catch (err) { notify(err instanceof Error ? err.message : "Authenticator setup failed."); }
+    finally { setBusy(false); }
+  }
+  return <section className="tw-card"><h2>Authenticator</h2>
+    <p>{enabled ? "Two-factor authentication is enabled." : "Enable an authenticator to approve changes securely."}</p>
+    {!enabled && <form className="tw-form" onSubmit={submit}>
+      <label>Current password<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></label>
+      {setup && <><p>Enter this secret in your authenticator or <a href={setup.uri}>open authenticator</a>.</p><code>{setup.secret}</code>
+        <label>Six-digit code<input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e => setCode(e.target.value)} /></label></>}
+      <button disabled={busy}>{setup ? "Confirm authenticator" : "Set up authenticator"}</button>
+      {setup && <button type="button" className="tw-secondary" onClick={() => { setSetup(null); setCode(""); }}>Cancel</button>}
+    </form>}
+  </section>;
 }

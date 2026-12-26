@@ -37,7 +37,13 @@ export function TeamManager({ notify }: { notify: (s: string) => void }) {
       <div className="tw-stack">{data.roles.map(r => <div className="tw-row" key={r.id}><div><strong>{r.name}</strong><small>{r.permissions.length} permissions</small></div><button className="tw-secondary" onClick={() => setEditing({ ...r, permissions: [...r.permissions] })}>Edit role</button></div>)}</div>
       {editing && <form className="tw-form tw-role-form" onSubmit={async e => { e.preventDefault(); if (await act({ action: "role", ...editing, id: editing.id || undefined }, "Role saved.")) setEditing(null); }}>
         <label>Role name<input required minLength={2} maxLength={60} value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} /></label>
-        <div className="tw-permissions">{["projects", "blogs", "services"].map(r => <fieldset key={r}><legend>{titleCase(r)}</legend>{data.permissions.filter(p => p.startsWith(r + ".")).map(p => <label className="tw-check" key={p}><input type="checkbox" checked={editing.permissions.includes(p)} onChange={e => setEditing({ ...editing, permissions: e.target.checked ? [...editing.permissions, p] : editing.permissions.filter(x => x !== p) })} />{titleCase(p.split(".")[1])}</label>)}</fieldset>)}</div>
+        <div className="tw-permissions">{["projects", "blogs", "services"].map(r => <fieldset key={r}><legend>{titleCase(r)}</legend>{data.permissions.filter(p => p.startsWith(r + ".")).map(p => <label className="tw-check" key={p}><input type="checkbox" checked={editing.permissions.includes(p)} onChange={e => {
+          const next = new Set(editing.permissions);
+          if (e.target.checked) { next.add(p); next.add(r + ".read"); }
+          else if (p === r + ".read") { for (const permission of next) if (permission.startsWith(r + ".")) next.delete(permission); }
+          else next.delete(p);
+          setEditing({ ...editing, permissions: [...next] });
+        }} />{titleCase(p.split(".")[1])}</label>)}</fieldset>)}</div>
         <div className="tw-actions"><button disabled={busy}>Save role</button><button type="button" className="tw-secondary" onClick={() => setEditing(null)}>Cancel</button>
           {editing.id && !editing.id.startsWith("role-") && <button type="button" className="tw-danger" disabled={busy} onClick={async () => { if (await act({ action: "deleteRole", id: editing.id }, "Role deleted.")) setEditing(null); }}>Delete role</button>}
         </div>
@@ -53,7 +59,8 @@ function MemberRow({ member: m, roles, busy, act }: { member: Member; roles: Rol
       <button disabled={busy} className="tw-secondary" onClick={() => act({ action: "member", id: m.id, roleId, status: m.status }, "Member updated.")}>Save role</button>
       {m.status === "invited" ? <button disabled={busy} className="tw-secondary" onClick={() => act({ action: "invite", email: m.email, roleId }, "Invitation resent.")}>Resend invite</button> : <>
         <button disabled={busy} className="tw-secondary" onClick={() => act({ action: "member", id: m.id, roleId, status: m.status === "active" ? "suspended" : "active" }, "Account status updated.")}>{m.status === "active" ? "Suspend" : "Reactivate"}</button>
-        {m.status === "active" && <><button disabled={busy} className="tw-secondary" onClick={() => act({ action: "reset", id: m.id }, "Reset link sent.")}>Send reset link</button><button disabled={busy} className="tw-secondary" onClick={() => act({ action: "revoke", id: m.id }, "Sessions revoked.")}>Revoke sessions</button></>}
+        {m.status === "active" && <><button disabled={busy} className="tw-secondary" onClick={() => act({ action: "reset", id: m.id }, "Reset link sent.")}>Send reset link</button><button disabled={busy} className="tw-secondary" onClick={() => act({ action: "revoke", id: m.id }, "Sessions revoked.")}>Revoke sessions</button>
+          {m.totpEnabled && <button disabled={busy} className="tw-secondary" onClick={() => { if (window.confirm("Reset this member's authenticator and revoke their sessions?")) void act({ action: "resetTotp", id: m.id }, "Authenticator reset."); }}>Reset authenticator</button>}</>}
       </>}
     </div>
   </div>;
