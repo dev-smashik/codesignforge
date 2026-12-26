@@ -5,6 +5,8 @@ import type { SiteContent } from "@/lib/site-content";
 import { defaultProjectOverview, projectOverviewFontOptions, toolIconFor, type ProjectToolIcon } from "@/lib/project-overview";
 import { getServiceDetailCopy, serviceSlug, type ServiceDetailCopy, type ServiceRecord } from "@/lib/service-detail-content";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
+import { ProjectSectionsEditor } from "@/components/admin/project-sections-editor";
+import { resolveProjectSections } from "@/lib/project-sections";
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 type EditorSection = { id: string; label: string; path: string[]; group: string; allowImageUpload?: boolean };
@@ -185,7 +187,7 @@ function imageDimensionGuidance(path: (string | number)[]): string {
   if (value.includes("testimonials") || value.includes("reviews")) return "Recommended upload: 512 px wide × 512 px high (square portrait/avatar).";
   if (value.includes("aboutpage") && value.includes("hero")) return "Recommended upload: 2,560 px wide × 1,200 px high (landscape). Mobile uses a centered crop.";
   if (value.includes("aboutpage.who") || value.includes("aboutpage.story")) return "Recommended upload: 1,600 px wide × 1,400 px high. The page crops it to the section’s image frame.";
-  if (value.includes("heroimage")) return "Recommended upload: 2,560 px wide × 1,760 px high for the project overview cover.";
+  if (value.includes("heroimage")) return "Recommended upload: 2,560 × 1,160 px for the project overview cover. Mobile uses a centered 4:3 crop.";
   if (value.includes("blocks") && value.includes("image")) return "Recommended upload: 2,560 px wide × 1,800 px high for a project story image.";
   if (value.includes("portfolio") && value.includes("slides")) return "Recommended upload: 1,200 px wide × 1,500 px high (portrait 4:5, matching the carousel card ratio 0.8). Square images also work — the carousel crops the center to portrait, so keep the subject centered.";
   if (value.includes("projects") || value.includes("project.image")) return "Recommended upload: 1,264 px wide × 624 px high (about 2:1) for project listing cards.";
@@ -493,14 +495,6 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
       toolIcons: iconOverrides.filter((icon) => icon.name.toLowerCase() !== name.toLowerCase()),
     });
   };
-  const updateBlock = (index: number, key: string, nextValue: JsonValue) => setOverview("blocks", blocks.map((block, blockIndex) => blockIndex === index ? { ...block, [key]: nextValue } : block));
-  const moveBlock = (index: number, delta: number) => {
-    const target = index + delta;
-    if (target < 0 || target >= blocks.length) return;
-    const next = [...blocks]; [next[index], next[target]] = [next[target], next[index]];
-    setOverview("blocks", next);
-  };
-  const addBlock = () => setOverview("blocks", [...blocks, { id: `block-${crypto.randomUUID()}`, heading: "New section", body: "<p>Write your project story here.</p>", image: "", imageAlt: "", layout: "image" }]);
 
   return <section className="space-y-5 rounded-xl border-2 border-primary/20 bg-primary/[0.025] p-4 md:p-5">
     <div><h4 className="text-base font-semibold">Project Overview · Hero (Step 1)</h4><p className="mt-1 text-xs leading-5 text-muted-foreground">Manage the project hero shown at the top of each overview page. Title and description are edited above; this section controls preview links, client metadata, tools, and the cover image. Save changes to publish.</p></div>
@@ -511,6 +505,7 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
       <label className="block text-sm font-medium">Client / project name<input className={inputClass} value={String(overview.client ?? "")} onChange={(event) => setOverview("client", event.target.value)} /></label>
       <label className="block text-sm font-medium">Duration<input className={inputClass} value={String(overview.duration ?? "")} onChange={(event) => setOverview("duration", event.target.value)} placeholder="12 weeks" /></label>
       <label className="block text-sm font-medium">Industry<input className={inputClass} value={String(overview.industry ?? "")} onChange={(event) => setOverview("industry", event.target.value)} /></label>
+      <label className="block text-sm font-medium">Project year<input className={inputClass} value={String(overview.year ?? "")} onChange={(event) => setOverview("year", event.target.value)} placeholder="2026" /></label>
       <label className="block text-sm font-medium">Tools<input className={inputClass} value={String(overview.tools ?? "")} onChange={(event) => setOverview("tools", event.target.value)} placeholder="Figma, FigJam, Illustrator" /></label>
     </div>
     <div className="space-y-3 rounded-lg border border-border bg-background p-3">
@@ -549,23 +544,12 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
       <div><h5 className="text-sm font-semibold">Google Fonts</h5><p className="mt-1 text-xs text-muted-foreground">Choose a Google Font or enter another family name from fonts.google.com. The public overview loads the selected families.</p></div>
       {(["headingFont", "bodyFont"] as const).map((fontKey) => <label key={fontKey} className="block text-sm font-medium">{fontKey === "headingFont" ? "Heading font" : "Body font"}<input list={`project-google-fonts-${fontKey}`} className={inputClass} value={String(overview[fontKey] ?? "Inter Tight")} onChange={(event) => setOverview(fontKey, event.target.value)} placeholder="Type a Google Font name" /><datalist id={`project-google-fonts-${fontKey}`}>{projectOverviewFontOptions.map((font) => <option value={font} key={font} />)}</datalist></label>)}
     </div>
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3"><div><h5 className="text-sm font-semibold">Case-study content blocks ({blocks.length})</h5><p className="mt-1 text-xs text-muted-foreground">Each block can be a full-width image or a text-and-image section. Rich text supports formatting, links, colors, alignment, and uploaded images.</p></div><button type="button" onClick={addBlock} className="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">Add content block</button></div>
-      {blocks.map((block, index) => {
-        const blockTitle = String(block.heading ?? `Section ${index + 1}`) || `Section ${index + 1}`;
-        return <details key={String(block.id ?? index)} className="group rounded-lg border border-border bg-background">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-3 [&::-webkit-details-marker]:hidden md:px-4"><span className="min-w-0"><span className="block truncate text-sm font-semibold">{String(index + 1).padStart(2, "0")} · {blockTitle}</span><span className="mt-1 block text-xs text-muted-foreground">{String(block.layout ?? "image")} {block.image ? "· image added" : "· no image"}</span></span><span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition group-open:rotate-45">+</span></summary>
-          <div className="space-y-4 border-t border-border p-3 md:p-4">
-          <header className="flex flex-wrap justify-end gap-2"><button type="button" aria-label={`Move ${blockTitle} up`} disabled={index === 0} onClick={() => moveBlock(index, -1)} className="rounded-md border border-border px-2.5 py-1 text-sm disabled:opacity-40">↑</button><button type="button" aria-label={`Move ${blockTitle} down`} disabled={index === blocks.length - 1} onClick={() => moveBlock(index, 1)} className="rounded-md border border-border px-2.5 py-1 text-sm disabled:opacity-40">↓</button><button type="button" onClick={() => setOverview("blocks", blocks.filter((_, i) => i !== index))} className="rounded-md border border-destructive/40 px-3 py-1 text-xs font-medium text-destructive hover:bg-destructive/10">Delete block</button></header>
-          <div className="grid gap-4 sm:grid-cols-2"><label className="block text-sm font-medium">Section heading<input className={inputClass} value={String(block.heading ?? "")} onChange={(event) => updateBlock(index, "heading", event.target.value)} placeholder="Optional heading" /></label><label className="block text-sm font-medium">Content layout<select className={inputClass} value={String(block.layout ?? "image")} onChange={(event) => updateBlock(index, "layout", event.target.value)}><option value="image">Full-width image</option><option value="text">Text only</option><option value="text-image">Text beside image · text first</option><option value="image-text">Text beside image · image first</option></select></label></div>
-          <div><p className="mb-2 text-sm font-medium">Section rich text</p><RichTextEditor key={String(block.id ?? index)} value={String(block.body ?? "")} onChange={(html) => updateBlock(index, "body", html)} /></div>
-          <div><p className="text-sm font-medium">Section image</p><ImageUpload src={String(block.image ?? "")} guidance={imageDimensionGuidance([...projectPath, "overview", "blocks", index, "image"])} onUploaded={(src) => updateBlock(index, "image", src)} onDeleted={(src, deleted) => { if (deleted) onImageDeleted(src); else updateBlock(index, "image", ""); }} /></div>
-          <label className="block text-sm font-medium">Image alt text<input className={inputClass} value={String(block.imageAlt ?? "")} onChange={(event) => updateBlock(index, "imageAlt", event.target.value)} /></label>
-          </div>
-        </details>;
-      })}
-      {!blocks.length && <div className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No case-study content yet. Add a content block to build this project page.</div>}
-    </div>
+    <ProjectSectionsEditor
+      sections={Array.isArray(overview.sections) ? overview.sections as unknown as import("@/lib/project-sections").ProjectSection[] : undefined}
+      blocks={blocks.map((block) => ({ image: String(block.image ?? ""), imageAlt: String(block.imageAlt ?? "") }))}
+      onChange={(sections) => setOverview("sections", sections as unknown as JsonValue)}
+      imageUpload={(src, guidance, uploaded, removed) => <ImageUpload src={src} guidance={guidance} onUploaded={uploaded} onDeleted={(oldSrc, deleted) => { if (deleted) onImageDeleted(oldSrc); removed(oldSrc, deleted); }} />}
+    />
   </section>;
 }
 
@@ -596,7 +580,7 @@ function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: J
       tags: ["UI/UX Design"],
       image: "",
       imageAlt: "New project preview",
-      overview: { client: "", duration: "", industry: "", tools: "", toolIcons: [], heroImage: "", heroImageAlt: "", behanceUrl: "", headingFont: "Inter Tight", bodyFont: "Inter Tight", blocks: [] },
+      overview: { client: "", duration: "", industry: "", tools: "", toolIcons: [], heroImage: "", heroImageAlt: "", behanceUrl: "", headingFont: "Inter Tight", bodyFont: "Inter Tight", blocks: [], sections: resolveProjectSections(undefined) as unknown as JsonValue },
     }]);
   };
   const moveProject = (index: number, delta: number) => {
