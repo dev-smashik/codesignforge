@@ -1,4 +1,7 @@
 "use client";
+import { WorkspaceButton, WorkspaceInput, WorkspaceTextarea, WorkspaceLabel } from "./workspace-ui";
+import { Card as WorkspaceCard } from "@/components/ui/card";
+
 import { useRef, useState, type FormEvent } from "react";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { ProjectSectionsEditor } from "@/components/admin/project-sections-editor";
@@ -43,34 +46,34 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
     try { const result = await upload("media", file, resource); set(imageKey, result.url); notify("Image uploaded."); }
     catch (e) { notify(e instanceof Error ? e.message : "Upload failed."); } finally { setUploads(n => n - 1); }
   }
-  const field = (key: string, label: string, required = false) => <label>{label}<input required={required} value={display(values[key])} onChange={e => set(key, e.target.value)} /></label>;
+  const field = (key: string, label: string, required = false) => <WorkspaceLabel>{label}<WorkspaceInput required={required} value={display(values[key])} onChange={e => set(key, e.target.value)} /></WorkspaceLabel>;
   const submitForm = (e: FormEvent) => { e.preventDefault(); void save(false); };
-  return <section className="tw-card"><div className="tw-between"><div><div className="tw-eyebrow">{resource} / {operation}</div><h2>{operation === "create" ? "New content" : "Edit content"}</h2></div><button className="tw-secondary" onClick={onClose}>Close</button></div>
+  return <WorkspaceCard className="tw-card"><div className="tw-between"><div><div className="tw-eyebrow">{resource} / {operation}</div><h2>{operation === "create" ? "New content" : "Edit content"}</h2></div><WorkspaceButton className="tw-secondary" onClick={onClose}>Close</WorkspaceButton></div>
     <form ref={formRef} className="tw-form" onSubmit={submitForm}>
       {field("title", "Title", true)}
       {resource !== "services" && field("slug", "URL slug (optional)")}
-      {resource === "projects" && <>{field("category", "Category")}<label>Tags (comma separated)<input value={display(values.tags)} onChange={e => set("tags", e.target.value.split(",").map(s => s.trimStart()))} /></label></>}
+      {resource === "projects" && <>{field("category", "Category")}<WorkspaceLabel>Tags (comma separated)<WorkspaceInput value={display(values.tags)} onChange={e => set("tags", e.target.value.split(",").map(s => s.trimStart()))} /></WorkspaceLabel></>}
       {resource === "blogs" && <>{field("description", "Excerpt")}{field("tags", "Tags (comma separated)")}{field("author", "Author")}{field("authorImage", "Author image URL")}</>}
       {resource !== "blogs" && <div><span className="tw-field-label">Description</span><RichTextEditor teamResource={resource} value={display(values.description)} onChange={v => set("description", v)} /></div>}
       {resource === "blogs" && <div><span className="tw-field-label">Article body</span><RichTextEditor teamResource="blogs" value={display(values.bodyHtml)} onChange={v => set("bodyHtml", v)} /></div>}
-      {resource === "services" && <label>Features (one per line)<textarea value={Array.isArray(values.bullets) ? values.bullets.join("\n") : ""} onChange={e => set("bullets", e.target.value.split("\n"))} /></label>}
+      {resource === "services" && <WorkspaceLabel>Features (one per line)<WorkspaceTextarea value={Array.isArray(values.bullets) ? values.bullets.join("\n") : ""} onChange={e => set("bullets", e.target.value.split("\n"))} /></WorkspaceLabel>}
       {field(imageKey, "Image URL")}
-      <label>Upload image (JPEG, PNG or WebP, max 3 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => void imageFile(e.target.files?.[0])} /></label>
+      <WorkspaceLabel>Upload image (JPEG, PNG or WebP, max 3 MB)<WorkspaceInput type="file" accept="image/jpeg,image/png,image/webp" onChange={e => void imageFile(e.target.files?.[0])} /></WorkspaceLabel>
       {display(values[imageKey]) && <img className="tw-preview" src={display(values[imageKey])} alt="Content preview" />}
       {resource !== "blogs" && field("imageAlt", "Image alt text")}
       {resource === "blogs" && <>{field("seoTitle", "SEO title")}{field("metaDescription", "Meta description")}</>}
       {resource === "projects" && <details className="tw-project-details"><summary>Project Overview sections</summary>
         <div className="tw-stack">
           {(["client", "duration", "industry", "year", "tools", "behanceUrl", "liveUrl", "heroImage", "heroImageAlt", "headingFont", "bodyFont"] as const).map(key =>
-            <label key={key}>{({ client: "Client", duration: "Duration", industry: "Industry", year: "Year", tools: "Tools (comma separated)", behanceUrl: "Behance URL", liveUrl: "Live preview URL", heroImage: "Hero image URL", heroImageAlt: "Hero image alt text", headingFont: "Heading font", bodyFont: "Body font" })[key]}
-              <input value={display(overview[key])} onChange={e => setOverview({ [key]: e.target.value })} /></label>)}
-          <label>Upload hero image<input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e => {
+            <WorkspaceLabel key={key}>{({ client: "Client", duration: "Duration", industry: "Industry", year: "Year", tools: "Tools (comma separated)", behanceUrl: "Behance URL", liveUrl: "Live preview URL", heroImage: "Hero image URL", heroImageAlt: "Hero image alt text", headingFont: "Heading font", bodyFont: "Body font" })[key]}
+              <WorkspaceInput value={display(overview[key])} onChange={e => setOverview({ [key]: e.target.value })} /></WorkspaceLabel>)}
+          <WorkspaceLabel>Upload hero image<WorkspaceInput type="file" accept="image/jpeg,image/png,image/webp" onChange={async e => {
             const file = e.target.files?.[0]; if (!file) return;
             setUploads(n => n + 1);
             try { const result = await upload("media", file, "projects"); setOverview({ heroImage: result.url }); notify("Hero image uploaded."); }
             catch (err) { notify(err instanceof Error ? err.message : "Upload failed."); }
             finally { setUploads(n => n - 1); }
-          }} /></label>
+          }} /></WorkspaceLabel>
           <ProjectSectionsEditor teamMode sections={Array.isArray(overview.sections) ? overview.sections as ProjectSection[] : undefined}
             blocks={Array.isArray(overview.blocks) ? overview.blocks as { image: string; imageAlt: string }[] : []}
             onChange={sections => setOverview({ sections })}
@@ -82,18 +85,18 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
                 ? { ...s, images: s.images.map((image, i) => i === slot ? { ...image, src } : image) } : s) } };
             })}
             imageUpload={(src, guidance, uploaded, removed) => <div className="tw-stack"><small>{guidance}</small>
-              <input aria-label="Image URL" value={src} onChange={e => uploaded(e.target.value)} />
-              <input aria-label="Upload section image" type="file" accept="image/jpeg,image/png,image/webp" onChange={async e => {
+              <WorkspaceInput aria-label="Image URL" value={src} onChange={e => uploaded(e.target.value)} />
+              <WorkspaceInput aria-label="Upload section image" type="file" accept="image/jpeg,image/png,image/webp" onChange={async e => {
                 const file = e.target.files?.[0]; if (!file) return;
                 setUploads(n => n + 1);
                 try { const result = await upload("media", file, "projects"); uploaded(result.url || ""); notify("Image uploaded."); }
                 catch (err) { notify(err instanceof Error ? err.message : "Upload failed."); }
                 finally { setUploads(n => n - 1); }
               }} />
-              {src && <button type="button" className="tw-secondary" onClick={() => removed(src, false)}>Clear image</button>}
+              {src && <WorkspaceButton type="button" className="tw-secondary" onClick={() => removed(src, false)}>Clear image</WorkspaceButton>}
             </div>} />
         </div></details>}
-      <div className="tw-actions"><button disabled={busy || uploads > 0}>Save draft</button>{canSubmit && <button type="button" disabled={busy || uploads > 0} className="tw-secondary" onClick={() => { if (formRef.current?.reportValidity()) void save(true); }}>Save & submit</button>}</div>
+      <div className="tw-actions"><WorkspaceButton disabled={busy || uploads > 0}>Save draft</WorkspaceButton>{canSubmit && <WorkspaceButton type="button" disabled={busy || uploads > 0} className="tw-secondary" onClick={() => { if (formRef.current?.reportValidity()) void save(true); }}>Save & submit</WorkspaceButton>}</div>
     </form>
-  </section>;
+  </WorkspaceCard>;
 }
