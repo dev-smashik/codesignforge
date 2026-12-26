@@ -16,7 +16,7 @@ function payloadError(payload: { [key: string]: unknown }, fallback: string) {
   return typeof payload.error === "string" ? payload.error : fallback;
 }
 
-export function RichTextEditor({ value, onChange, label = "Rich text editor", variant = "default" }: { value: string; onChange: (value: string) => void; label?: string; variant?: "default" | "policy" }) {
+export function RichTextEditor({ value, onChange, label = "Rich text editor", variant = "default", teamResource }: { value: string; onChange: (value: string) => void; label?: string; variant?: "default" | "policy"; teamResource?: "projects" | "blogs" | "services" }) {
   const editorRef = useRef<HTMLDivElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const savedRange = useRef<Range | null>(null);
@@ -43,8 +43,10 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
     setImageStatus("Uploading image…");
     const form = new FormData(); form.set("image", file);
     try {
-      const response = await fetch("/api/admin/image", { method: "POST", body: form });
+      if (teamResource) form.set("resource", teamResource);
+      const response = await fetch(teamResource ? "/api/team/media" : "/api/admin/image", { method: "POST", body: form });
       const result = await readApiPayload(response);
+      if (teamResource) result.src = result.url;
       if (!response.ok) throw new Error(payloadError(result, "Image upload failed."));
       const editor = editorRef.current;
       if (!editor) throw new Error("The text editor is no longer available.");

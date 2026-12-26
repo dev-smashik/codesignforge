@@ -1,0 +1,60 @@
+"use client";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { api, titleCase, type Member, type Role } from "./shared";
+
+type TeamData = { members: Member[]; roles: Role[]; permissions: string[] };
+export function TeamManager({ notify }: { notify: (s: string) => void }) {
+  const [data, setData] = useState<TeamData | null>(null);
+  const [email, setEmail] = useState("");
+  const [roleId, setRoleId] = useState("");
+  const [editing, setEditing] = useState<Role | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const next = await api<TeamData>("manage");
+    setData(next); setRoleId(old => old || next.roles[0]?.id || "");
+  }, []);
+  useEffect(() => { load().catch(e => notify(e.message)); }, [load, notify]);
+  async function act(body: unknown, message: string) {
+    setBusy(true);
+    try { await api("manage", body); await load(); notify(message); return true; }
+    catch (e) { notify(e instanceof Error ? e.message : "Request failed."); return false; }
+    finally { setBusy(false); }
+  }
+  if (!data) return <p>Loading team…</p>;
+  return <div className="tw-stack">
+    <section className="tw-card"><h2>Invite a member</h2><p>Invitations are emailed and expire after 24 hours.</p>
+      <form className="tw-form tw-inline" onSubmit={async e => { e.preventDefault(); if (await act({ action: "invite", email, roleId }, "Invitation sent.")) setEmail(""); }}>
+        <label>Email<input type="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
+        <label>Role<select value={roleId} onChange={e => setRoleId(e.target.value)}>{data.roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+        <button disabled={busy}>Send invitation</button>
+      </form>
+    </section>
+    <section className="tw-card"><h2>Members</h2>
+      {!data.members.length && <p>No invited members yet.</p>}
+      {data.members.map(m => <MemberRow key={m.id + m.status + m.roleId} member={m} roles={data.roles} busy={busy} act={act} />)}
+    </section>
+    <section className="tw-card"><div className="tw-between"><h2>Roles & permissions</h2><button onClick={() => setEditing({ id: "", name: "", permissions: [] })}>New role</button></div>
+      <div className="tw-stack">{data.roles.map(r => <div className="tw-row" key={r.id}><div><strong>{r.name}</strong><small>{r.permissions.length} permissions</small></div><button className="tw-secondary" onClick={() => setEditing({ ...r, permissions: [...r.permissions] })}>Edit role</button></div>)}</div>
+      {editing && <form className="tw-form tw-role-form" onSubmit={async e => { e.preventDefault(); if (await act({ action: "role", ...editing, id: editing.id || undefined }, "Role saved.")) setEditing(null); }}>
+        <label>Role name<input required minLength={2} maxLength={60} value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} /></label>
+        <div className="tw-permissions">{["projects", "blogs", "services"].map(r => <fieldset key={r}><legend>{titleCase(r)}</legend>{data.permissions.filter(p => p.startsWith(r + ".")).map(p => <label className="tw-check" key={p}><input type="checkbox" checked={editing.permissions.includes(p)} onChange={e => setEditing({ ...editing, permissions: e.target.checked ? [...editing.permissions, p] : editing.permissions.filter(x => x !== p) })} />{titleCase(p.split(".")[1])}</label>)}</fieldset>)}</div>
+        <div className="tw-actions"><button disabled={busy}>Save role</button><button type="button" className="tw-secondary" onClick={() => setEditing(null)}>Cancel</button>
+          {editing.id && !editing.id.startsWith("role-") && <button type="button" className="tw-danger" disabled={busy} onClick={async () => { if (await act({ action: "deleteRole", id: editing.id }, "Role deleted.")) setEditing(null); }}>Delete role</button>}
+        </div>
+      </form>}
+    </section>
+  </div>;
+}
+function MemberRow({ member: m, roles, busy, act }: { member: Member; roles: Role[]; busy: boolean; act: (body: unknown, message: string) => Promise<boolean> }) {
+  const [roleId, setRole] = useState(m.roleId || "");
+  return <div className="tw-member"><div className="tw-row"><div><strong>{m.name || m.email}</strong><small>{m.email} · {m.status}</small></div>
+    {m.avatar && <img className="tw-avatar" src={m.avatar} alt="" />}</div>
+    <div className="tw-actions"><select aria-label={"Role for " + m.email} value={roleId} onChange={e => setRole(e.target.value)}>{roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
+      <button disabled={busy} className="tw-secondary" onClick={() => act({ action: "member", id: m.id, roleId, status: m.status }, "Member updated.")}>Save role</button>
+      {m.status === "invited" ? <button disabled={busy} className="tw-secondary" onClick={() => act({ action: "invite", email: m.email, roleId }, "Invitation resent.")}>Resend invite</button> : <>
+        <button disabled={busy} className="tw-secondary" onClick={() => act({ action: "member", id: m.id, roleId, status: m.status === "active" ? "suspended" : "active" }, "Account status updated.")}>{m.status === "active" ? "Suspend" : "Reactivate"}</button>
+        {m.status === "active" && <><button disabled={busy} className="tw-secondary" onClick={() => act({ action: "reset", id: m.id }, "Reset link sent.")}>Send reset link</button><button disabled={busy} className="tw-secondary" onClick={() => act({ action: "revoke", id: m.id }, "Sessions revoked.")}>Revoke sessions</button></>}
+      </>}
+    </div>
+  </div>;
+}
