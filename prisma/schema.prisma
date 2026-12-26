@@ -233,3 +233,12 @@ model TeamAuditEvent {
   @@index([createdAt])
   @@map("team_audit_events")
 }
+
+model TeamOwnerProfile {
+  id       String @id
+  name     String @default("Main Admin")
+  bio      String @default("")
+  jobTitle String @default("")
+  avatar   String @default("")
+  @@map("team_owner_profiles")
+}

@@ -46,11 +46,11 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
   if (error) return <main className="tw"><div className="tw-card"><h1>Workspace unavailable</h1><p role="alert">{error}</p><button onClick={() => { setLoading(true); load().catch(e => setError(e.message)).finally(() => setLoading(false)); }}>Retry</button></div></main>;
   if (!data || linkMode) return <main className="tw"><WorkspaceAuth mode={linkMode} token={token} onLogin={() => { setLinkMode(undefined); setLoading(true); load().catch(e => setError(e.message)).finally(() => setLoading(false)); }} /></main>;
   const reviewCount = data.revisions.filter(r => r.status === "pending" && allowed(r.resource + ".approve") && (data.actor.owner || r.authorId !== data.actor.id)).length;
-  const tabs = ["overview", ...resources.filter(r => allowed(r + ".read") || allowed(r + ".create")), "reviews", "history", ...(data.actor.owner ? ["team"] : ["profile"]), ...(data.actor.owner ? ["activity"] : [])];
+  const tabs = ["overview", ...resources.filter(r => allowed(r + ".read") || allowed(r + ".create")), "reviews", "history", ...(data.actor.owner ? ["team"] : []), "profile", ...(data.actor.owner ? ["activity"] : [])];
   const open = (resource: Resource, record?: RecordData, revision?: Revision) => setEditor({ resource, record, revision, key: crypto.randomUUID() });
   const go = (t: string) => { setTab(t); setEditor(null); setNotice(""); };
   return <main className="tw"><header className="tw-header"><div><div className="tw-eyebrow">Codesign Forge</div><h1>Team workspace</h1></div>
-    <div className="tw-actions"><span>{data.actor.name}</span>{data.actor.owner && <a className="tw-secondary" href="/admin">Main admin</a>}<button className="tw-secondary" onClick={logout}>{data.actor.owner ? "Admin home" : "Sign out"}</button></div></header>
+    <div className="tw-actions"><span>{data.member?.name || data.actor.name}</span>{data.actor.owner && <a className="tw-secondary" href="/admin">Main admin</a>}<button className="tw-secondary" onClick={logout}>{data.actor.owner ? "Admin home" : "Sign out"}</button></div></header>
     <div className="tw-layout"><nav className="tw-nav" aria-label="Workspace sections">{tabs.map(t => <button key={t} className={tab === t ? "tw-active" : ""} onClick={() => go(t)}>{titleCase(t)}{t === "reviews" && reviewCount > 0 ? " (" + reviewCount + ")" : ""}</button>)}</nav>
     <div className="tw-main">
       {notice && <div className="tw-notice" role="status"><span>{notice}</span><button className="tw-link" onClick={() => setNotice("")}>Dismiss</button></div>}
@@ -116,8 +116,8 @@ function Profile({ data, refresh, notify }: { data: WorkspaceData; refresh: () =
       <label>Name<input required maxLength={100} value={name} onChange={e => setName(e.target.value)} /></label>
       <label>Job title<input maxLength={100} value={jobTitle} onChange={e => setTitle(e.target.value)} /></label>
       <label>Bio<textarea maxLength={1000} value={bio} onChange={e => setBio(e.target.value)} /></label><button>Save profile</button></form></section>
-    <section className="tw-card"><h2>Change password</h2><form className="tw-form" onSubmit={e => { e.preventDefault(); void run(async () => { await api("auth", { action: "password", currentPassword, password }); setCurrent(""); setPassword(""); }, "Password changed."); }}>
+    {!data.actor.owner && <section className="tw-card"><h2>Change password</h2><form className="tw-form" onSubmit={e => { e.preventDefault(); void run(async () => { await api("auth", { action: "password", currentPassword, password }); setCurrent(""); setPassword(""); }, "Password changed."); }}>
       <label>Current password<input type="password" autoComplete="current-password" required value={currentPassword} onChange={e => setCurrent(e.target.value)} /></label>
-      <label>New password<input type="password" autoComplete="new-password" minLength={12} maxLength={128} required value={password} onChange={e => setPassword(e.target.value)} /></label><button>Update password</button></form></section>
+      <label>New password<input type="password" autoComplete="new-password" minLength={12} maxLength={128} required value={password} onChange={e => setPassword(e.target.value)} /></label><button>Update password</button></form></section>}
   </div>;
 }

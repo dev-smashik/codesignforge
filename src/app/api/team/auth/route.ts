@@ -76,11 +76,13 @@ export async function POST(request: Request) {
       await destroyTeamSession();
     } else {
       const actor = await getTeamActor();
-      if (!actor || actor.owner) return fail("Sign in with a team account.", 401);
+      if (!actor) return fail("Sign in required.", 401);
       if (data.action === "profile") {
-        await prisma.teamMember.update({ where: { id: actor.id }, data: { name: data.name, bio: data.bio, jobTitle: data.jobTitle } });
+        if (actor.owner) await prisma.teamOwnerProfile.upsert({ where: { id: "owner" }, create: { id: "owner", name: data.name, bio: data.bio, jobTitle: data.jobTitle }, update: { name: data.name, bio: data.bio, jobTitle: data.jobTitle } });
+        else await prisma.teamMember.update({ where: { id: actor.id }, data: { name: data.name, bio: data.bio, jobTitle: data.jobTitle } });
         await teamAudit(actor.id, "profile.updated");
       } else {
+        if (actor.owner) return fail("Change the main admin password in the server configuration.", 403);
         const member = await prisma.teamMember.findUnique({ where: { id: actor.id } });
         if (!member || !(await verifyPassword(data.currentPassword, member.passwordHash))) return fail("Current password is incorrect.", 403);
         const passwordHash = await hashPassword(data.password);
