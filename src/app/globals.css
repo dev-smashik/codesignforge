@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @font-face {
   font-family: "Digital_Display";
@@ -15,6 +16,11 @@
   --font-brand: var(--font-bricolage);
   --font-body: var(--font-inter-tight);
   --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--workspace-popover, var(--card));
+  --color-popover-foreground: var(--foreground);
+  --color-secondary: var(--workspace-secondary, var(--muted));
+  --color-secondary-foreground: var(--foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-primary: var(--primary);
