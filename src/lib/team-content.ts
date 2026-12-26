@@ -52,6 +52,23 @@ export function validateRecord(resource: TeamResource, value: unknown): ContentR
   }
   if (resource === "projects") {
     const data = project.parse(value);
+    if (data.slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(data.slug)) throw new WorkflowError("Use a lowercase, hyphen-separated project slug.");
+    if (data.overview) {
+      const overview = { ...data.overview };
+      if (Array.isArray(overview.sections)) overview.sections = overview.sections.map((section) => {
+        const s = object(section);
+        return { ...s, body: sanitizeRichTextHtml(String(s.body ?? "")) };
+      });
+      if (Array.isArray(overview.blocks)) overview.blocks = overview.blocks.map((block) => {
+        const b = object(block);
+        return { ...b, body: sanitizeRichTextHtml(String(b.body ?? "")) };
+      });
+      for (const key of ["behanceUrl", "liveUrl", "heroImage"]) {
+        const url = overview[key];
+        if (typeof url === "string" && url && !/^(https?:\/\/|\/(?!\/)|#)/i.test(url)) throw new WorkflowError("Use a valid project link or local path.");
+      }
+      return { ...data, overview, description: sanitizeRichTextHtml(data.description) };
+    }
     return { ...data, description: sanitizeRichTextHtml(data.description) };
   }
   const data = service.parse(value);

@@ -41,7 +41,11 @@ export async function POST(request: Request) {
       // Keep the original base when editing a draft so concurrent changes cannot be overwritten.
       const values = { proposed: json(proposed), status: "draft" };
       const revision = await prisma.$transaction(async (tx) => {
-        const r = existing ? await tx.teamRevision.update({ where: { id: existing.id }, data: values })
+        if (existing) {
+          const changed = await tx.teamRevision.updateMany({ where: { id: existing.id, authorId: actor.id, status: { in: ["draft", "changes_requested"] } }, data: values });
+          if (!changed.count) throw new WorkflowError("This draft has already been submitted.", 409);
+        }
+        const r = existing ? await tx.teamRevision.findUniqueOrThrow({ where: { id: existing.id } })
           : await tx.teamRevision.create({ data: { ...values, resource: data.resource, operation: data.operation, recordId, baseHash: contentHash(current), before: json(current ?? {}), authorId: actor.id } });
         await tx.teamAuditEvent.create({ data: { actorId: actor.id, action: "revision.saved", subject: r.id } });
         return r;

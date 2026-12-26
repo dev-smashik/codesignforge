@@ -1,6 +1,8 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
+import { ProjectSectionsEditor } from "@/components/admin/project-sections-editor";
+import type { ProjectSection } from "@/lib/project-sections";
 import { api, display, upload, type RecordData, type Resource, type Revision } from "./shared";
 
 const empty: Record<Resource, RecordData> = {
@@ -15,8 +17,8 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
   const [draftId, setDraftId] = useState(revision?.id);
   const [busy, setBusy] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
-  const [advanced, setAdvanced] = useState(false);
-  const [overview, setOverview] = useState(JSON.stringify(values.overview ?? {}, null, 2));
+  const overview = values.overview && typeof values.overview === "object" && !Array.isArray(values.overview) ? values.overview as RecordData : {};
+  const setOverview = (patch: RecordData) => set("overview", { ...overview, ...patch });
   const operation = revision?.operation || (record ? "update" : "create");
   const imageKey = resource === "blogs" ? "cover" : resource === "services" ? "imageSrc" : "image";
   const set = (key: string, value: unknown) => setValues(v => ({ ...v, [key]: value }));
@@ -24,11 +26,6 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
     setBusy(true);
     try {
       let proposed = { ...values };
-      if (resource === "projects" && advanced) {
-        const parsed: unknown = JSON.parse(overview);
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Overview must be a JSON object.");
-        proposed = { ...proposed, overview: parsed };
-      }
       const result = await api<{ revision: Revision }>("revisions", { action: "save", resource, operation, recordId: record?.id || revision?.recordId, revisionId: draftId, proposed });
       setDraftId(result.revision.id);
       if (submit) await api("revisions", { action: "submit", id: result.revision.id });
@@ -59,8 +56,29 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
       {display(values[imageKey]) && <img className="tw-preview" src={display(values[imageKey])} alt="Content preview" />}
       {resource !== "blogs" && field("imageAlt", "Image alt text")}
       {resource === "blogs" && <>{field("seoTitle", "SEO title")}{field("metaDescription", "Meta description")}</>}
-      {resource === "projects" && <div><button type="button" className="tw-secondary" onClick={() => setAdvanced(!advanced)}>{advanced ? "Hide" : "Edit"} project overview data</button>
-        {advanced && <label>Overview JSON<textarea className="tw-code" rows={12} value={overview} onChange={e => setOverview(e.target.value)} /></label>}</div>}
+      {resource === "projects" && <details className="tw-project-details"><summary>Project Overview sections</summary>
+        <div className="tw-stack">
+          {(["client", "duration", "industry", "year", "tools", "behanceUrl", "liveUrl", "heroImage", "heroImageAlt", "headingFont", "bodyFont"] as const).map(key =>
+            <label key={key}>{({ client: "Client", duration: "Duration", industry: "Industry", year: "Year", tools: "Tools (comma separated)", behanceUrl: "Behance URL", liveUrl: "Live preview URL", heroImage: "Hero image URL", heroImageAlt: "Hero image alt text", headingFont: "Heading font", bodyFont: "Body font" })[key]}
+              <input value={display(overview[key])} onChange={e => setOverview({ [key]: e.target.value })} /></label>)}
+          <label>Upload hero image<input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e => {
+            const file = e.target.files?.[0]; if (!file) return;
+            try { const result = await upload("media", file, "projects"); setOverview({ heroImage: result.url }); notify("Hero image uploaded."); }
+            catch (err) { notify(err instanceof Error ? err.message : "Upload failed."); }
+          }} /></label>
+          <ProjectSectionsEditor teamMode sections={Array.isArray(overview.sections) ? overview.sections as ProjectSection[] : undefined}
+            blocks={Array.isArray(overview.blocks) ? overview.blocks as { image: string; imageAlt: string }[] : []}
+            onChange={sections => setOverview({ sections })}
+            imageUpload={(src, guidance, uploaded, removed) => <div className="tw-stack"><small>{guidance}</small>
+              <input aria-label="Image URL" value={src} onChange={e => uploaded(e.target.value)} />
+              <input aria-label="Upload section image" type="file" accept="image/jpeg,image/png,image/webp" onChange={async e => {
+                const file = e.target.files?.[0]; if (!file) return;
+                try { const result = await upload("media", file, "projects"); uploaded(result.url || ""); notify("Image uploaded."); }
+                catch (err) { notify(err instanceof Error ? err.message : "Upload failed."); }
+              }} />
+              {src && <button type="button" className="tw-secondary" onClick={() => removed(src, false)}>Clear image</button>}
+            </div>} />
+        </div></details>}
       <div className="tw-actions"><button disabled={busy}>Save draft</button>{canSubmit && <button type="button" disabled={busy} className="tw-secondary" onClick={() => { if (formRef.current?.reportValidity()) void save(true); }}>Save & submit</button>}</div>
     </form>
   </section>;

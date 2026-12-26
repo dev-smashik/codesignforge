@@ -4,18 +4,19 @@ import { useState, type ReactNode } from "react";
 import { projectSectionSpecs, resolveProjectSections, sectionImageGuidance, type ProjectSection } from "@/lib/project-sections";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 
-export function ProjectSectionsEditor({ sections, blocks, onChange, imageUpload }: {
+export function ProjectSectionsEditor({ sections, blocks, onChange, imageUpload, teamMode = false }: {
   sections?: ProjectSection[];
   blocks: { image: string; imageAlt: string }[];
   onChange: (sections: ProjectSection[]) => void;
   imageUpload: (src: string, guidance: string, uploaded: (src: string) => void, removed: (src: string, deleted: boolean) => void) => ReactNode;
+  teamMode?: boolean;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const resolved = resolveProjectSections(sections, blocks);
   const update = (index: number, patch: Partial<ProjectSection>) => onChange(resolved.map((section, i) => i === index ? { ...section, ...patch } : section));
   const input = "mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground";
   return <div className="space-y-4">
-    <div><h5 className="text-base font-semibold">Project Overview sections</h5><p className="mt-1 text-xs text-muted-foreground">Sections follow the public page order. Edit content, upload images and save the project to publish.</p></div>
+    <div><h5 className="text-base font-semibold">Project Overview sections</h5><p className="mt-1 text-xs text-muted-foreground">Sections follow the public page order. {teamMode ? "Submit your edits for approval." : "Edit content, upload images and save the project to publish."}</p></div>
     {resolved.map((section, index) => {
       const spec = projectSectionSpecs[index];
       const isOpen = expanded === section.id;
@@ -29,7 +30,7 @@ export function ProjectSectionsEditor({ sections, blocks, onChange, imageUpload 
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={section.enabled} onChange={(e) => update(index, { enabled: e.target.checked })} /> Show section on page</label>
           {section.enabled && <>
             {section.id !== 'closing' && <label className="block text-sm font-medium">Section heading<input className={input} value={section.heading} onChange={(e) => update(index, { heading: e.target.value })} placeholder={spec.label} /></label>}
-            {!['closing'].includes(section.id) && <div><p className="mb-2 text-sm font-medium">{section.id === 'testimonial' ? 'Quote' : 'Section description'}</p><RichTextEditor value={section.body} onChange={(body) => update(index, { body })} /></div>}
+            {!['closing'].includes(section.id) && <div><p className="mb-2 text-sm font-medium">{section.id === 'testimonial' ? 'Quote' : 'Section description'}</p><RichTextEditor teamResource={teamMode ? "projects" : undefined} value={section.body} onChange={(body) => update(index, { body })} /></div>}
             {section.id === 'testimonial' && <label className="block text-sm font-medium">Name and role<input className={input} value={section.attribution} onChange={(e) => update(index, { attribution: e.target.value })} /></label>}
             {section.cards.map((card, slot) => <div key={slot} className="space-y-3 rounded-md border border-border p-3">
               <h6 className="text-sm font-semibold">{section.id === 'process' ? 'Step' : section.id === 'research' || section.id === 'outcome' ? 'Finding' : 'Card'} {slot + 1}</h6>
