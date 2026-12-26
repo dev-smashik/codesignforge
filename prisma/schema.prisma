@@ -172,6 +172,8 @@ model TeamMember {
   jobTitle          String @default("")
   avatar            String @default("")
   passwordHash      String?
+  totpSecret        String?
+  totpEnabled       Boolean @default(false)
   status            String @default("invited")
   roleId            String?
   role              TeamRole? @relation(fields: [roleId], references: [id], onDelete: SetNull)
@@ -241,4 +243,15 @@ model TeamOwnerProfile {
   jobTitle String @default("")
   avatar   String @default("")
   @@map("team_owner_profiles")
+}
+
+model TeamAsset {
+  id        String @id
+  ownerId   String
+  resource  String
+  mimeType  String
+  data      Bytes
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@index([createdAt])
+  @@map("team_assets")
 }
