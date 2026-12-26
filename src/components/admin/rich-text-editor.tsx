@@ -23,7 +23,7 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
   // Only the value at mount is rendered into the editable area. Re-rendering
   // new HTML from the parent would reset the caret while typing; the editor is
   // remounted (by key) when the admin switches posts instead.
-  const initialValue = useRef(value);
+  const [initialValue] = useState(value);
   const [imageStatus, setImageStatus] = useState("");
   const format = (command: string, commandValue?: string) => {
     const editor = editorRef.current;
@@ -296,7 +296,7 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
       className={`admin-rich-editor min-h-48 overflow-x-auto rounded-b-lg bg-white px-4 py-3 text-neutral-900 outline-none${variant === "policy" ? " policy-rich-editor" : " blog-article-body"}`}
       contentEditable
       suppressContentEditableWarning
-      dangerouslySetInnerHTML={{ __html: initialValue.current }}
+      dangerouslySetInnerHTML={{ __html: initialValue }}
       onInput={(event) => onChange(event.currentTarget.innerHTML)}
       onBlur={(event) => onChange(event.currentTarget.innerHTML)}
       onClick={(event) => {

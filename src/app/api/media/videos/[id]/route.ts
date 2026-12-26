@@ -21,7 +21,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     if (range) {
       const match = /^bytes=(\d*)-(\d*)$/.exec(range);
       if (!match || (!match[1] && !match[2])) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
-      let start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+      const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
       let end = match[2] && match[1] ? Number(match[2]) : size - 1;
       if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start >= size || end < start) {
         return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });

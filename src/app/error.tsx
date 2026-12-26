@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 
 // Global route error boundary: unexpected render/data errors show a generic
 // page instead of framework internals. The digest (only) is logged so the
@@ -57,7 +58,7 @@ export default function ErrorPage({
         >
           Try again
         </button>
-        <a
+        <Link
           href="/"
           style={{
             padding: "12px 26px",
@@ -70,7 +71,7 @@ export default function ErrorPage({
           }}
         >
           Go to homepage
-        </a>
+        </Link>
       </div>
     </main>
   );

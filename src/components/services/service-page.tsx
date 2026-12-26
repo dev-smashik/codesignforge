@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { ImmersiveMotionCTA } from "@/components/home/immersive-motion-cta";
@@ -136,7 +137,7 @@ export function ServiceFooter() {
       <div className="footer-information">
         <div className="footer-navigation">
           <div className="footer-branding">
-            <div className="footer-company"><a className="footer-logo" href="/"><Image src={footer.brandMark} alt="" width={46} height={46} /><span>{footer.brand}</span></a><p>{footer.description}</p></div>
+            <div className="footer-company"><Link className="footer-logo" href="/"><Image src={footer.brandMark} alt="" width={46} height={46} /><span>{footer.brand}</span></Link><p>{footer.description}</p></div>
             <div className="footer-social-block"><h2>{footer.followLabel}</h2><div className="footer-social">{footer.socials.map(({ src, label, href }) => <a href={href} aria-label={label} key={label}><Image src={src} alt="" width={24} height={24} /></a>)}</div></div>
           </div>
       <nav className="footer-links" aria-label="Footer navigation">{footer.groups.map((group) => <div className="footer-link-group" key={group.heading}><h2>{group.heading}</h2><div>{group.links.map((link) => <a href={link.label.toLowerCase() === "contact" ? "/contact" : link.label === "About Us" ? "/about" : link.label === "Pricing" ? "/pricing" : link.href === "#home" ? "/" : link.href.startsWith("#") ? `${link.href}` : link.href} key={`${link.label}-${link.href}`}>{link.label}</a>)}</div></div>)}</nav>

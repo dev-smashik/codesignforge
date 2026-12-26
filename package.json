@@ -43,17 +43,18 @@
     "@types/react-dom": "^19.2.0",
     "@types/sanitize-html": "^2.16.2",
     "cheerio": "^1.2.0",
-    "eslint": "^10.17.0",
+    "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "prisma": "^7.10.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.1.2"
+    "typescript": "~6.0.2"
   },
   "allowScripts": {
     "prisma@7.10.1": true,
     "@prisma/engines@7.10.1": true
   },
   "overrides": {
-    "effect": "3.22.6"
+    "effect": "3.22.6",
+    "mysql2": "^3.27.0"
   }
 }
