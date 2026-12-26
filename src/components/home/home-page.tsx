@@ -12,6 +12,7 @@ import dynamic from "next/dynamic";
 const ImmersiveMotionCTA = dynamic(() => import("@/components/home/immersive-motion-cta").then((m) => m.ImmersiveMotionCTA), { ssr: false });
 import { SignalSubmitButton } from "@/components/home/signal-submit-button";
 import { MotionBtn } from "@/components/ui/motion-btn";
+import { HeroGradientBars } from "@/components/ui/hero-gradient-bars";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
 import type { SiteContent } from "@/lib/site-content";
 import { serviceSlug } from "@/lib/service-detail-content";
@@ -862,7 +863,7 @@ function HomePageContent() {
   return <>
     <main className="home-page">
     <section className="home-hero" id="home">
-      <div className="hero-glow" aria-hidden="true" /><div className="reeded-glass" aria-hidden="true">{Array.from({ length: 36 }, (_, index) => <div className="reeded-glass-pane" key={index} />)}</div>
+      <HeroGradientBars />
       <div className="hero-copy">
         <div className="hero-content">
           <div className="hero-heading-group">
