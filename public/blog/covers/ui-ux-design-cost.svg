@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
 <rect width="1200" height="675" fill="#14100e"/>
-<circle cx="1000" cy="520" r="26" fill="none" stroke="#dc532c" stroke-width="3" opacity="0.9"/><circle cx="910" cy="450" r="33" fill="none" stroke="#dc532c" stroke-width="3" opacity="0.75"/><circle cx="820" cy="380" r="40" fill="none" stroke="#dc532c" stroke-width="3" opacity="0.6000000000000001"/><circle cx="730" cy="520" r="47" fill="none" stroke="#dc532c" stroke-width="3" opacity="0.45000000000000007"/><circle cx="640" cy="450" r="54" fill="none" stroke="#dc532c" stroke-width="3" opacity="0.30000000000000004"/>
-<text x="80" y="120" font-family="Arial, sans-serif" font-size="30" font-weight="bold" letter-spacing="6" fill="#dc532c">PRICING GUIDE</text>
+<circle cx="1000" cy="520" r="26" fill="none" stroke="#ff3c00" stroke-width="3" opacity="0.9"/><circle cx="910" cy="450" r="33" fill="none" stroke="#ff3c00" stroke-width="3" opacity="0.75"/><circle cx="820" cy="380" r="40" fill="none" stroke="#ff3c00" stroke-width="3" opacity="0.6000000000000001"/><circle cx="730" cy="520" r="47" fill="none" stroke="#ff3c00" stroke-width="3" opacity="0.45000000000000007"/><circle cx="640" cy="450" r="54" fill="none" stroke="#ff3c00" stroke-width="3" opacity="0.30000000000000004"/>
+<text x="80" y="120" font-family="Arial, sans-serif" font-size="30" font-weight="bold" letter-spacing="6" fill="#ff3c00">PRICING GUIDE</text>
 <text x="80" y="230" font-family="Arial, sans-serif" font-size="76" font-weight="bold" fill="#ffffff">UI/UX Design</text><text x="80" y="322" font-family="Arial, sans-serif" font-size="76" font-weight="bold" fill="#ffffff">Cost in 2026</text>
 <text x="80" y="610" font-family="Arial, sans-serif" font-size="28" fill="#ffffff" opacity="0.65">Codesign Forge Blog</text>
 </svg>

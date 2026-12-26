@@ -103,7 +103,7 @@ function ServiceTimeline({ heading, description, steps }: { heading: string; des
       <span className="service-process-step-title">{step.title}</span>
       <span className="service-process-step-description">{step.description}</span>
       <span className="service-process-step-progress">
-        {steps.map((_, progressIndex) => <span key={progressIndex} style={{ background: progressIndex <= index ? "var(--step-accent, #DC532C)" : "var(--step-track, rgba(10,10,11,.12))" }} />)}
+        {steps.map((_, progressIndex) => <span key={progressIndex} style={{ background: progressIndex <= index ? "var(--step-accent, #ff3c00)" : "var(--step-track, rgba(10,10,11,.12))" }} />)}
       </span>
     </div>,
   }));
@@ -114,7 +114,7 @@ function ServiceTimeline({ heading, description, steps }: { heading: string; des
     length={Math.max(6, steps.length)}
     aspect={1.12}
     radius={16}
-    tint="#DC532C"
+    tint="#ff3c00"
     tintInk="#ffffff"
     curl={110}
     bounce={0.5}

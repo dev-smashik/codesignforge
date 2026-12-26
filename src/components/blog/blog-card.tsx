@@ -11,8 +11,8 @@ export function formatBlogDate(date: string) {
 
 const FALLBACK_GRADIENTS = [
   "linear-gradient(135deg,#14100e,#5a2413)",
-  "linear-gradient(135deg,#dc532c,#8f2f16)",
-  "linear-gradient(135deg,#262626,#dc532c)",
+  "linear-gradient(135deg,#ff3c00,#8f2f16)",
+  "linear-gradient(135deg,#262626,#ff3c00)",
   "linear-gradient(135deg,#3d1408,#14100e)",
 ];
 

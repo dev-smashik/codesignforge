@@ -26,7 +26,7 @@ export default function Image() {
               width: "56px",
               height: "56px",
               borderRadius: "14px",
-              background: "#dc532c",
+              background: "#ff3c00",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",

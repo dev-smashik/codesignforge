@@ -4,7 +4,7 @@
 <circle cx="698.5" cy="1489.5" r="444.5" fill="#E23636"/>
 </g>
 <g id="Red" filter="url(#filter1_f_0_7)">
-<circle cx="699" cy="1015" r="449" fill="#DC532C"/>
+<circle cx="699" cy="1015" r="449" fill="#ff3c00"/>
 </g>
 <g id="Black" filter="url(#filter2_f_0_7)">
 <ellipse cx="699" cy="680.5" rx="397" ry="430.5" fill="#0B0B0B"/>
