@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Bricolage_Grotesque, Inter, Inter_Tight, Playfair_Display } from "next/font/google";
 import { organizationJsonLd } from "@/lib/seo";
+import { getBrandPrimary } from "@/lib/brand-colors-server";
+import { brandColorProperties } from "@/lib/brand-colors";
+import type { CSSProperties } from "react";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -81,8 +84,9 @@ export default async function RootLayout({
   // Reading headers() opts the layout into dynamic rendering so the
   // per-request CSP nonce from middleware is applied to inline scripts.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const brandStyles = brandColorProperties(await getBrandPrimary()) as CSSProperties;
   return (
-    <html lang="en" {...(nonce ? { nonce } : {})}>
+    <html lang="en" style={brandStyles} {...(nonce ? { nonce } : {})}>
       <body className={`${bricolage.variable} ${inter.variable} ${interTight.variable} ${playfair.variable} bg-background font-body text-foreground antialiased`}>
         <script
           type="application/ld+json"

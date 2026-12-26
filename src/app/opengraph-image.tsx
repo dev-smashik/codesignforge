@@ -1,10 +1,13 @@
 import { ImageResponse } from "next/og";
+import { getBrandPrimary } from "@/lib/brand-colors-server";
 
 export const alt = "Codesign Forge — Digital Product Design & Engineering";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+export const dynamic = "force-dynamic";
 
-export default function Image() {
+export default async function Image() {
+  const primary = await getBrandPrimary();
   return new ImageResponse(
     (
       <div
@@ -26,7 +29,7 @@ export default function Image() {
               width: "56px",
               height: "56px",
               borderRadius: "14px",
-              background: "#ff3c00",
+              background: primary,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",

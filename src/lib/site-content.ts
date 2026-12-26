@@ -177,6 +177,7 @@ const servicePageFaqs = [
 ];
 
 export const defaultSiteContent = {
+  brandColors: { primary: "#ff3c00" },
   bookingUrl: 'https://cal.com/codesignforge/30min',
   seo: { title: 'Codesign Forge | Digital Product Design & Engineering', description: 'Codesign Forge partners with ambitious businesses to design, engineer, and scale digital products that drive business growth.' },
   navigation: { brand: 'Codesign Forge', brandMark:'/assets/navbar-mark.svg', links: [{label:'Services',href:'/services'},{label:'Projects',href:'/projects'},{label:'About Us',href:'#about'},{label:'Pricing',href:'#pricing'},{label:'More',href:'#more'}], cta: 'Let’s Talk' },

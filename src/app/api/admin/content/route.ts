@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { isAdminSessionValid } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
@@ -26,6 +26,10 @@ export async function PUT(request: Request) {
   try { json = JSON.parse(raw); } catch { return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 }); }
   const parsed = contentSchema.safeParse(json);
   if (!parsed.success) return NextResponse.json({ error: "Content must be a JSON object." }, { status: 400 });
+  if (parsed.data.brandColors !== undefined) {
+    const colors = z.object({ primary: z.string().regex(/^#[\da-f]{6}$/i) }).safeParse(parsed.data.brandColors);
+    if (!colors.success) return NextResponse.json({ error: "Enter a valid six-digit primary color." }, { status: 400 });
+  }
   if (parsed.data.bookingUrl !== undefined) {
     if (typeof parsed.data.bookingUrl !== "string") return NextResponse.json({ error: "Booking URL must be a string." }, { status: 400 });
     try {
@@ -50,6 +54,7 @@ export async function PUT(request: Request) {
       create: { id: "home", content: parsed.data as Prisma.InputJsonValue },
       update: { content: parsed.data as Prisma.InputJsonValue },
     });
+    revalidateTag("site-brand-primary", { expire: 0 });
     revalidatePath("/", "layout");
     revalidatePath("/privacy-policy");
     revalidatePath("/terms-and-conditions");

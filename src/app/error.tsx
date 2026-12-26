@@ -48,7 +48,7 @@ export default function ErrorPage({
             padding: "12px 26px",
             border: 0,
             borderRadius: 8,
-            background: "#ff3c00",
+            background: "var(--brand-primary, #ff3c00)",
             color: "#fff",
             fontSize: 16,
             fontWeight: 500,

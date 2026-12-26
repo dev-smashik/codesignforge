@@ -137,7 +137,7 @@ function PlanCard({ plan, yearly }: { plan: Plan; yearly: boolean }) {
         cornerRadius={8}
         fillColor="#000000"
         labelColor="#ffffff"
-        accentColor="#ff3c00"
+        accentColor="var(--brand-primary, #ff3c00)"
         accentSoftColor="#fdba74"
         arcWidth={6}
         sweepDuration={3.2}

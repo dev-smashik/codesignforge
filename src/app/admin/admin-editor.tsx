@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { SiteContent } from "@/lib/site-content";
+import { DEFAULT_BRAND_PRIMARY, normalizeBrandPrimary } from "@/lib/brand-colors";
 import { defaultProjectOverview, projectOverviewFontOptions, toolIconFor, type ProjectToolIcon } from "@/lib/project-overview";
 import { getServiceDetailCopy, serviceSlug, type ServiceDetailCopy, type ServiceRecord } from "@/lib/service-detail-content";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
@@ -70,6 +72,9 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
   { id: "legal", label: "Legal", sections: [
     { id: "privacyPolicy", label: "Privacy Policy", path: ["privacyPolicy"], group: "legal" },
     { id: "termsConditions", label: "Terms & Conditions", path: ["termsConditions"], group: "legal" },
+  ] },
+  { id: "appearance", label: "Appearance", sections: [
+    { id: "brandColors", label: "Brand colors", path: ["brandColors"], group: "appearance" },
   ] },
   { id: "settings", label: "Settings", sections: [
     { id: "emailSettings", label: "Email delivery", path: [], group: "settings" },
@@ -814,6 +819,7 @@ function ServiceDetailsEditor({ value, services, path, onChange }: { value: Json
 }
 
 export function AdminEditor({ initialContent }: { initialContent: SiteContent }) {
+  const router = useRouter();
   const [content, setContent] = useState(initialContent as unknown as JsonValue);
   const savedContent = useRef(initialContent as unknown as JsonValue);
   const [active, setActive] = useState("hero");
@@ -882,6 +888,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
       const newVideo = isObject(content) && isObject(content.video) ? content.video.src : null;
       savedContent.current = structuredClone(content);
       setSavedAt(result.updatedAt); setStatus("Changes saved");
+      router.refresh();
       if (typeof oldVideo === "string" && oldVideo !== newVideo) {
         const match = /^\/api\/media\/videos\/([0-9a-f-]{36})$/i.exec(oldVideo);
         if (match) await fetch(`/api/admin/video/${match[1]}`, { method: "DELETE" });
@@ -923,6 +930,20 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
         {status && <div role="status" className={`mb-4 rounded-lg border px-4 py-3 text-sm ${status.includes("saved") || status.includes("deleted") ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700" : status.includes("Unsaved") ? "border-amber-500/30 bg-amber-500/10 text-amber-700" : "border-destructive/30 bg-destructive/10 text-destructive"}`}>{status}</div>}
         {activeSection.id === "emailSettings" ? <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 border-b border-border pb-4"><h2 className="text-base font-semibold">Mailbox SMTP configuration</h2><p className="mt-1 text-sm text-muted-foreground">These settings are used by every contact form on the site.</p></div><EmailSettingsEditor /></section> : <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 flex items-center justify-between border-b border-border pb-4"><div><h2 className="text-base font-semibold">{activeSection.label}</h2><p className="mt-1 text-sm text-muted-foreground">Update this section’s published content.</p></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">Live content</span></div>
           {activeSection.id === "video" && isObject(content) && <VideoUpload src={String((content.video as Record<string, JsonValue>)?.src ?? "")} onUploaded={(src) => updateAtPath(["video", "src"], src)} onDeleted={() => updateAtPath(["video", "src"], "")} />}
+          {activeSection.id === "brandColors" && <div className="max-w-xl space-y-4">
+            <p className="text-sm text-muted-foreground">Set the primary color for buttons, links, gradients and brand illustrations across the website. Save changes to publish.</p>
+            <label className="block text-sm font-medium">Primary color
+              <div className="mt-2 flex items-center gap-3">
+                <input type="color" aria-label="Choose primary color" className="h-10 w-14 cursor-pointer rounded border border-border bg-background" value={normalizeBrandPrimary((activeValue && isObject(activeValue)) ? activeValue.primary : undefined)} onChange={(event) => updateAtPath(["brandColors", "primary"], event.target.value)} />
+                <input className={inputClass} aria-label="Primary color hex" value={String((activeValue && isObject(activeValue)) ? activeValue.primary ?? "" : DEFAULT_BRAND_PRIMARY)} onChange={(event) => updateAtPath(["brandColors", "primary"], event.target.value)} placeholder="#ff3c00" maxLength={7} />
+              </div>
+            </label>
+            <div className="rounded-lg border border-border p-4">
+              <p className="mb-3 text-xs text-muted-foreground">Color preview</p>
+              <div className="h-16 rounded-md" style={{ background: `linear-gradient(110deg, #0b0b0b, ${normalizeBrandPrimary((activeValue && isObject(activeValue)) ? activeValue.primary : undefined)})` }} />
+            </div>
+            <button type="button" className="rounded-md border border-border px-3 py-2 text-sm" onClick={() => updateAtPath(["brandColors", "primary"], DEFAULT_BRAND_PRIMARY)}>Reset to default</button>
+          </div>}
           {activeSection.id === "bookingUrl" && <div className="max-w-3xl space-y-4">
             <div><label htmlFor="admin-booking-url" className="text-sm font-medium">Cal.com booking URL</label><p className="mt-1 text-xs leading-5 text-muted-foreground">This link is used by the site’s booking buttons and the /booking route. Paste your full HTTPS Cal.com event link.</p><input id="admin-booking-url" type="url" required className={inputClass} value={String(activeValue ?? "")} onChange={(event) => updateAtPath(["bookingUrl"], event.target.value)} placeholder="https://cal.com/codesignforge/30min" /></div>
             <p className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs leading-5 text-muted-foreground">Only secure Cal.com links are accepted. Save changes to publish the new destination.</p>
@@ -948,7 +969,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
                 ? <ServicesImagesEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
                 : activeSection.id === "servicePage.details"
               ? <ServiceDetailsEditor value={activeValue ?? {}} services={serviceItems} path={activeSection.path} onChange={updateAtPath} />
-              : activeSection.id !== "privacyPolicy" && activeSection.id !== "termsConditions" && activeSection.id !== "bookingUrl" && activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload onImageDeleted={clearDeletedImageReferences} />}</div>
+              : activeSection.id !== "privacyPolicy" && activeSection.id !== "termsConditions" && activeSection.id !== "bookingUrl" && activeSection.id !== "brandColors" && activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload onImageDeleted={clearDeletedImageReferences} />}</div>
         </section>}
         <p className="mt-4 text-xs text-muted-foreground">{savedAt ? `Last saved ${new Date(savedAt).toLocaleString()}` : "Content will be saved to the website database."}</p>
       </main>

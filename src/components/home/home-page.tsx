@@ -903,7 +903,7 @@ function HomePageContent() {
     <section className="about-section" id="about" aria-labelledby="about-heading">
       <div className="section-wrap about-grid">
         <header className="about-heading">
-          <span className="about-category"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><rect width="12" height="12" fill="#ff3c00" /></svg><span>{content.about.eyebrow}</span></span>
+          <span className="about-category"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><rect width="12" height="12" fill="var(--brand-primary, #ff3c00)" /></svg><span>{content.about.eyebrow}</span></span>
           <h2 id="about-heading">{content.about.heading}</h2>
         </header>
         <div className="about-small"><Image src={content.about.smallImage} alt={content.about.smallImageAlt} width={480} height={440} /></div>

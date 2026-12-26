@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   // Application Manager. Runtime routes (including the subscription API)
   // remain enabled; this is not a static export.
   output: "standalone",
+  outputFileTracingIncludes: {
+    "/api/brand-svg/*": ["./public/assets/**/*.svg", "./public/blog/covers/*.svg", "./public/bimi/*.svg", "./public/figma/*.svg"],
+  },
   poweredByHeader: false,
   // The homepage lives at the root; /home is only a legacy alias.
   async redirects() {

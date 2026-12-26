@@ -1,4 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
+import brandSvgPaths from "@/lib/brand-svg-paths.json";
+
+const brandSvgs = new Set(brandSvgPaths);
 
 // CSRF defense-in-depth for admin API mutations: browsers always send an
 // Origin header on POST/PUT/DELETE fetches, so reject cross-origin calls.
@@ -55,7 +58,9 @@ export function middleware(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  const response = brandSvgs.has(request.nextUrl.pathname)
+    ? NextResponse.rewrite(new URL(`/api/brand-svg${request.nextUrl.pathname}`, request.url), { request: { headers: requestHeaders } })
+    : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
   response.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   response.headers.set("X-Content-Type-Options", "nosniff");
