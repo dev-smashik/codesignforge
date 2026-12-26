@@ -4,7 +4,17 @@ export const TEAM_ACTIONS = ["read", "create", "update", "delete", "submit", "ap
 export const TEAM_PERMISSIONS = TEAM_RESOURCES.flatMap((resource) => TEAM_ACTIONS.map((action) => `${resource}.${action}`));
 
 export function validPermissions(value: unknown): string[] {
-  return Array.isArray(value) ? [...new Set(value.filter((p): p is string => typeof p === "string" && TEAM_PERMISSIONS.includes(p)))] : [];
+  if (!Array.isArray(value)) return [];
+  const selected = value.filter((p): p is string => typeof p === "string" && TEAM_PERMISSIONS.includes(p));
+  return [...new Set([...selected, ...selected.map(p => p.split(".")[0] + ".read")])];
+}
+
+export function effectiveTeamPermissions(value: unknown, totpEnabled: boolean) {
+  return validPermissions(value).filter(p => totpEnabled || !p.endsWith(".approve"));
+}
+
+export function mayReviewRevision(actorId: string, owner: boolean, authorId: string) {
+  return owner || actorId !== authorId;
 }
 
 export const DEFAULT_TEAM_ROLES = [

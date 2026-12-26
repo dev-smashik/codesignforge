@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { can, getTeamActor, sameOrigin } from "@/lib/team-auth";
-import { TEAM_RESOURCES } from "@/lib/team-permissions";
+import { TEAM_RESOURCES, mayReviewRevision } from "@/lib/team-permissions";
 import { contentHash, invalidateContent, publishRevision, recordFor, validateRecord, WorkflowError } from "@/lib/team-content";
 
 const resource = z.enum(TEAM_RESOURCES);
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
       await prisma.teamAuditEvent.create({ data: { actorId: actor.id, action: "revision.submitted", subject: revision.id } });
     } else if (data.action === "review") {
       if (!can(actor, revision.resource + ".approve")) return fail("Permission denied.", 403);
-      if (revision.authorId === actor.id && !actor.owner) return fail("Another reviewer must approve your changes.", 403);
+      if (!mayReviewRevision(actor.id, actor.owner, revision.authorId)) return fail("Another reviewer must approve your changes.", 403);
       if (revision.status !== "pending") return fail("Revision is not pending.", 409);
       if (data.decision === "changes" && !data.note) return fail("Add a review note.");
       let result: Awaited<ReturnType<typeof publishRevision>> | undefined;

@@ -4,12 +4,12 @@ import { promisify } from "node:util";
 import { cookies } from "next/headers";
 import { isAdminSessionValid } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
-import { DEFAULT_TEAM_ROLES, validPermissions } from "@/lib/team-permissions";
+import { DEFAULT_TEAM_ROLES, effectiveTeamPermissions } from "@/lib/team-permissions";
 
 const scrypt = promisify(scryptCallback);
 const COOKIE = "codesign-team-session";
 const SESSION_SECONDS = 60 * 60 * 12;
-export type TeamActor = { id: string; owner: boolean; name: string; permissions: string[] };
+export type TeamActor = { id: string; owner: boolean; name: string; permissions: string[]; needsAuthenticator?: boolean };
 export const tokenHash = (token: string) => createHash("sha256").update(token).digest("hex");
 export const newToken = () => randomBytes(32).toString("base64url");
 
@@ -40,7 +40,9 @@ export async function getTeamActor(): Promise<TeamActor | null> {
   if (!token || !/^[\w-]{43}$/.test(token)) return null;
   const session = await prisma.teamSession.findUnique({ where: { tokenHash: tokenHash(token) }, include: { member: { include: { role: true } } } });
   if (!session || session.expiresAt <= new Date() || session.member.status !== "active" || !session.member.role) return null;
-  return { id: session.member.id, owner: false, name: session.member.name || session.member.email, permissions: validPermissions(session.member.role.permissions) };
+  const permissions = effectiveTeamPermissions(session.member.role.permissions, session.member.totpEnabled);
+  return { id: session.member.id, owner: false, name: session.member.name || session.member.email, permissions,
+    needsAuthenticator: !session.member.totpEnabled && effectiveTeamPermissions(session.member.role.permissions, true).some(p => p.endsWith(".approve")) };
 }
 
 export function can(actor: TeamActor, permission: string) { return actor.owner || actor.permissions.includes(permission); }

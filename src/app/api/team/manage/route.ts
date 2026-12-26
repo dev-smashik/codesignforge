@@ -12,6 +12,7 @@ const input = z.discriminatedUnion("action", [
   z.object({ action: z.literal("deleteRole"), id: z.string().min(1) }),
   z.object({ action: z.literal("reset"), id: z.string().min(1) }),
   z.object({ action: z.literal("revoke"), id: z.string().min(1) }),
+  z.object({ action: z.literal("resetTotp"), id: z.string().min(1) }),
 ]);
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -20,7 +21,7 @@ export async function GET() {
   if (!actor?.owner) return fail("Owner access required.", 403);
   await ensureTeamRoles();
   const [members, roles] = await Promise.all([
-    prisma.teamMember.findMany({ select: { id: true, email: true, name: true, bio: true, jobTitle: true, avatar: true, status: true, roleId: true, lastLoginAt: true, invitationExpires: true }, orderBy: { createdAt: "desc" } }),
+    prisma.teamMember.findMany({ select: { id: true, email: true, name: true, bio: true, jobTitle: true, avatar: true, status: true, roleId: true, totpEnabled: true, lastLoginAt: true, invitationExpires: true }, orderBy: { createdAt: "desc" } }),
     prisma.teamRole.findMany({ orderBy: { name: "asc" } }),
   ]);
   return NextResponse.json({ members, roles, permissions: TEAM_PERMISSIONS });
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
       await teamAudit(actor.id, "invitation.sent", member.id);
     } else if (data.action === "role") {
       const permissions = validPermissions(data.permissions);
-      if (permissions.length !== new Set(data.permissions).size) return fail("Unknown permission.");
+      if (data.permissions.some(p => !TEAM_PERMISSIONS.includes(p))) return fail("Unknown permission.");
       if (data.id) await prisma.teamRole.update({ where: { id: data.id }, data: { name: data.name, permissions } });
       else await prisma.teamRole.create({ data: { name: data.name, permissions } });
       await teamAudit(actor.id, "role.saved", data.id ?? data.name);
@@ -75,6 +76,14 @@ export async function POST(request: Request) {
     } else if (data.action === "revoke") {
       await prisma.teamSession.deleteMany({ where: { memberId: data.id } });
       await teamAudit(actor.id, "sessions.revoked", data.id);
+    } else if (data.action === "resetTotp") {
+      const changed = await prisma.teamMember.findUnique({ where: { id: data.id }, select: { id: true } });
+      if (!changed) return fail("Member not found.", 404);
+      await prisma.$transaction([
+        prisma.teamMember.update({ where: { id: data.id }, data: { totpSecret: null, totpEnabled: false } }),
+        prisma.teamSession.deleteMany({ where: { memberId: data.id } }),
+        prisma.teamAuditEvent.create({ data: { actorId: actor.id, action: "totp.reset", subject: data.id } }),
+      ]);
     } else if (data.action === "reset") {
       const member = await prisma.teamMember.findUnique({ where: { id: data.id } });
       if (!member || member.status !== "active") return fail("Active member not found.");
