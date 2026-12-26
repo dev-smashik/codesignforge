@@ -2,6 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { clientUuid } from "@/lib/client-uuid";
+import { AdminShell } from "./admin-shell";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card } from "@/components/ui/card";
 import type { SiteContent } from "@/lib/site-content";
 import { DEFAULT_BRAND_PRIMARY, normalizeBrandPrimary } from "@/lib/brand-colors";
 import { defaultProjectOverview, projectOverviewFontOptions, toolIconFor, type ProjectToolIcon } from "@/lib/project-overview";
@@ -83,7 +90,6 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
 ];
 const editorSections = sectionGroups.flatMap((group) => group.sections);
 const inputClass = "mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring";
-const cardClass = "rounded-xl border border-border bg-card text-card-foreground shadow-sm";
 
 function titleFor(key: string) { return key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]/g, " ").replace(/^./, (s) => s.toUpperCase()); }
 function isObject(value: JsonValue): value is { [key: string]: JsonValue } { return Boolean(value) && typeof value === "object" && !Array.isArray(value); }
@@ -126,7 +132,7 @@ function VideoUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: 
         result = await readApiPayload(response);
         if (!response.ok) throw new Error(payloadError(result, "Upload failed."));
       } else {
-        const uploadId = crypto.randomUUID();
+        const uploadId = clientUuid();
         const total = Math.ceil(file.size / VIDEO_CHUNK_BYTES);
         result = {};
         try {
@@ -342,11 +348,11 @@ function PortfolioSlideCard({ slide, index, total, onChange, onMove, onDelete, o
                 : `⚠ ${dimensions.w.toLocaleString()} × ${dimensions.h.toLocaleString()} px is ${imageRatioLabel(dimensions.w, dimensions.h)}, not 4:5. The card is ${CARD_SIZE_LABEL}, so this image will be ${slide.isEditorial ? "letterboxed on its ground color" : "cropped to fill"}. Upload a 4:5 image (e.g. 1,200 × 1,500 px) for a perfect fit.`}
         </div>}
       </div>
-      <label className="block text-sm font-medium">Image URL or path<input className={inputClass} value={src} onChange={(event) => set("src", event.target.value)} placeholder="/images/... or https://…" /></label>
+      <label className="block text-sm font-medium">Image URL or path<Input className={inputClass} value={src} onChange={(event) => set("src", event.target.value)} placeholder="/images/... or https://…" /></label>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm font-medium">Caption title<input className={inputClass} value={String(slide.title ?? "")} onChange={(event) => set("title", event.target.value)} placeholder="e.g. Cobalt Visor" /></label>
-        <label className="block text-sm font-medium">Caption tag<input className={inputClass} value={String(slide.tag ?? "")} onChange={(event) => set("tag", event.target.value)} placeholder="e.g. 01 · Optical Portrait" /></label>
-        <label className="block text-sm font-medium">Image alt text<input className={inputClass} value={String(slide.alt ?? "")} onChange={(event) => set("alt", event.target.value)} placeholder="Describe the image for accessibility" /></label>
+        <label className="block text-sm font-medium">Caption title<Input className={inputClass} value={String(slide.title ?? "")} onChange={(event) => set("title", event.target.value)} placeholder="e.g. Cobalt Visor" /></label>
+        <label className="block text-sm font-medium">Caption tag<Input className={inputClass} value={String(slide.tag ?? "")} onChange={(event) => set("tag", event.target.value)} placeholder="e.g. 01 · Optical Portrait" /></label>
+        <label className="block text-sm font-medium">Image alt text<Input className={inputClass} value={String(slide.alt ?? "")} onChange={(event) => set("alt", event.target.value)} placeholder="Describe the image for accessibility" /></label>
         <label className="block text-sm font-medium">Study kind<select className={inputClass} value={String(slide.kind ?? "Generated Study")} onChange={(event) => set("kind", event.target.value)}><option value="Generated Study">Generated Study</option><option value="Editorial Graphic">Editorial Graphic</option></select></label>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -382,7 +388,7 @@ function PortfolioCarouselEditor({ value, path, onChange, onImageDeleted }: { va
     <section className="space-y-4 rounded-lg border border-border p-4 md:p-5">
       <div><h3 className="font-semibold">Section text</h3><p className="mt-1 text-xs text-muted-foreground">Shown above the carousel on the homepage.</p></div>
       <div className="grid gap-4">
-        <label className="block text-sm font-medium">Heading<input className={inputClass} value={String(data.heading ?? "")} onChange={(event) => update("heading", event.target.value)} /></label>
+        <label className="block text-sm font-medium">Heading<Input className={inputClass} value={String(data.heading ?? "")} onChange={(event) => update("heading", event.target.value)} /></label>
         <label className="block text-sm font-medium">Description<textarea className={`${inputClass} min-h-20 resize-y`} value={String(data.description ?? "")} onChange={(event) => update("description", event.target.value)} /></label>
       </div>
     </section>
@@ -442,7 +448,7 @@ function ServicesImagesEditor({ value, path, onChange, onImageDeleted }: { value
         onUploaded={(src) => onChange([...path, "overview", "imageSrc"], src)}
         onDeleted={removeOrClear([...path, "overview", "imageSrc"])}
       />
-      <label className="block text-sm font-medium">Hero image alt text<input className={inputClass} value={String(overview.imageAlt ?? "")} onChange={(event) => onChange([...path, "overview", "imageAlt"], event.target.value)} placeholder="Describe the image for accessibility" /></label>
+      <label className="block text-sm font-medium">Hero image alt text<Input className={inputClass} value={String(overview.imageAlt ?? "")} onChange={(event) => onChange([...path, "overview", "imageAlt"], event.target.value)} placeholder="Describe the image for accessibility" /></label>
     </section>
 
     <section className="space-y-4">
@@ -453,7 +459,7 @@ function ServicesImagesEditor({ value, path, onChange, onImageDeleted }: { value
         return <div key={`${String(item.title ?? "service")}-${index}`} className="rounded-lg border border-border p-4">
           <p className="text-sm font-semibold">{String(index + 1).padStart(2, "0")} · {String(item.title ?? "Service")}</p>
           <ImageUpload src={String(item.imageSrc ?? "")} guidance={servicesImageGuidance.card} onUploaded={(src) => onChange(imagePath, src)} onDeleted={removeOrClear(imagePath)} />
-          <label className="mt-3 block text-sm font-medium">Image alt text<input className={inputClass} value={String(item.imageAlt ?? "")} onChange={(event) => onChange([...path, "services", "items", index, "imageAlt"], event.target.value)} placeholder="Describe the image for accessibility" /></label>
+          <label className="mt-3 block text-sm font-medium">Image alt text<Input className={inputClass} value={String(item.imageAlt ?? "")} onChange={(event) => onChange([...path, "services", "items", index, "imageAlt"], event.target.value)} placeholder="Describe the image for accessibility" /></label>
         </div>;
       })}
       {!items.length && <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No services yet. Add them in the Service list section first.</div>}
@@ -504,14 +510,14 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
   return <section className="space-y-5 rounded-xl border-2 border-primary/20 bg-primary/[0.025] p-4 md:p-5">
     <div><h4 className="text-base font-semibold">Project Overview · Hero (Step 1)</h4><p className="mt-1 text-xs leading-5 text-muted-foreground">Manage the project hero shown at the top of each overview page. Title and description are edited above; this section controls preview links, client metadata, tools, and the cover image. Save changes to publish.</p></div>
     <div className="grid gap-4 sm:grid-cols-2">
-      <label className="block text-sm font-medium">Page URL slug<input className={inputClass} value={String(project.slug ?? project.id ?? "")} onChange={(event) => onChange([...projectPath, "slug"], event.target.value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, ""))} placeholder="my-project-case-study" /></label>
-      <label className="block text-sm font-medium">Behance or live project URL<input className={inputClass} type="url" value={String(overview.behanceUrl ?? "")} onChange={(event) => setOverview("behanceUrl", event.target.value)} placeholder="https://www.behance.net/gallery/…" /></label>
-      <label className="block text-sm font-medium">Live preview URL<input className={inputClass} type="url" value={String(overview.liveUrl ?? "")} onChange={(event) => setOverview("liveUrl", event.target.value)} placeholder="https://your-live-project.com" /></label>
-      <label className="block text-sm font-medium">Client / project name<input className={inputClass} value={String(overview.client ?? "")} onChange={(event) => setOverview("client", event.target.value)} /></label>
-      <label className="block text-sm font-medium">Duration<input className={inputClass} value={String(overview.duration ?? "")} onChange={(event) => setOverview("duration", event.target.value)} placeholder="12 weeks" /></label>
-      <label className="block text-sm font-medium">Industry<input className={inputClass} value={String(overview.industry ?? "")} onChange={(event) => setOverview("industry", event.target.value)} /></label>
-      <label className="block text-sm font-medium">Project year<input className={inputClass} value={String(overview.year ?? "")} onChange={(event) => setOverview("year", event.target.value)} placeholder="2026" /></label>
-      <label className="block text-sm font-medium">Tools<input className={inputClass} value={String(overview.tools ?? "")} onChange={(event) => setOverview("tools", event.target.value)} placeholder="Figma, FigJam, Illustrator" /></label>
+      <label className="block text-sm font-medium">Page URL slug<Input className={inputClass} value={String(project.slug ?? project.id ?? "")} onChange={(event) => onChange([...projectPath, "slug"], event.target.value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, ""))} placeholder="my-project-case-study" /></label>
+      <label className="block text-sm font-medium">Behance or live project URL<Input className={inputClass} type="url" value={String(overview.behanceUrl ?? "")} onChange={(event) => setOverview("behanceUrl", event.target.value)} placeholder="https://www.behance.net/gallery/…" /></label>
+      <label className="block text-sm font-medium">Live preview URL<Input className={inputClass} type="url" value={String(overview.liveUrl ?? "")} onChange={(event) => setOverview("liveUrl", event.target.value)} placeholder="https://your-live-project.com" /></label>
+      <label className="block text-sm font-medium">Client / project name<Input className={inputClass} value={String(overview.client ?? "")} onChange={(event) => setOverview("client", event.target.value)} /></label>
+      <label className="block text-sm font-medium">Duration<Input className={inputClass} value={String(overview.duration ?? "")} onChange={(event) => setOverview("duration", event.target.value)} placeholder="12 weeks" /></label>
+      <label className="block text-sm font-medium">Industry<Input className={inputClass} value={String(overview.industry ?? "")} onChange={(event) => setOverview("industry", event.target.value)} /></label>
+      <label className="block text-sm font-medium">Project year<Input className={inputClass} value={String(overview.year ?? "")} onChange={(event) => setOverview("year", event.target.value)} placeholder="2026" /></label>
+      <label className="block text-sm font-medium">Tools<Input className={inputClass} value={String(overview.tools ?? "")} onChange={(event) => setOverview("tools", event.target.value)} placeholder="Figma, FigJam, Illustrator" /></label>
     </div>
     <div className="space-y-3 rounded-lg border border-border bg-background p-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -544,7 +550,7 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
       }) : <p className="text-xs text-muted-foreground">Add tools in the field above to customize their icons.</p>}
     </div>
     <div><p className="text-sm font-medium">Overview cover image</p><ImageUpload src={String(overview.heroImage ?? "")} guidance={imageDimensionGuidance([...projectPath, "overview", "heroImage"])} onUploaded={(src) => setOverview("heroImage", src)} onDeleted={(src, deleted) => { if (deleted) onImageDeleted(src); else setOverview("heroImage", ""); }} /></div>
-    <label className="block text-sm font-medium">Cover image alt text<input className={inputClass} value={String(overview.heroImageAlt ?? "")} onChange={(event) => setOverview("heroImageAlt", event.target.value)} /></label>
+    <label className="block text-sm font-medium">Cover image alt text<Input className={inputClass} value={String(overview.heroImageAlt ?? "")} onChange={(event) => setOverview("heroImageAlt", event.target.value)} /></label>
     <div className="space-y-3 rounded-lg border border-border bg-background p-3">
       <div><h5 className="text-sm font-semibold">Google Fonts</h5><p className="mt-1 text-xs text-muted-foreground">Choose a Google Font or enter another family name from fonts.google.com. The public overview loads the selected families.</p></div>
       {(["headingFont", "bodyFont"] as const).map((fontKey) => <label key={fontKey} className="block text-sm font-medium">{fontKey === "headingFont" ? "Heading font" : "Body font"}<input list={`project-google-fonts-${fontKey}`} className={inputClass} value={String(overview[fontKey] ?? "Inter Tight")} onChange={(event) => setOverview(fontKey, event.target.value)} placeholder="Type a Google Font name" /><datalist id={`project-google-fonts-${fontKey}`}>{projectOverviewFontOptions.map((font) => <option value={font} key={font} />)}</datalist></label>)}
@@ -575,7 +581,7 @@ function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: J
     setNewFilter("");
   };
   const addProject = () => {
-    const id = `project-${crypto.randomUUID()}`;
+    const id = `project-${clientUuid()}`;
     update("items", [...projects, {
       id,
       slug: id,
@@ -600,29 +606,29 @@ function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: J
     <details className="group rounded-lg border border-border">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden"><span><span className="block font-semibold">Page intro and controls</span><span className="mt-1 block text-xs text-muted-foreground">Edit the projects page heading, CTA, filters, and empty state.</span></span><span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition group-open:rotate-45">+</span></summary>
       <div className="space-y-4 border-t border-border p-4 md:p-5">
-      <div className="grid gap-4 sm:grid-cols-2"><label className="block text-sm font-medium">SEO title<input className={inputClass} value={String(data.metaTitle ?? "")} onChange={(event) => update("metaTitle", event.target.value)} /></label><label className="block text-sm font-medium">SEO description<input className={inputClass} value={String(data.metaDescription ?? "")} onChange={(event) => update("metaDescription", event.target.value)} /></label></div>
-      <label className="block text-sm font-medium">Heading<input className={inputClass} value={String(data.heading ?? "")} onChange={(event) => update("heading", event.target.value)} /></label>
-      <label className="block text-sm font-medium">Intro description<textarea className={`${inputClass} min-h-24 resize-y`} value={String(data.description ?? "")} onChange={(event) => update("description", event.target.value)} /></label>
+      <div className="grid gap-4 sm:grid-cols-2"><label className="block text-sm font-medium">SEO title<Input className={inputClass} value={String(data.metaTitle ?? "")} onChange={(event) => update("metaTitle", event.target.value)} /></label><label className="block text-sm font-medium">SEO description<Input className={inputClass} value={String(data.metaDescription ?? "")} onChange={(event) => update("metaDescription", event.target.value)} /></label></div>
+      <label className="block text-sm font-medium">Heading<Input className={inputClass} value={String(data.heading ?? "")} onChange={(event) => update("heading", event.target.value)} /></label>
+      <label className="block text-sm font-medium">Intro description<Textarea className="mt-1.5 min-h-24 resize-y" value={String(data.description ?? "")} onChange={(event) => update("description", event.target.value)} /></label>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm font-medium">Primary action label<input className={inputClass} value={String(data.action ?? "")} onChange={(event) => update("action", event.target.value)} /></label>
-          <label className="block text-sm font-medium">Primary action link<input className={inputClass} value={String(data.actionHref ?? "")} onChange={(event) => update("actionHref", event.target.value)} placeholder="/home#contact" /></label>
-        <label className="block text-sm font-medium">Show more label<input className={inputClass} value={String(data.showMore ?? "")} onChange={(event) => update("showMore", event.target.value)} /></label>
-        <label className="block text-sm font-medium">Statistic value<input className={inputClass} value={String(data.statValue ?? "")} onChange={(event) => update("statValue", event.target.value)} /></label>
-        <label className="block text-sm font-medium">Statistic label<input className={inputClass} value={String(data.statLabel ?? "")} onChange={(event) => update("statLabel", event.target.value)} /></label>
+        <label className="block text-sm font-medium">Primary action label<Input className={inputClass} value={String(data.action ?? "")} onChange={(event) => update("action", event.target.value)} /></label>
+          <label className="block text-sm font-medium">Primary action link<Input className={inputClass} value={String(data.actionHref ?? "")} onChange={(event) => update("actionHref", event.target.value)} placeholder="/home#contact" /></label>
+        <label className="block text-sm font-medium">Show more label<Input className={inputClass} value={String(data.showMore ?? "")} onChange={(event) => update("showMore", event.target.value)} /></label>
+        <label className="block text-sm font-medium">Statistic value<Input className={inputClass} value={String(data.statValue ?? "")} onChange={(event) => update("statValue", event.target.value)} /></label>
+        <label className="block text-sm font-medium">Statistic label<Input className={inputClass} value={String(data.statLabel ?? "")} onChange={(event) => update("statLabel", event.target.value)} /></label>
       </div>
-      <label className="block text-sm font-medium">Empty-filter message<input className={inputClass} value={String(data.emptyMessage ?? "")} onChange={(event) => update("emptyMessage", event.target.value)} /></label>
+      <label className="block text-sm font-medium">Empty-filter message<Input className={inputClass} value={String(data.emptyMessage ?? "")} onChange={(event) => update("emptyMessage", event.target.value)} /></label>
       <div className="space-y-3">
         <div><h4 className="text-sm font-semibold">Project filters</h4><p className="mt-1 text-xs text-muted-foreground">These appear on the public page. A project appears under a filter only when it has that exact tag.</p></div>
-        <label className="block text-sm font-medium">All projects filter label<input className={inputClass} value={filters[0] ?? "All Projects"} onChange={(event) => update("filters", [event.target.value, ...filters.slice(1)])} /></label>
+        <label className="block text-sm font-medium">All projects filter label<Input className={inputClass} value={filters[0] ?? "All Projects"} onChange={(event) => update("filters", [event.target.value, ...filters.slice(1)])} /></label>
         <div className="flex flex-wrap gap-2">{filters.slice(1).map((filter, index) => { const filterIndex = index + 1; return <div key={`${filter}-${filterIndex}`} className="flex items-center gap-2 rounded-full border border-border bg-muted/25 py-1 pl-3 pr-1.5"><input aria-label={`Filter ${filterIndex + 1}`} className="w-36 bg-transparent text-sm outline-none" value={filter} onChange={(event) => update("filters", filters.map((item, i) => i === filterIndex ? event.target.value : item))} /><button type="button" className="rounded-full px-2 py-0.5 text-sm text-destructive hover:bg-destructive/10" aria-label={`Remove ${filter} filter`} onClick={() => update("filters", filters.filter((_, i) => i !== filterIndex))}>×</button></div>; })}</div>
-        <div className="flex max-w-lg gap-2"><input className={inputClass} value={newFilter} onChange={(event) => setNewFilter(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addFilter(newFilter); } }} placeholder="Add a filter" /><button type="button" onClick={() => addFilter(newFilter)} className="mt-1.5 shrink-0 rounded-md border border-border px-3 text-sm font-medium hover:bg-accent">Add filter</button></div>
+        <div className="flex max-w-lg gap-2"><Input className={inputClass} value={newFilter} onChange={(event) => setNewFilter(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addFilter(newFilter); } }} placeholder="Add a filter" /><button type="button" onClick={() => addFilter(newFilter)} className="mt-1.5 shrink-0 rounded-md border border-border px-3 text-sm font-medium hover:bg-accent">Add filter</button></div>
       </div>
       </div>
     </details>
 
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3"><div><h3 className="font-semibold">Projects ({projects.length})</h3><p className="mt-1 text-xs text-muted-foreground">Search for a project, then expand only the one you want to edit.</p></div><div className="flex flex-wrap items-center gap-2"><button type="button" onClick={() => projectListRef.current?.querySelectorAll<HTMLDetailsElement>("details[data-admin-project]").forEach((item) => { item.open = true; })} className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Expand all</button><button type="button" onClick={() => projectListRef.current?.querySelectorAll<HTMLDetailsElement>("details[data-admin-project]").forEach((item) => { item.open = false; })} className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Collapse all</button><button type="button" onClick={addProject} className="rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">Add project</button></div></div>
-      <input className={inputClass} value={projectQuery} onChange={(event) => setProjectQuery(event.target.value)} placeholder="Search title, category, client, or tag…" aria-label="Search projects" />
+      <Input className={inputClass} value={projectQuery} onChange={(event) => setProjectQuery(event.target.value)} placeholder="Search title, category, client, or tag…" aria-label="Search projects" />
       <div ref={projectListRef} className="space-y-4">{visibleProjects.map(({ project, index }) => {
         const projectPath = [...path, "items", index];
         const tags = Array.isArray(project.tags) ? project.tags.filter((tag): tag is string => typeof tag === "string") : [];
@@ -636,10 +642,10 @@ function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: J
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 [&::-webkit-details-marker]:hidden md:px-5"><span className="flex min-w-0 items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold">{String(index + 1).padStart(2, "0")}</span><span className="min-w-0"><span className="block truncate font-semibold">{String(project.title ?? "Untitled project")}</span><span className="mt-0.5 block truncate text-xs text-muted-foreground">{String(project.category ?? "Uncategorized")} · {tags.length} tags</span></span></span><span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition group-open:rotate-45">+</span></summary>
           <div className="space-y-5 border-t border-border p-4 md:p-5"><header className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-muted-foreground">Project details and overview content</p><div className="flex flex-wrap items-center gap-2"><a href={`/projects/${encodeURIComponent(String(project.slug || project.id))}`} target="_blank" rel="noreferrer" className="rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-accent">Preview overview ↗</a><button type="button" aria-label={`Move ${String(project.title ?? "project")} up`} disabled={index === 0} onClick={() => moveProject(index, -1)} className="rounded-md border border-border px-2.5 py-1.5 text-sm hover:bg-accent disabled:opacity-40">↑</button><button type="button" aria-label={`Move ${String(project.title ?? "project")} down`} disabled={index === projects.length - 1} onClick={() => moveProject(index, 1)} className="rounded-md border border-border px-2.5 py-1.5 text-sm hover:bg-accent disabled:opacity-40">↓</button><button type="button" onClick={deleteProject} className="rounded-md border border-destructive/40 px-3 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10">Delete project</button></div></header>
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="block text-sm font-medium">Project title<input className={inputClass} value={String(project.title ?? "")} onChange={(event) => setProject("title", event.target.value)} /></label>
-            <label className="block text-sm font-medium">Category<input className={inputClass} value={String(project.category ?? "")} onChange={(event) => setProject("category", event.target.value)} placeholder="e.g. UI/UX Design" /></label>
+            <label className="block text-sm font-medium">Project title<Input className={inputClass} value={String(project.title ?? "")} onChange={(event) => setProject("title", event.target.value)} /></label>
+            <label className="block text-sm font-medium">Category<Input className={inputClass} value={String(project.category ?? "")} onChange={(event) => setProject("category", event.target.value)} placeholder="e.g. UI/UX Design" /></label>
           </div>
-          <label className="block text-sm font-medium">Project image alt text<input className={inputClass} value={String(project.imageAlt ?? "")} onChange={(event) => setProject("imageAlt", event.target.value)} /></label>
+          <label className="block text-sm font-medium">Project image alt text<Input className={inputClass} value={String(project.imageAlt ?? "")} onChange={(event) => setProject("imageAlt", event.target.value)} /></label>
           <div><p className="text-sm font-medium">Project image</p><ImageUpload src={String(project.image ?? "")} guidance={imageDimensionGuidance(["projectsPage", "items", "image"])} onUploaded={(src) => setProject("image", src)} onDeleted={(src, deleted) => { if (deleted) onImageDeleted(src); else setProject("image", ""); }} /></div>
           <div className="space-y-2"><div><p className="text-sm font-medium">Description</p><p className="mt-1 text-xs text-muted-foreground">Select any text to format it. Formatting is saved when you leave the editor, then click Save changes.</p></div><RichTextEditor key={String(project.id ?? index)} value={String(project.description ?? "")} onChange={(html) => setProject("description", html)} /></div>
           <div className="space-y-3 rounded-lg border border-border/70 p-3">
@@ -823,7 +829,6 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
   const [content, setContent] = useState(initialContent as unknown as JsonValue);
   const savedContent = useRef(initialContent as unknown as JsonValue);
   const [active, setActive] = useState("hero");
-  const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<string | null>(null);
@@ -900,11 +905,6 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
     finally { setSaving(false); }
   };
 
-  const logout = async () => { await fetch("/api/admin/logout", { method: "POST" }); window.location.assign("/admin"); };
-  const filteredGroups = sectionGroups.map((group) => ({
-    ...group,
-    sections: group.sections.filter((section) => `${group.label} ${section.label}`.toLowerCase().includes(query.toLowerCase())),
-  })).filter((group) => group.sections.length > 0);
   const activeValue = activeSection.path.reduce<JsonValue | undefined>((value, part) => isObject(value as JsonValue) ? (value as { [key: string]: JsonValue })[part] : undefined, content);
   const serviceItems = isObject(content) && isObject(content.servicePage) && isObject(content.servicePage.services) && Array.isArray(content.servicePage.services.items)
     ? content.servicePage.services.items.filter(isObject).map((item) => ({ title: String(item.title ?? ""), description: String(item.description ?? ""), bullets: Array.isArray(item.bullets) ? item.bullets.filter((bullet): bullet is string => typeof bullet === "string") : [], imageSrc: String(item.imageSrc ?? ""), imageAlt: String(item.imageAlt ?? "") }))
@@ -912,33 +912,20 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
   const servicePreviewSlug = serviceItems[0] ? serviceSlug(serviceItems[0].title) : "";
   const previewHref = activeSection.id === "portfolio" ? "/#projects" : activeSection.id === "termsConditions" ? "/terms-and-conditions" : activeSection.id === "bookingUrl" ? "/booking" : activeSection.group === "legal" ? "/privacy-policy" : activeSection.group === "serviceDetails" && servicePreviewSlug ? `/services/${servicePreviewSlug}` : activeSection.group === "servicesPage" ? "/services" : activeSection.group === "projectsPage" ? "/projects" : activeSection.group === "aboutPage" ? "/about" : "/";
 
-  return <div className="min-h-screen bg-background text-foreground">
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur md:px-8">
-      <div className="flex items-center gap-3"><div className="grid size-9 place-items-center rounded-lg bg-primary font-bold text-primary-foreground">CF</div><div><p className="text-sm font-semibold">Codesign Forge</p><p className="text-xs text-muted-foreground">Website content</p></div></div>
-      <div className="flex items-center gap-2"><a className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" href="/admin/blog">Blog posts ✎</a><a className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" href="/admin/security">Security</a><a className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" href={previewHref} target="_blank" rel="noreferrer">Preview site ↗</a><button className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent" onClick={logout}>Sign out</button></div>
-    </header>
-    <div className="mx-auto grid max-w-[1440px] gap-6 p-4 md:grid-cols-[240px_minmax(0,1fr)] md:p-8">
-      <aside className="space-y-4 md:sticky md:top-24 md:h-[calc(100vh-7rem)] md:overflow-auto">
-        <input className={inputClass} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a section…" aria-label="Find a section" />
-        <nav aria-label="Website pages" className="space-y-2">
-          {filteredGroups.map((group) => <details key={group.id} open={group.id === activeSection.group} className="rounded-lg border border-border bg-card">
-            <summary className="cursor-pointer list-none px-3 py-2.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">{group.label}<span className="float-right text-muted-foreground">{group.sections.length}</span></summary>
-            <div className="space-y-1 border-t border-border p-2">{group.sections.map((section) => <button type="button" onClick={() => setActive(section.id)} key={section.id} className={`w-full rounded-md px-3 py-2 text-left text-sm font-medium transition ${active === section.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}>{section.label}</button>)}</div>
-          </details>)}
-        </nav>
-        <div className={`${cardClass} hidden p-4 text-xs leading-5 text-muted-foreground md:block`}>Edit copy, links, image paths, labels and list items for the entire site. Layout and animation stay in the site components.</div>
-      </aside>
-      <main className="min-w-0">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm text-muted-foreground">{sectionGroups.find((group) => group.id === activeSection.group)?.label} page / Content editor</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">{activeSection.label}</h1></div>{activeSection.id !== "emailSettings" && <button type="button" disabled={saving} onClick={save} className="rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90 disabled:cursor-wait disabled:opacity-60">{saving ? "Saving…" : "Save changes"}</button>}</div>
+  return <AdminShell title={activeSection.label} groups={sectionGroups} active={active} onSelect={setActive} previewHref={previewHref}>
+    <main className="admin-editor-content min-w-0">
+      <div className="admin-page-heading"><div><p className="text-sm font-medium text-muted-foreground">{sectionGroups.find((group) => group.id === activeSection.group)?.label} / Content editor</p><h1 className="mt-2">{activeSection.label}</h1><p className="mt-2 text-sm text-muted-foreground">Manage the content published on your website.</p></div>
+        {activeSection.id !== "emailSettings" && <Button type="button" size="lg" disabled={saving || !contentLoaded} onClick={save}>{saving ? "Saving…" : "Save changes"}</Button>}
+      </div>
         {status && <div role="status" className={`mb-4 rounded-lg border px-4 py-3 text-sm ${status.includes("saved") || status.includes("deleted") ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700" : status.includes("Unsaved") ? "border-amber-500/30 bg-amber-500/10 text-amber-700" : "border-destructive/30 bg-destructive/10 text-destructive"}`}>{status}</div>}
-        {activeSection.id === "emailSettings" ? <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 border-b border-border pb-4"><h2 className="text-base font-semibold">Mailbox SMTP configuration</h2><p className="mt-1 text-sm text-muted-foreground">These settings are used by every contact form on the site.</p></div><EmailSettingsEditor /></section> : <section className={`${cardClass} p-4 md:p-6`}><div className="mb-5 flex items-center justify-between border-b border-border pb-4"><div><h2 className="text-base font-semibold">{activeSection.label}</h2><p className="mt-1 text-sm text-muted-foreground">Update this section’s published content.</p></div><span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">Live content</span></div>
+        {activeSection.id === "emailSettings" ? <Card className="gap-0 rounded-xl py-0 p-4 md:p-6"><div className="mb-5 border-b border-border pb-4"><h2 className="text-base font-semibold">Mailbox SMTP configuration</h2><p className="mt-1 text-sm text-muted-foreground">These settings are used by every contact form on the site.</p></div><EmailSettingsEditor /></Card> : <Card className="gap-0 rounded-xl py-0 p-4 md:p-6"><div className="mb-5 flex items-center justify-between border-b border-border pb-4"><div><h2 className="text-base font-semibold">{activeSection.label}</h2><p className="mt-1 text-sm text-muted-foreground">Update this section’s published content.</p></div><Badge variant="secondary">Live content</Badge></div>
           {activeSection.id === "video" && isObject(content) && <VideoUpload src={String((content.video as Record<string, JsonValue>)?.src ?? "")} onUploaded={(src) => updateAtPath(["video", "src"], src)} onDeleted={() => updateAtPath(["video", "src"], "")} />}
           {activeSection.id === "brandColors" && <div className="max-w-xl space-y-4">
             <p className="text-sm text-muted-foreground">Set the primary color for buttons, links, gradients and brand illustrations across the website. Save changes to publish.</p>
             <label className="block text-sm font-medium">Primary color
               <div className="mt-2 flex items-center gap-3">
                 <input type="color" aria-label="Choose primary color" className="h-10 w-14 cursor-pointer rounded border border-border bg-background" value={normalizeBrandPrimary((activeValue && isObject(activeValue)) ? activeValue.primary : undefined)} onChange={(event) => updateAtPath(["brandColors", "primary"], event.target.value)} />
-                <input className={inputClass} aria-label="Primary color hex" value={String((activeValue && isObject(activeValue)) ? activeValue.primary ?? "" : DEFAULT_BRAND_PRIMARY)} onChange={(event) => updateAtPath(["brandColors", "primary"], event.target.value)} placeholder="#ff3c00" maxLength={7} />
+                <Input className={inputClass} aria-label="Primary color hex" value={String((activeValue && isObject(activeValue)) ? activeValue.primary ?? "" : DEFAULT_BRAND_PRIMARY)} onChange={(event) => updateAtPath(["brandColors", "primary"], event.target.value)} placeholder="#ff3c00" maxLength={7} />
               </div>
             </label>
             <div className="rounded-lg border border-border p-4">
@@ -973,9 +960,8 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
                 : activeSection.id === "servicePage.details"
               ? <ServiceDetailsEditor value={activeValue ?? {}} services={serviceItems} path={activeSection.path} onChange={updateAtPath} />
               : activeSection.id !== "privacyPolicy" && activeSection.id !== "termsConditions" && activeSection.id !== "bookingUrl" && activeSection.id !== "brandColors" && activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload onImageDeleted={clearDeletedImageReferences} />}</div>
-        </section>}
+        </Card>}
         <p className="mt-4 text-xs text-muted-foreground">{savedAt ? `Last saved ${new Date(savedAt).toLocaleString()}` : "Content will be saved to the website database."}</p>
-      </main>
-    </div>
-  </div>;
+    </main>
+  </AdminShell>;
 }

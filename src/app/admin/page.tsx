@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { isAdminSessionValid } from "@/lib/admin-auth";
 import { getWebsiteContent } from "@/lib/website-content";
 import { readFile } from "node:fs/promises";
@@ -27,7 +26,5 @@ export default async function AdminPage() {
     termsConditions: (content as typeof content & { termsConditions?: string }).termsConditions ?? privacyMarkdownToHtml(termsMarkdown),
     privacyPolicyBackground: (content as typeof content & { privacyPolicyBackground?: string }).privacyPolicyBackground ?? "",
   };
-  return <><div style={{ padding: "10px 20px", background: "#161616", color: "#fff", textAlign: "right" }}>
-    <a href="/workspace" style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>Open team workspace</a>
-  </div><AdminEditor initialContent={initialContent} /></>;
+  return <AdminEditor initialContent={initialContent} />;
 }
