@@ -11,6 +11,7 @@ import { ServiceContact, ServiceFooter } from "@/components/services/service-pag
 import type { SiteContent } from "@/lib/site-content";
 import { googleFontsStylesheet, projectOverviewHref, resolveProjectOverview, toolIconFor, type OverviewProject } from "@/lib/project-overview";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
+import { ProjectSectionContent } from "@/components/projects/project-section-content";
 
 type Project = SiteContent["projectsPage"]["items"][number] & OverviewProject;
 
@@ -71,9 +72,11 @@ function DetailHero({ project }: { project: Project }) {
   </section>;
 }
 
-function OverviewArtwork() {
+function OverviewArtwork({ project }: { project: Project }) {
+  const overview = resolveProjectOverview(project.overview);
+  const image = /^(\/(?![\/\\])|https:\/\/)/i.test(overview.heroImage) ? overview.heroImage : "";
   return <section className="project-overview-feature" aria-label="Featured project interface">
-    <div className="project-overview-feature-placeholder" aria-hidden="true" />
+    <div className="project-overview-feature-placeholder">{image && <Image src={image} alt={overview.heroImageAlt || project.title} fill sizes="(max-width: 760px) 92vw, 1280px" style={{ objectFit: "cover" }} unoptimized />}</div>
   </section>;
 }
 
@@ -83,7 +86,7 @@ function ProjectStoryIntro({ project }: { project: Project }) {
     ["Industry", overview.industry],
     ["Services", project.tags?.length ? project.tags.join(" · ") : project.category],
     ["Duration", overview.duration],
-    ["Year", "2026"],
+    ["Year", overview.year || "2026"],
   ];
 
   return <section className="project-overview-story-intro" aria-labelledby="project-story-title">
@@ -257,9 +260,10 @@ function ProjectOverviewContent({ project, content }: { project: Project; conten
     <HomeNavbar page="service-detail" />
     <main className="project-overview-page" style={{ "--project-heading-font": `"${overview.headingFont}"`, "--project-body-font": `"${overview.bodyFont}"` } as CSSProperties}>
       <DetailHero project={project} />
-      <OverviewArtwork />
-      <ProjectStoryIntro project={project} />
-      <ProjectStoryPanels />
+      <OverviewArtwork project={project} />
+      {Array.isArray(project.overview?.sections)
+        ? <ProjectSectionContent sections={project.overview.sections} details={[["Industry", overview.industry], ["Services", project.tags?.length ? project.tags.join(" · ") : project.category], ["Duration", overview.duration], ["Year", overview.year || "2026"]]} />
+        : <><ProjectStoryIntro project={project} /><ProjectStoryPanels /></>}
       <RelatedProjects current={project} items={content.projectsPage.items} />
       <TestimonialsSection />
       <ImmersiveMotionCTA />

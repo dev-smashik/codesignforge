@@ -1,3 +1,5 @@
+import type { ProjectSection } from "@/lib/project-sections";
+
 export type ProjectOverviewBlock = {
   id: string;
   heading: string;
@@ -19,6 +21,7 @@ export type ProjectOverviewData = {
   client: string;
   duration: string;
   industry: string;
+  year?: string;
   tools: string;
   toolIcons: ProjectToolIcon[];
   heroImage: string;
@@ -28,6 +31,7 @@ export type ProjectOverviewData = {
   headingFont: string;
   bodyFont: string;
   blocks: ProjectOverviewBlock[];
+  sections?: ProjectSection[];
 };
 
 const TOOL_BADGES: Record<string, { label: string; bg: string; color: string }> = {

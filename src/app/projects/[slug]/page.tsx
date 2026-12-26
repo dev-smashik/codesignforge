@@ -11,7 +11,7 @@ type PageProps = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const [{ slug }, content] = await Promise.all([params, getWebsiteContent()]);
-  const project = slug === selloraDemoProject.slug ? selloraDemoProject : content.projectsPage.items.find((item) => item.id === slug || (item as OverviewProject).slug === slug);
+  const project = content.projectsPage.items.find((item) => item.id === slug || (item as OverviewProject).slug === slug) ?? (slug === selloraDemoProject.slug ? selloraDemoProject : undefined);
   if (!project) return { title: "Project Not Found | Codesign Forge" };
   return pageMetadata({
     title: `${project.title} | Codesign Forge`,
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function Page({ params }: PageProps) {
   const [{ slug }, content] = await Promise.all([params, getWebsiteContent()]);
-  const project = slug === selloraDemoProject.slug ? selloraDemoProject : content.projectsPage.items.find((item) => item.id === slug || (item as OverviewProject).slug === slug);
+  const project = content.projectsPage.items.find((item) => item.id === slug || (item as OverviewProject).slug === slug) ?? (slug === selloraDemoProject.slug ? selloraDemoProject : undefined);
   if (!project) notFound();
   const caseStudyJsonLd = {
     "@context": "https://schema.org",
