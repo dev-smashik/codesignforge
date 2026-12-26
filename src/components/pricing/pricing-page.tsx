@@ -7,6 +7,7 @@ import { HomeNavbar } from "@/components/home/home-navbar";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
 import { ServiceFooter } from "@/components/services/service-page";
 import ShinyButton from "@/components/ui/shiny-button";
+import { HeroGradientBars } from "@/components/ui/hero-gradient-bars";
 import type { SiteContent } from "@/lib/site-content";
 
 type Plan = {
@@ -99,6 +100,7 @@ function PricingHero() {
   return <section className="pricing-hero" aria-labelledby="pricing-heading">
     <div className="pricing-hero-glow" aria-hidden="true" />
     <div className="pricing-reeded-glass" aria-hidden="true">{Array.from({ length: 35 }, (_, i) => <span key={i} />)}</div>
+    <HeroGradientBars className="pricing-hero-bars" />
     <div className="pricing-hero-inner">
       <div className="pricing-eyebrow"><span />Pricing</div>
       <div className="pricing-hero-copy">
