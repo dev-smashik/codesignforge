@@ -167,14 +167,22 @@ function ReviewCard({ revision: r, data, action }: { revision: Revision; data: W
 function ActivityEntry({ event, name }: { event: WorkspaceData["audit"][number]; name: string }) {
   const [detail, setDetail] = useState<unknown>(undefined);
   const [error, setError] = useState("");
+  const labels: Record<string, string> = { login: "Signed in", "profile.updated": "Profile updated", "profile.avatar.updated": "Profile picture updated", "invitation.sent": "Invitation sent", "invitation.accepted": "Invitation accepted", "revision.saved": "Draft saved", "revision.submitted": "Changes submitted", "revision.published": "Changes published", "revision.changes_requested": "Changes requested", "revision.restore_requested": "Restoration requested", "member.updated": "Member updated", "role.saved": "Role saved", "role.deleted": "Role deleted", "sessions.revoked": "Sessions revoked", "password.reset.sent": "Password reset sent", "password.changed": "Password changed", "password.reset": "Password reset", "totp.enabled": "Authenticator enabled", "totp.reset": "Authenticator reset", "media.uploaded": "Image uploaded" };
+  const readable = (s: string) => s.replace(/[._-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
   async function inspect() {
     try { const result = await api<{ detail: unknown }>("activity/" + encodeURIComponent(event.id)); setDetail(result.detail); }
     catch (e) { setError(e instanceof Error ? e.message : "Could not load details."); }
   }
-  return <div className="tw-row"><div><strong>{event.action}</strong><small>{name} · {event.subject}</small>
-    {detail === undefined ? <WorkspaceButton className="tw-secondary" onClick={() => void inspect()}>View details</WorkspaceButton> :
-      <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: 360, overflow: "auto" }}>{JSON.stringify(detail, null, 2)}</pre>}
-    {error && <small role="alert">{error}</small>}</div><small>{dateLabel(event.createdAt)}</small></div>;
+  const hasSubject = Boolean(event.subject);
+  return <article className="ws-activity-entry"><div className="ws-activity-heading"><div><strong>{labels[event.action] || readable(event.action)}</strong><small>{name}</small></div><time dateTime={event.createdAt}>{dateLabel(event.createdAt)}</time></div>
+    {hasSubject && <><button type="button" className="ws-activity-toggle" onClick={() => detail === undefined ? void inspect() : setDetail(undefined)}>{detail === undefined ? "View details" : "Hide details"}</button>
+      {detail !== undefined && <div className="ws-activity-details"><p>Reference <span>{event.subject}</span></p><ActivityDetails value={detail} /></div>}</>}
+    {error && <small role="alert">{error}</small>}</article>;
+}
+
+function ActivityDetails({ value }: { value: unknown }) {
+  if (!value || typeof value !== "object" || !Object.keys(value).length) return <p>No additional details recorded.</p>;
+  return <dl className="ws-activity-fields">{Object.entries(value).map(([key, item]) => <div key={key}><dt>{key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ")}</dt><dd>{item && typeof item === "object" ? <ActivityDetails value={item} /> : String(item ?? "—").replace(/<[^>]*>/g, " ")}</dd></div>)}</dl>;
 }
 
 function Profile({ data, refresh, notify }: { data: WorkspaceData; refresh: () => Promise<void>; notify: (s: string) => void }) {

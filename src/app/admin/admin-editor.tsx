@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { clientUuid } from "@/lib/client-uuid";
+import { Trash2 } from "lucide-react";
 import { AdminShell } from "./admin-shell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -776,7 +777,7 @@ function FieldEditor({ value, path, onChange, allowImageUpload = true, onImageDe
   if (Array.isArray(value)) {
     return <div className="space-y-3 rounded-lg border border-border/70 p-3">
       <div className="flex items-center justify-between gap-2"><span className="text-sm font-medium">{titleFor(key)} <span className="text-xs text-muted-foreground">({value.length})</span></span><button type="button" className="rounded-md border border-border px-2.5 py-1.5 text-xs font-medium hover:bg-accent" onClick={() => onChange(path, [...value, value.length ? structuredClone(value[value.length - 1]) : ""])}>Add item</button></div>
-      {value.map((item, index) => <div className="relative rounded-lg bg-muted/35 p-3 pr-10" key={index}><FieldEditor value={item} path={[...path, index]} onChange={onChange} allowImageUpload={allowImageUpload} onImageDeleted={onImageDeleted} /><button type="button" disabled={value.length === 1} aria-label={`Remove ${titleFor(key)} item ${index + 1}`} className="absolute right-2 top-2 rounded-md px-2 py-1 text-xs text-destructive hover:bg-destructive/10 disabled:opacity-30" onClick={() => onChange(path, value.filter((_, i) => i !== index))}>Remove</button></div>)}
+      {value.map((item, index) => <div className="admin-array-item" key={index}><div className="min-w-0"><FieldEditor value={item} path={[...path, index]} onChange={onChange} allowImageUpload={allowImageUpload} onImageDeleted={onImageDeleted} /></div><button type="button" disabled={value.length === 1} aria-label={`Delete ${titleFor(key)} item ${index + 1}`} className="admin-side-delete" onClick={() => onChange(path, value.filter((_, i) => i !== index))}><Trash2 size={16} /><span>Delete</span></button></div>)}
     </div>;
   }
   if (isObject(value)) return <fieldset className="space-y-3"><legend className="mb-2 text-sm font-semibold">{titleFor(key)}</legend><div className="space-y-3">{Object.entries(value).map(([childKey, childValue]) => <FieldEditor key={childKey} value={childValue} path={[...path, childKey]} onChange={onChange} allowImageUpload={allowImageUpload} onImageDeleted={onImageDeleted} />)}</div></fieldset>;

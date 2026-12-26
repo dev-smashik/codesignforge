@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { Trash2 } from "lucide-react";
 import { projectSectionSpecs, resolveProjectSections, sectionImageGuidance, type ProjectSection } from "@/lib/project-sections";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 
@@ -36,12 +37,13 @@ export function ProjectSectionsEditor({ sections, blocks, onChange, imageUpload,
             {section.id !== 'closing' && <label className="block text-sm font-medium">Section heading<input className={input} value={section.heading} onChange={(e) => update(index, { heading: e.target.value })} placeholder={spec.label} /></label>}
             {!['closing'].includes(section.id) && <div><p className="mb-2 text-sm font-medium">{section.id === 'testimonial' ? 'Quote' : 'Section description'}</p><RichTextEditor teamResource={teamMode ? "projects" : undefined} value={section.body} onChange={(body) => update(index, { body })} /></div>}
             {section.id === 'testimonial' && <label className="block text-sm font-medium">Name and role<input className={input} value={section.attribution} onChange={(e) => update(index, { attribution: e.target.value })} /></label>}
-            {section.cards.map((card, slot) => <div key={slot} className="space-y-3 rounded-md border border-border p-3">
+            {section.cards.map((card, slot) => <div key={slot} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-border p-3">
+              <div className="min-w-0 space-y-3">
               <h6 className="text-sm font-semibold">{section.id === 'process' ? 'Step' : section.id === 'research' || section.id === 'outcome' ? 'Finding' : 'Card'} {slot + 1}</h6>
               <label className="block text-sm">Heading<input className={input} value={card.heading} onChange={(e) => setCard(slot, { heading: e.target.value })} /></label>
               <label className="block text-sm">Description<textarea className={input} rows={3} value={card.body} onChange={(e) => setCard(slot, { body: e.target.value })} /></label>
               {section.id === 'process' && <label className="block text-sm">Bullets, one per line<textarea className={input} rows={3} value={card.bullets.join("\n")} onChange={(e) => setCard(slot, { bullets: e.target.value.split("\n") })} /></label>}
-              <button type="button" className="text-xs text-destructive" onClick={() => update(index, { cards: section.cards.filter((_, i) => i !== slot) })}>Remove card</button>
+              </div><button type="button" className="rounded-md border border-destructive/30 p-2 text-destructive hover:bg-destructive/10" aria-label={`Delete card ${slot + 1}`} onClick={() => update(index, { cards: section.cards.filter((_, i) => i !== slot) })}><Trash2 size={16} /></button>
             </div>)}
             {spec.cards > 0 && <button type="button" className="rounded-md border border-border px-3 py-2 text-sm" onClick={() => update(index, { cards: [...section.cards, { heading: "", body: "", bullets: [] }] })}>Add card</button>}
             {section.images.map((image, slot) => <div key={slot} className="space-y-2 rounded-md border border-border p-3">
