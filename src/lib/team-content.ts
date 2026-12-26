@@ -145,4 +145,3 @@ export function invalidateContent(result: { resource: TeamResource; oldSlug: str
     revalidatePath("/sitemap.xml");
   }
 }
-

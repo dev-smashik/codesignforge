@@ -92,4 +92,3 @@ export async function POST(request: Request) {
     return fail("Could not save the revision. Check for duplicate URLs or try again.", 409);
   }
 }
-
