@@ -1,6 +1,18 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AlignCenter, AlignLeft, AlignRight, Bold, Code, Eraser, Heading2, Heading3, Image, Italic, Link, List, ListOrdered, Pilcrow, Quote, Redo2, Strikethrough, Table, Type, Underline, Undo2, WrapText, X, ImagePlus, FileCode2, Palette, type LucideIcon } from "lucide-react";
+import "./rich-text-editor.css";
+
+const toolbarIcons: Record<string, LucideIcon> = {
+  B: Bold, I: Italic, U: Underline, "S̶": Strikethrough, Paragraph: Pilcrow, H2: Heading2, H3: Heading3,
+  "• List": List, "1. List": ListOrdered, Quote, "Align left": AlignLeft, Center: AlignCenter,
+  "Align right": AlignRight, Undo: Undo2, Redo: Redo2, "Clear format": Eraser,
+};
+
+function ToolbarLabel({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
+  return <><Icon aria-hidden="true" className="rte-mobile-icon" /><span className="rte-desktop-label">{children}</span></>;
+}
 
 async function readApiPayload(response: Response): Promise<{ [key: string]: unknown }> {
   const text = await response.text();
@@ -18,6 +30,7 @@ function payloadError(payload: { [key: string]: unknown }, fallback: string) {
 
 export function RichTextEditor({ value, onChange, label = "Rich text editor", variant = "default", teamResource }: { value: string; onChange: (value: string) => void; label?: string; variant?: "default" | "policy"; teamResource?: "projects" | "blogs" | "services" }) {
   const editorRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const savedRange = useRef<Range | null>(null);
   // Only the value at mount is rendered into the editable area. Re-rendering
@@ -25,9 +38,53 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
   // remounted (by key) when the admin switches posts instead.
   const [initialValue] = useState(value);
   const [imageStatus, setImageStatus] = useState("");
+  const [mobileEditing, setMobileEditing] = useState(false);
+  const [anchorHeight, setAnchorHeight] = useState(0);
+  useEffect(() => {
+    const trackSelection = () => {
+      const selection = window.getSelection();
+      if (selection?.rangeCount && editorRef.current?.contains(selection.getRangeAt(0).commonAncestorContainer)) {
+        savedRange.current = selection.getRangeAt(0).cloneRange();
+      }
+    };
+    document.addEventListener("selectionchange", trackSelection);
+    return () => document.removeEventListener("selectionchange", trackSelection);
+  }, []);
+  useEffect(() => {
+    if (!mobileEditing) return;
+    const container = containerRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const viewport = window.visualViewport;
+    const resize = () => {
+      if (!window.matchMedia("(max-width: 767px)").matches) { setMobileEditing(false); return; }
+      if (!container) return;
+      container.style.setProperty("--rte-viewport-height", `${viewport?.height ?? window.innerHeight}px`);
+      container.style.setProperty("--rte-viewport-top", `${viewport?.offsetTop ?? 0}px`);
+    };
+    resize();
+    viewport?.addEventListener("resize", resize);
+    viewport?.addEventListener("scroll", resize);
+    window.addEventListener("resize", resize);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      viewport?.removeEventListener("resize", resize);
+      viewport?.removeEventListener("scroll", resize);
+      window.removeEventListener("resize", resize);
+      container?.style.removeProperty("--rte-viewport-height");
+      container?.style.removeProperty("--rte-viewport-top");
+    };
+  }, [mobileEditing]);
   const format = (command: string, commandValue?: string) => {
     const editor = editorRef.current;
     if (!editor) return;
+    const selection = window.getSelection();
+    if (savedRange.current && (!selection?.rangeCount || !editor.contains(selection.getRangeAt(0).commonAncestorContainer))) {
+      const range = savedRange.current.cloneRange();
+      editor.focus();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
     editor.focus();
     // Alignment must be written as inline style, otherwise the browser emits
     // attributes the sanitizer strips when the post is saved.
@@ -37,7 +94,7 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
     if (needsStyle) document.execCommand("styleWithCSS", false, "false");
     onChange(editor.innerHTML);
   };
-  const toolbarButton = (label: string, command: string, commandValue?: string) => <button key={label} type="button" title={label} aria-label={label} onMouseDown={(event) => event.preventDefault()} onClick={() => format(command, commandValue)} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">{label}</button>;
+  const toolbarButton = (label: string, command: string, commandValue?: string) => <button key={label} type="button" title={label} aria-label={label} onMouseDown={(event) => event.preventDefault()} onClick={() => format(command, commandValue)} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent"><ToolbarLabel icon={toolbarIcons[label]}>{label}</ToolbarLabel></button>;
   const uploadAndInsertImage = async (file?: File) => {
     if (!file) return;
     setImageStatus("Uploading image…");
@@ -254,38 +311,42 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
     imageInputRef.current?.click();
   };
 
-  return <div className="rounded-lg border border-input bg-background shadow-sm focus-within:ring-2 focus-within:ring-ring">
-    <p className="border-b border-border px-3 py-2 text-xs text-muted-foreground">For images inserted into this text, use about 1,600 px wide × 900 px high. Large images scale to fit the content column.</p>
+  return <div className="rte-anchor" style={mobileEditing ? { height: anchorHeight } : undefined}><div ref={containerRef} className={`rte-container rounded-lg border border-input bg-background shadow-sm focus-within:ring-2 focus-within:ring-ring${mobileEditing ? " rte-editing" : ""}`}>
+    {mobileEditing && <div className="rte-mobile-header"><strong>{label}</strong><button type="button" aria-label="Close mobile editor" onClick={() => { editorRef.current?.blur(); setMobileEditing(false); }}><X size={18} /> Done</button></div>}
+    <p className="rte-guidance border-b border-border px-3 py-2 text-xs text-muted-foreground">For images inserted into this text, use about 1,600 px wide × 900 px high. Large images scale to fit the content column.</p>
     {/* Sticks below the 64px admin header so the formatting menu stays reachable while scrolling a long article. */}
-    <div role="toolbar" aria-label="Description formatting" className="sticky top-16 z-10 flex flex-wrap gap-1.5 border-b border-border bg-background p-2 shadow-sm">
+    <div role="toolbar" aria-label="Description formatting" className="rte-toolbar sticky top-16 z-10 flex flex-wrap gap-1.5 border-b border-border bg-background p-2 shadow-sm">
+      <div className="rte-toolbar-row">
       {toolbarButton("B", "bold")}{toolbarButton("I", "italic")}{toolbarButton("U", "underline")}{toolbarButton("S̶", "strikeThrough")}
       {toolbarButton("Paragraph", "formatBlock", "<p>")}{toolbarButton("H2", "formatBlock", "<h2>")}{toolbarButton("H3", "formatBlock", "<h3>")}
       {toolbarButton("• List", "insertUnorderedList")}{toolbarButton("1. List", "insertOrderedList")}{toolbarButton("Quote", "formatBlock", "<blockquote>")}
-      <button type="button" title="Inline code (wrap selected text, or type after inserting)" aria-label="Inline code" onMouseDown={(e) => e.preventDefault()} onClick={insertInlineCode} className="rounded-md border border-border px-2.5 py-1.5 font-mono text-xs font-semibold hover:bg-accent">{"</>"}</button>
-      <button type="button" title="Code block (wraps selected text, or inserts an editable block)" aria-label="Code block" onMouseDown={(e) => e.preventDefault()} onClick={insertCodeBlock} className="rounded-md border border-border px-2.5 py-1.5 font-mono text-xs font-semibold hover:bg-accent">Code block</button>
+      <button type="button" title="Inline code (wrap selected text, or type after inserting)" aria-label="Inline code" onMouseDown={(e) => e.preventDefault()} onClick={insertInlineCode} className="rounded-md border border-border px-2.5 py-1.5 font-mono text-xs font-semibold hover:bg-accent"><ToolbarLabel icon={Code}>{"</>"}</ToolbarLabel></button>
+      <button type="button" title="Code block (wraps selected text, or inserts an editable block)" aria-label="Code block" onMouseDown={(e) => e.preventDefault()} onClick={insertCodeBlock} className="rounded-md border border-border px-2.5 py-1.5 font-mono text-xs font-semibold hover:bg-accent"><ToolbarLabel icon={FileCode2}>Code block</ToolbarLabel></button>
+      </div><div className="rte-toolbar-row">
       {toolbarButton("Align left", "justifyLeft")}{toolbarButton("Center", "justifyCenter")}{toolbarButton("Align right", "justifyRight")}
       {toolbarButton("Undo", "undo")}{toolbarButton("Redo", "redo")}{toolbarButton("Clear format", "removeFormat")}
-      <button type="button" title="Add link" aria-label="Add link" onMouseDown={saveSelection} onClick={() => { const href = window.prompt("Link URL"); if (href && restoreSelection()) format("createLink", href); }} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Link</button>
-      <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent" title="Text color">Text color<input aria-label="Text color" type="color" className="size-4 cursor-pointer border-0 bg-transparent p-0" onMouseDown={saveSelection} onChange={(event) => { if (restoreSelection()) format("foreColor", event.target.value); }} /></label>
-      <select aria-label="Text size" title="Text size" defaultValue="4" onMouseDown={saveSelection} onChange={(event) => { if (restoreSelection()) format("fontSize", event.target.value); }} className="rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground"><option value="2">Small</option><option value="3">Normal</option><option value="4">Large</option><option value="5">X-Large</option><option value="6">Huge</option></select>
-      <select aria-label="Line height" title="Line height (space between lines)" defaultValue="" onMouseDown={saveSelection} onChange={(event) => { if (event.target.value && restoreSelection()) applyLineHeight(event.target.value); event.target.value = ""; }} className="rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground">
+      <button type="button" title="Add link" aria-label="Add link" onMouseDown={saveSelection} onClick={() => { const href = window.prompt("Link URL"); if (href && restoreSelection()) format("createLink", href); }} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent"><ToolbarLabel icon={Link}>Link</ToolbarLabel></button>
+      <label className="rte-color-control inline-flex cursor-pointer items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent" title="Text color"><ToolbarLabel icon={Palette}>Text color</ToolbarLabel><input aria-label="Text color" type="color" className="size-4 cursor-pointer border-0 bg-transparent p-0" onMouseDown={saveSelection} onChange={(event) => { if (restoreSelection()) format("foreColor", event.target.value); }} /></label>
+      <span className="rte-select" title="Text size"><Type className="rte-mobile-icon" aria-hidden="true" /><select aria-label="Text size" title="Text size" defaultValue="4" onMouseDown={saveSelection} onChange={(event) => { if (restoreSelection()) format("fontSize", event.target.value); }} className="rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground"><option value="2">Small</option><option value="3">Normal</option><option value="4">Large</option><option value="5">X-Large</option><option value="6">Huge</option></select></span>
+      <span className="rte-select" title="Line height"><WrapText className="rte-mobile-icon" aria-hidden="true" /><select aria-label="Line height" title="Line height (space between lines)" defaultValue="" onMouseDown={saveSelection} onChange={(event) => { if (event.target.value && restoreSelection()) applyLineHeight(event.target.value); event.target.value = ""; }} className="rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground">
         <option value="">Line height</option>
         <option value="1.4">Tight</option>
         <option value="1.6">Normal</option>
         <option value="1.8">Relaxed</option>
         <option value="2">Loose</option>
         <option value="2.4">Double</option>
-      </select>
-      <select aria-label="Table" title="Table" defaultValue="" onMouseDown={saveSelection} onChange={(event) => { if (event.target.value && restoreSelection()) applyTableAction(event.target.value); event.target.value = ""; }} className="rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground">
+      </select></span>
+      <span className="rte-select" title="Table"><Table className="rte-mobile-icon" aria-hidden="true" /><select aria-label="Table" title="Table" defaultValue="" onMouseDown={saveSelection} onChange={(event) => { if (event.target.value && restoreSelection()) applyTableAction(event.target.value); event.target.value = ""; }} className="rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground">
         <option value="">Table</option>
         <option value="insert">Insert table…</option>
         <option value="row">Add row below</option>
         <option value="column">Add column right</option>
         <option value="deleteRow">Delete row</option>
         <option value="deleteColumn">Delete column</option>
-      </select>
-      <button type="button" title="Insert image" onMouseDown={(event) => event.preventDefault()} onClick={openImagePicker} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Insert image</button>
-      <button type="button" title="Edit alt text of the selected image" onMouseDown={(event) => event.preventDefault()} onClick={editImageAlt} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent">Image alt</button>
+      </select></span>
+      <button type="button" title="Insert image" aria-label="Insert image" onMouseDown={(event) => event.preventDefault()} onClick={openImagePicker} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent"><ToolbarLabel icon={ImagePlus}>Insert image</ToolbarLabel></button>
+      <button type="button" title="Edit alt text of the selected image" aria-label="Image alt" onMouseDown={(event) => event.preventDefault()} onClick={editImageAlt} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent"><ToolbarLabel icon={Image}>Image alt</ToolbarLabel></button>
+      </div>
       <input ref={imageInputRef} className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => { void uploadAndInsertImage(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} />
     </div>
     {imageStatus && <p role="status" className={`border-b border-border px-3 py-2 text-xs ${imageStatus.includes("inserted") ? "text-emerald-600" : imageStatus.includes("Uploading") ? "text-muted-foreground" : "text-destructive"}`}>{imageStatus}</p>}
@@ -295,6 +356,12 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
       // so what you write looks exactly like what you get.
       className={`admin-rich-editor min-h-48 overflow-x-auto rounded-b-lg bg-white px-4 py-3 text-neutral-900 outline-none${variant === "policy" ? " policy-rich-editor" : " blog-article-body"}`}
       contentEditable
+      onFocus={() => {
+        if (!mobileEditing && window.matchMedia("(max-width: 767px)").matches) {
+          setAnchorHeight(containerRef.current?.offsetHeight ?? 0);
+          setMobileEditing(true);
+        }
+      }}
       suppressContentEditableWarning
       dangerouslySetInnerHTML={{ __html: initialValue }}
       onInput={(event) => onChange(event.currentTarget.innerHTML)}
@@ -311,5 +378,5 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
       }}
       aria-label={label}
     />
-  </div>;
+  </div></div>;
 }
