@@ -20,6 +20,8 @@ export async function GET() {
 
 export async function PUT(request: Request) {
   if (!(await isAdminSessionValid())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const expected = request.headers.get("if-match");
+  if (!expected) return NextResponse.json({ error: "Reload the editor before saving." }, { status: 428 });
   const raw = await request.text();
   if (raw.length > 1_000_000) return NextResponse.json({ error: "Content exceeds the 1 MB limit." }, { status: 413 });
   let json: unknown;
@@ -49,11 +51,15 @@ export async function PUT(request: Request) {
   };
   if (invalidHref(parsed.data)) return NextResponse.json({ error: "Links must use a page path, # anchor, https, email, or phone link." }, { status: 400 });
   try {
-    const row = await prisma.websiteContent.upsert({
-      where: { id: "home" },
-      create: { id: "home", content: parsed.data as Prisma.InputJsonValue },
-      update: { content: parsed.data as Prisma.InputJsonValue },
+    const row = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "website_content" WHERE id = 'home' FOR UPDATE`;
+      const current = await tx.websiteContent.findUnique({ where: { id: "home" } });
+      if ((current?.updatedAt.toISOString() ?? "none") !== expected) return null;
+      return current
+        ? tx.websiteContent.update({ where: { id: "home" }, data: { content: parsed.data as Prisma.InputJsonValue } })
+        : tx.websiteContent.create({ data: { id: "home", content: parsed.data as Prisma.InputJsonValue } });
     });
+    if (!row) return NextResponse.json({ error: "Content changed since this editor opened. Copy your edits and reload before saving." }, { status: 409 });
     revalidateTag("site-brand-primary", { expire: 0 });
     revalidatePath("/", "layout");
     revalidatePath("/privacy-policy");

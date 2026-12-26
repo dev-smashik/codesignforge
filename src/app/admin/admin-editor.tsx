@@ -827,6 +827,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<string | null>(null);
+  const [contentLoaded, setContentLoaded] = useState(false);
   const activeSection = editorSections.find((section) => section.id === active) ?? editorSections[0];
 
   useEffect(() => {
@@ -843,6 +844,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
       setContent(loadedContent);
       savedContent.current = loadedContent;
       setSavedAt(data.updatedAt);
+      setContentLoaded(true);
     }).catch((error: Error) => setStatus(error.message));
   }, []);
 
@@ -879,9 +881,10 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
   };
 
   const save = async () => {
+    if (!contentLoaded) { setStatus("Reload the editor before saving."); return; }
     setSaving(true); setStatus("");
     try {
-      const response = await fetch("/api/admin/content", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(content) });
+      const response = await fetch("/api/admin/content", { method: "PUT", headers: { "content-type": "application/json", "if-match": savedAt ?? "none" }, body: JSON.stringify(content) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Could not save changes.");
       const oldVideo = isObject(savedContent.current) && isObject(savedContent.current.video) ? savedContent.current.video.src : null;
