@@ -98,9 +98,7 @@ const faqs = [
 
 function PricingHero() {
   return <section className="pricing-hero" aria-labelledby="pricing-heading">
-    <div className="pricing-hero-glow" aria-hidden="true" />
-    <div className="pricing-reeded-glass" aria-hidden="true">{Array.from({ length: 35 }, (_, i) => <span key={i} />)}</div>
-    <HeroGradientBars className="pricing-hero-bars" />
+    <HeroGradientBars />
     <div className="pricing-hero-inner">
       <div className="pricing-eyebrow"><span />Pricing</div>
       <div className="pricing-hero-copy">

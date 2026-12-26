@@ -1118,12 +1118,7 @@ input {
 .pricing-page .service-nav.is-compact .wordmark .service-nav-mark-light { opacity:1; }
 .pricing-page .service-nav nav a.is-active { border-bottom:2px solid #dc532c;border-radius:0; }
 .pricing-hero { position:relative;height:549px;overflow:hidden;background:#0b0b0b;color:#fff;isolation:isolate; }
-.pricing-hero .pricing-hero-bars { display:none; }
-.pricing-hero-glow { position:absolute;z-index:-2;inset:-400px -10% auto;height:1060px;background:radial-gradient(ellipse at 50% 100%,rgba(220,83,44,.82) 0%,rgba(220,83,44,.48) 24%,rgba(226,54,54,.19) 42%,transparent 70%),radial-gradient(ellipse at 50% 3%,#0b0b0b 0%,#0b0b0b 54%,transparent 75%);filter:blur(48px); }
-.pricing-reeded-glass { position:absolute;z-index:-1;inset:0;display:flex;pointer-events:none;opacity:.25; }
-.pricing-reeded-glass span { position:relative;flex:1 1 0;min-width:0;background:linear-gradient(100deg,rgba(255,255,255,.035),transparent 42%,rgba(0,0,0,.12));border-left:1px solid rgba(255,255,255,.07); }
-.pricing-reeded-glass span::after { position:absolute;inset:0 3px 0 auto;width:1px;background:rgba(0,0,0,.18);content:""; }
-.pricing-hero-inner { position:relative;width:min(1280px,calc(100% - 48px));height:100%;margin:0 auto;padding-top:148px; }
+.pricing-hero-inner { position:relative;z-index:1;width:min(1280px,calc(100% - 48px));height:100%;margin:0 auto;padding-top:148px; }
 .pricing-eyebrow { display:inline-flex;align-items:center;gap:8px;color:#fff;font:400 18px/26px var(--font-inter-tight),sans-serif; }
 .pricing-eyebrow>span { width:12px;height:12px;background:#dc532c; }
 .pricing-hero-copy { display:grid;grid-template-columns:minmax(0,576px) minmax(0,514px);justify-content:space-between;gap:42px;margin-top:57px; }
@@ -1247,9 +1242,6 @@ input {
   .pricing-payment-card { min-height:0; }
 }
 @media(max-width:760px) {
-  .pricing-hero .pricing-hero-bars { display:grid; }
-  .pricing-hero-glow,.pricing-reeded-glass { display:none; }
-  .pricing-hero-inner { z-index:1; }
   .pricing-page .pricing-container { width:100%; }
   .pricing-hero { height:auto;min-height:760px; }
   .pricing-hero-inner { width:calc(100% - 36px);min-height:760px;padding-top:126px;padding-bottom:24px; }
