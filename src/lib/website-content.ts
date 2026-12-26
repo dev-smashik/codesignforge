@@ -16,7 +16,8 @@ const globalForWebsiteContent = globalThis as unknown as {
   websiteContentDbUnavailableUntil?: number;
 };
 
-function normalizePricingFooterLink(content: SiteContent): SiteContent {
+export function normalizePricingFooterLink(content: SiteContent): SiteContent {
+  const hidden = (content.projectsPage as SiteContent["projectsPage"] & { hiddenProjectIds?: string[] }).hiddenProjectIds ?? [];
   const normalizeGroups = (groups: SiteContent["footer"]["groups"]) => groups.map((group) => ({
     ...group,
     links: group.links.map((link) => link.label.trim().toLowerCase() === "pricing" ? { ...link, href: "/pricing" } : link),
@@ -26,7 +27,7 @@ function normalizePricingFooterLink(content: SiteContent): SiteContent {
     ...content,
     projectsPage: {
       ...content.projectsPage,
-      items: content.projectsPage.items.some((project) => project.id === selloraDemoProject.id)
+      items: hidden.includes(selloraDemoProject.id) || content.projectsPage.items.some((project) => project.id === selloraDemoProject.id)
         ? content.projectsPage.items
         : [...content.projectsPage.items, selloraDemoProject],
     },

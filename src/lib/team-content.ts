@@ -1,0 +1,131 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import type { Prisma } from "@/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import { defaultSiteContent, type SiteContent } from "@/lib/site-content";
+import { normalizePricingFooterLink } from "@/lib/website-content";
+import { blogPostSchema, blogPostWriteData } from "@/lib/blog-post-admin";
+import { revalidateBlog, slugify } from "@/lib/blog-admin";
+import { sanitizeRichTextHtml } from "@/lib/rich-text";
+import type { TeamResource } from "@/lib/team-permissions";
+
+export type ContentRecord = Record<string, unknown>;
+type Db = Prisma.TransactionClient;
+const object = (v: unknown): ContentRecord => v && typeof v === "object" && !Array.isArray(v) ? v as ContentRecord : {};
+const json = (v: unknown) => JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue;
+function stable(v: unknown): string {
+  if (Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
+  if (v && typeof v === "object") return "{" + Object.entries(v).sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => JSON.stringify(k) + ":" + stable(x)).join(",") + "}";
+  return JSON.stringify(v) ?? "null";
+}
+export const contentHash = (v: unknown) => createHash("sha256").update(stable(v)).digest("hex");
+function merge(base: unknown, override: unknown): unknown {
+  if (!base || typeof base !== "object" || Array.isArray(base) || !override || typeof override !== "object" || Array.isArray(override)) return override ?? base;
+  const result = { ...object(base) };
+  for (const [k, v] of Object.entries(override)) result[k] = merge(result[k], v);
+  return result;
+}
+function siteContent(raw: unknown) { return normalizePricingFooterLink(merge(defaultSiteContent, raw) as SiteContent); }
+function itemId(item: ContentRecord) { return String(item.id || "legacy-" + contentHash(String(item.title ?? "")).slice(0, 24)); }
+function blogRecord(p: { id: string; slug: string; title: string; description: string; tags: string; cover: string; author: string; authorImage: string; authorId: string | null; bodyHtml: string; published: boolean; seoTitle: string; metaDescription: string; primaryKeyword: string; secondaryKeywords: string; searchIntent: string; reviewer: string; lastReviewedAt: Date | null }) {
+  return { id: p.id, slug: p.slug, title: p.title, description: p.description, tags: p.tags, cover: p.cover, author: p.author, authorImage: p.authorImage, authorId: p.authorId ?? "", bodyHtml: p.bodyHtml, published: p.published, seoTitle: p.seoTitle, metaDescription: p.metaDescription, primaryKeyword: p.primaryKeyword, secondaryKeywords: p.secondaryKeywords, searchIntent: p.searchIntent, reviewer: p.reviewer, lastReviewedAt: p.lastReviewedAt?.toISOString() ?? "" };
+}
+export async function records(resource: TeamResource, db: Db = prisma): Promise<ContentRecord[]> {
+  if (resource === "blogs") return (await db.blogPost.findMany({ where: { deletedAt: null, draftExpiresAt: null }, orderBy: { updatedAt: "desc" } })).map(blogRecord);
+  const saved = await db.websiteContent.findUnique({ where: { id: "home" } });
+  const site = siteContent(saved?.content);
+  const items = resource === "projects" ? site.projectsPage.items : site.servicePage.services.items;
+  return items.map((item) => ({ ...item, id: itemId(item as ContentRecord) }));
+}
+export async function recordFor(resource: TeamResource, id: string, db: Db = prisma) {
+  return (await records(resource, db)).find((item) => item.id === id) ?? null;
+}
+const short = z.string().trim().max(1000);
+const project = z.object({ title: z.string().trim().min(3).max(200), description: z.string().max(200000), category: short, tags: z.array(z.string().max(100)).max(30), image: short, imageAlt: short, slug: z.string().trim().max(120).optional(), overview: z.record(z.string(), z.unknown()).optional() });
+const service = z.object({ title: z.string().trim().min(3).max(200), description: z.string().max(200000), bullets: z.array(z.string().max(300)).max(40), imageSrc: short, imageAlt: short });
+export function validateRecord(resource: TeamResource, value: unknown): ContentRecord {
+  if (resource === "blogs") {
+    const data = blogPostSchema.parse(value);
+    return { ...data, slug: slugify(data.slug || data.title), bodyHtml: sanitizeRichTextHtml(data.bodyHtml), published: true };
+  }
+  if (resource === "projects") {
+    const data = project.parse(value);
+    return { ...data, description: sanitizeRichTextHtml(data.description) };
+  }
+  const data = service.parse(value);
+  return { ...data, description: sanitizeRichTextHtml(data.description) };
+}
+export class WorkflowError extends Error { constructor(message: string, public status = 400) { super(message); } }
+
+export async function publishRevision(tx: Db, revision: { resource: string; recordId: string; operation: string; baseHash: string; proposed: unknown }) {
+  const resource = revision.resource as TeamResource;
+  // Serialize edits to the shared site document and lock blog rows during approval.
+  if (resource !== "blogs") {
+    await tx.websiteContent.upsert({ where: { id: "home" }, create: { id: "home", content: json(defaultSiteContent) }, update: {} });
+    await tx.$queryRaw`SELECT id FROM "website_content" WHERE id = 'home' FOR UPDATE`;
+  } else {
+    await tx.$queryRaw`SELECT id FROM "blog_posts" WHERE id = ${revision.recordId} FOR UPDATE`;
+  }
+  const current = await recordFor(resource, revision.recordId, tx);
+  if (contentHash(current) !== revision.baseHash) throw new WorkflowError("Published content changed. Create a new revision from the latest version.", 409);
+  if (revision.operation !== "create" && !current) throw new WorkflowError("Content no longer exists.", 409);
+  if (revision.operation === "create" && current) throw new WorkflowError("Content already exists.", 409);
+  const next = revision.operation === "delete" ? null : validateRecord(resource, revision.proposed);
+  if (resource === "blogs") {
+    if (!next) {
+      await tx.blogPost.update({ where: { id: revision.recordId }, data: { deletedAt: new Date(), draftExpiresAt: null } });
+      await tx.deletedBlogSlug.upsert({ where: { slug: String(current!.slug) }, create: { slug: String(current!.slug) }, update: {} });
+    } else {
+      const parsed = blogPostSchema.parse(next);
+      const write = await blogPostWriteData(parsed, String(next.slug), { draftExpiresAt: null });
+      if ("error" in write) throw new WorkflowError(write.error ?? "Invalid blog author.");
+      if (current) await tx.blogPost.update({ where: { id: revision.recordId }, data: { ...write.data, deletedAt: null } });
+      else {
+        const deleted = await tx.blogPost.findUnique({ where: { id: revision.recordId } });
+        if (deleted?.deletedAt) await tx.blogPost.update({ where: { id: revision.recordId }, data: { ...write.data, deletedAt: null } });
+        else await tx.blogPost.create({ data: { id: revision.recordId, ...write.data } });
+      }
+      await tx.deletedBlogSlug.deleteMany({ where: { slug: String(next.slug) } });
+    }
+  } else {
+    const saved = await tx.websiteContent.findUniqueOrThrow({ where: { id: "home" } });
+    const site = siteContent(saved.content);
+    if (resource === "projects") {
+      const items = site.projectsPage.items as ContentRecord[];
+      const index = items.findIndex((item) => itemId(item) === revision.recordId);
+      if (next && site.projectsPage.items.some((p) => p.id !== revision.recordId && String((p as ContentRecord).slug || p.id) === String(next.slug || revision.recordId))) throw new WorkflowError("Project URL already exists.", 409);
+      if (!next) {
+        if (index >= 0) items.splice(index, 1);
+        const page = site.projectsPage as typeof site.projectsPage & { hiddenProjectIds?: string[] };
+        page.hiddenProjectIds = [...new Set([...(page.hiddenProjectIds ?? []), revision.recordId])];
+      } else {
+        const item = { ...(index >= 0 ? items[index] : {}), ...next, id: revision.recordId };
+        if (index >= 0) items[index] = item; else items.push(item);
+        const page = site.projectsPage as typeof site.projectsPage & { hiddenProjectIds?: string[] };
+        page.hiddenProjectIds = (page.hiddenProjectIds ?? []).filter((id) => id !== revision.recordId);
+      }
+    } else {
+      const items = site.servicePage.services.items as ContentRecord[];
+      const index = items.findIndex((item) => itemId(item) === revision.recordId);
+      if (!next) { if (index >= 0) items.splice(index, 1); }
+      else {
+        const item = { ...(index >= 0 ? items[index] : {}), ...next, id: revision.recordId };
+        if (index >= 0) items[index] = item; else items.push(item);
+      }
+    }
+    await tx.websiteContent.update({ where: { id: "home" }, data: { content: json(site) } });
+  }
+  return { resource, oldSlug: String(current?.slug ?? ""), newSlug: String(next?.slug ?? "") };
+}
+export function invalidateContent(result: { resource: TeamResource; oldSlug: string; newSlug: string }) {
+  if (result.resource === "blogs") { revalidateBlog(result.oldSlug || undefined); revalidateBlog(result.newSlug || undefined); }
+  else {
+    revalidatePath("/");
+    revalidatePath(result.resource === "projects" ? "/projects" : "/services");
+    revalidatePath(result.resource === "projects" ? "/projects/[slug]" : "/services/[slug]", "page");
+    revalidatePath("/sitemap.xml");
+  }
+}
+
