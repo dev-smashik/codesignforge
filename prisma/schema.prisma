@@ -153,3 +153,83 @@ model SmtpConfiguration {
 
   @@map("smtp_configuration")
 }
+
+model TeamRole {
+  id          String @id @default(cuid())
+  name        String @unique
+  permissions Json
+  members     TeamMember[]
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  @@map("team_roles")
+}
+
+model TeamMember {
+  id                String @id @default(cuid())
+  email             String @unique
+  name              String @default("")
+  bio               String @default("")
+  jobTitle          String @default("")
+  avatar            String @default("")
+  passwordHash      String?
+  status            String @default("invited")
+  roleId            String?
+  role              TeamRole? @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  invitationHash    String? @unique
+  invitationExpires DateTime? @db.Timestamptz(3)
+  lastLoginAt       DateTime? @db.Timestamptz(3)
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  sessions          TeamSession[]
+  resetTokens       TeamResetToken[]
+  @@map("team_members")
+}
+
+model TeamSession {
+  tokenHash String @id
+  memberId String
+  member   TeamMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@index([memberId])
+  @@map("team_sessions")
+}
+
+model TeamResetToken {
+  tokenHash String @id
+  memberId String
+  member TeamMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @db.Timestamptz(3)
+  @@index([memberId])
+  @@map("team_reset_tokens")
+}
+
+model TeamRevision {
+  id          String @id @default(cuid())
+  resource    String
+  recordId    String
+  operation   String
+  baseHash    String
+  before      Json
+  proposed    Json
+  status      String @default("draft")
+  authorId    String
+  reviewerId  String?
+  reviewNote  String @default("")
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  reviewedAt  DateTime? @db.Timestamptz(3)
+  @@index([status, createdAt])
+  @@index([authorId])
+  @@map("team_revisions")
+}
+
+model TeamAuditEvent {
+  id        String @id @default(cuid())
+  actorId   String
+  action    String
+  subject   String @default("")
+  detail    Json?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@index([createdAt])
+  @@map("team_audit_events")
+}
