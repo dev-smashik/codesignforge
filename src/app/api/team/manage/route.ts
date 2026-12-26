@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { ensureTeamRoles, getTeamActor, newToken, sameOrigin, teamAudit, tokenHash } from "@/lib/team-auth";
 import { TEAM_PERMISSIONS, validPermissions } from "@/lib/team-permissions";
 import { sendTeamLink } from "@/lib/team-mail";
+import { readLimitedText } from "@/lib/request-limits";
 
 const input = z.discriminatedUnion("action", [
   z.object({ action: z.literal("invite"), email: z.string().trim().email().max(254).transform((s) => s.toLowerCase()), roleId: z.string().min(1).max(64) }),
@@ -31,8 +32,8 @@ export async function POST(request: Request) {
   if (!sameOrigin(request)) return fail("Forbidden.", 403);
   const actor = await getTeamActor();
   if (!actor?.owner) return fail("Owner access required.", 403);
-  const raw = await request.text();
-  if (raw.length > 8192) return fail("Request too large.", 413);
+  const raw = await readLimitedText(request, 8192).catch(() => null);
+  if (raw === null) return fail("Request too large.", 413);
   let json: unknown;
   try { json = JSON.parse(raw); } catch { return fail("Invalid request."); }
   const parsed = input.safeParse(json);
@@ -50,7 +51,13 @@ export async function POST(request: Request) {
         ? await prisma.teamMember.update({ where: { id: existing.id }, data: values })
         : await prisma.teamMember.create({ data: { email: data.email, ...values } });
       try { await sendTeamLink(member.email, token, "activate"); }
-      catch { await prisma.teamMember.updateMany({ where: { id: member.id, invitationHash: values.invitationHash }, data: { invitationHash: null, invitationExpires: null } }); return fail("Email could not be sent. Check SMTP settings and resend the invitation.", 503); }
+      catch {
+        await prisma.teamMember.updateMany({ where: { id: member.id, invitationHash: values.invitationHash }, data: {
+          invitationHash: existing?.invitationHash ?? null, invitationExpires: existing?.invitationExpires ?? null,
+          roleId: existing?.roleId ?? data.roleId
+        } });
+        return fail("Email could not be sent. Check SMTP settings and resend the invitation.", 503);
+      }
       await teamAudit(actor.id, "invitation.sent", member.id);
     } else if (data.action === "role") {
       const permissions = validPermissions(data.permissions);
@@ -88,10 +95,7 @@ export async function POST(request: Request) {
       const member = await prisma.teamMember.findUnique({ where: { id: data.id } });
       if (!member || member.status !== "active") return fail("Active member not found.");
       const token = newToken();
-      await prisma.$transaction([
-        prisma.teamResetToken.deleteMany({ where: { memberId: member.id } }),
-        prisma.teamResetToken.create({ data: { tokenHash: tokenHash(token), memberId: member.id, expiresAt: new Date(Date.now() + 1800_000) } }),
-      ]);
+      await prisma.teamResetToken.create({ data: { tokenHash: tokenHash(token), memberId: member.id, expiresAt: new Date(Date.now() + 1800_000) } });
       try { await sendTeamLink(member.email, token, "reset"); }
       catch { await prisma.teamResetToken.deleteMany({ where: { tokenHash: tokenHash(token) } }); return fail("Could not send reset email.", 503); }
       await teamAudit(actor.id, "password.reset.sent", member.id);

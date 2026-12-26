@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { can, getTeamActor, sameOrigin, teamAudit } from "@/lib/team-auth";
 import { prisma } from "@/lib/prisma";
 import { TEAM_RESOURCES } from "@/lib/team-permissions";
+import { readLimitedForm } from "@/lib/request-limits";
 
 export async function POST(request: Request) {
   const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
   if (!actor) return fail("Sign in required.", 401);
   if (Number(request.headers.get("content-length") || 0) > 4_000_000) return fail("Image too large.", 413);
   try {
-    const form = await request.formData();
+    const form = await readLimitedForm(request, 4_000_000);
     const resource = String(form.get("resource") ?? "");
     if (!TEAM_RESOURCES.some((r) => r === resource) || !(can(actor, resource + ".create") || can(actor, resource + ".update"))) return fail("Permission denied.", 403);
     const file = form.get("image");

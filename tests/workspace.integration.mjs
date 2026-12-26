@@ -40,6 +40,10 @@ try {
   assert(ready, "Test server did not start.");
   const jars = { owner: "", staff: "" };
   async function call(p, jar, body, form) {
+    if (p === "/api/team/revisions" && body?.action === "review" && body.version === undefined) {
+      const row = await client.query('SELECT version FROM team_revisions WHERE id=$1', [body.id]);
+      body = { ...body, version: row.rows[0]?.version || 1 };
+    }
     const headers = { Origin: base, ...(jar && jars[jar] ? { Cookie: jars[jar] } : {}), ...(!form && body !== undefined ? { "Content-Type": "application/json" } : {}) };
     const res = await fetch(base + p, { method: body === undefined && !form ? "GET" : "POST", headers, ...(form ? { body: form } : body !== undefined ? { body: JSON.stringify(body) } : {}) });
     if (jar && res.headers.getSetCookie().length) {
@@ -58,6 +62,34 @@ try {
   const editor = roles.find(r => r.id === "role-editor");
   await client.query(`INSERT INTO team_members (id,email,"roleId","invitationHash","invitationExpires") VALUES ($1,$2,$3,$4,now()+interval '1 hour')`, ["test-staff", "staff@example.test", editor.id, hash]);
   ok(await call("/api/team/auth", "staff", { action: "activate", token, name: "Test Staff", password: "test-staff-password-123" }), "activation");
+  await client.query(`INSERT INTO blog_posts (id,slug,title,"bodyHtml",published,"updatedAt") VALUES ('private-test','private-test','Private draft','<p>Private body</p>',false,now())`);
+  const staffContent = ok(await call("/api/team/workspace", "staff"), "staff content");
+  assert(!staffContent.content.blogs.some(p => p.id === "private-test"), "unpublished owner blogs must stay private");
+  assert.equal((await call("/api/team/revisions", "staff", { action: "save", resource: "blogs", operation: "update", recordId: "private-test", proposed: {} })).status, 404);
+  const initial = { title: "Review version A", description: "<p>Test</p>", category: "Design", tags: [], image: "", imageAlt: "" };
+  const reviewDraft = ok(await call("/api/team/revisions", "staff", { action: "save", resource: "projects", operation: "create", proposed: initial }), "review draft").revision;
+  ok(await call("/api/team/revisions", "staff", { action: "submit", id: reviewDraft.id }), "submit A");
+  const oldReview = ok(await call("/api/team/workspace?view=reviews", "owner"), "old review").revisions.find(r => r.id === reviewDraft.id);
+  ok(await call("/api/team/revisions", "owner", { action: "review", id: reviewDraft.id, version: oldReview.version, decision: "changes", note: "Revise" }), "request changes");
+  ok(await call("/api/team/revisions", "staff", { action: "save", resource: "projects", operation: "create", revisionId: reviewDraft.id, proposed: { ...initial, title: "Review version B" } }), "save B");
+  ok(await call("/api/team/revisions", "staff", { action: "submit", id: reviewDraft.id }), "submit B");
+  assert.equal((await call("/api/team/revisions", "owner", { action: "review", id: reviewDraft.id, version: oldReview.version, decision: "approve" })).status, 409, "stale review must fail");
+  const latestReview = ok(await call("/api/team/workspace?view=reviews", "owner"), "latest review").revisions.find(r => r.id === reviewDraft.id);
+  ok(await call("/api/team/revisions", "owner", { action: "review", id: reviewDraft.id, version: latestReview.version, decision: "approve" }), "approve B");
+  const collision = ok(await call("/api/team/revisions", "staff", { action: "save", resource: "projects", operation: "create", proposed: { ...initial, title: "Collision project", slug: reviewDraft.recordId } }), "collision draft").revision;
+  ok(await call("/api/team/revisions", "staff", { action: "submit", id: collision.id }), "submit collision");
+  assert.equal((await call("/api/team/revisions", "owner", { action: "review", id: collision.id, decision: "approve" })).status, 409, "project aliases must be unique");
+  const publishedSite = (await client.query("SELECT content FROM website_content WHERE id='home'")).rows[0].content;
+  const newProject = publishedSite.projectsPage.items.find(p => p.id === reviewDraft.recordId);
+  assert.equal(newProject.overview.heroImage, "", "new projects must not inherit demo artwork");
+  assert.equal(newProject.overview.sections.filter(s => s.enabled).length, 1);
+  const savedEvents = await client.query("SELECT detail FROM team_audit_events WHERE subject=$1 AND action='revision.saved' ORDER BY \"createdAt\"", [reviewDraft.id]);
+  assert.deepEqual(savedEvents.rows.map(e => e.detail.proposed.title), ["Review version A", "Review version B"], "save history must retain both proposals");
+  const activity = ok(await call("/api/team/workspace?view=activity", "owner"), "activity");
+  const event = activity.audit.find(e => e.subject === reviewDraft.id && e.action === "revision.saved");
+  assert(event);
+  assert.equal((await call("/api/team/activity/" + event.id, "staff")).status, 403);
+  assert(ok(await call("/api/team/activity/" + event.id, "owner"), "audit detail").detail.proposed);
   assert.equal((await call("/api/team/manage", "staff")).status, 403);
   const form = new FormData();
   form.set("resource", "projects");

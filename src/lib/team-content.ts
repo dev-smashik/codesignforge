@@ -11,6 +11,8 @@ import { revalidateBlog, slugify } from "@/lib/blog-admin";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
 import type { TeamResource } from "@/lib/team-permissions";
 import { serviceSlug } from "@/lib/service-detail-content";
+import { createBlankProjectOverview } from "@/lib/project-sections";
+import { hasProjectUrlCollision } from "@/lib/project-urls";
 
 export type ContentRecord = Record<string, unknown>;
 type Db = Prisma.TransactionClient;
@@ -44,7 +46,7 @@ export async function recordFor(resource: TeamResource, id: string, db: Db = pri
   return (await records(resource, db)).find((item) => item.id === id) ?? null;
 }
 const short = z.string().trim().max(1000);
-const mediaPath = z.string().max(1000).refine(v => !v || /^(https?:\/\/|\/(?![\/\\]))/i.test(v), "Invalid image URL.");
+const mediaPath = z.string().max(1000).refine(v => !v || /^\/(?![\/\\])/.test(v), "Use a local image path or upload an image.");
 const sectionSchema = z.object({
   id: z.string().max(80), enabled: z.boolean().optional(), heading: short.optional(), body: z.string().max(200000).optional(),
   attribution: short.optional(),
@@ -60,10 +62,12 @@ const overviewSchema = z.object({
   sections: z.array(sectionSchema).max(20).optional(),
 }).passthrough();
 const project = z.object({ title: z.string().trim().min(3).max(200), description: z.string().max(200000), category: short, tags: z.array(z.string().max(100)).max(30), image: mediaPath, imageAlt: short, slug: z.string().trim().max(120).optional(), overview: overviewSchema.optional() });
-const service = z.object({ title: z.string().trim().min(3).max(200), description: z.string().max(200000), bullets: z.array(z.string().max(300)).max(40), imageSrc: short, imageAlt: short });
+const service = z.object({ title: z.string().trim().min(3).max(200), description: z.string().max(200000), bullets: z.array(z.string().max(300)).max(40), imageSrc: mediaPath, imageAlt: short });
 export function validateRecord(resource: TeamResource, value: unknown): ContentRecord {
   if (resource === "blogs") {
     const data = blogPostSchema.parse(value);
+    mediaPath.parse(data.cover);
+    mediaPath.parse(data.authorImage);
     return { ...data, slug: slugify(data.slug || data.title), bodyHtml: sanitizeRichTextHtml(data.bodyHtml), published: true };
   }
   if (resource === "projects") {
@@ -154,14 +158,16 @@ export async function publishRevision(tx: Db, revision: { resource: string; reco
     if (resource === "projects") {
       const items = site.projectsPage.items as ContentRecord[];
       const index = items.findIndex((item) => itemId(item) === revision.recordId);
-      if (next && site.projectsPage.items.some((p) => p.id !== revision.recordId && String((p as ContentRecord).slug || p.id) === String(next.slug || revision.recordId))) throw new WorkflowError("Project URL already exists.", 409);
       if (!next) {
         if (index >= 0) items.splice(index, 1);
         const page = site.projectsPage as typeof site.projectsPage & { hiddenProjectIds?: string[] };
         page.hiddenProjectIds = [...new Set([...(page.hiddenProjectIds ?? []), revision.recordId])];
       } else {
-        const item = { ...(index >= 0 ? items[index] : {}), ...next, id: revision.recordId };
+        const blankOverview = createBlankProjectOverview();
+        const item = { ...(index >= 0 ? items[index] : {}), ...next,
+          ...(index < 0 ? { overview: { ...blankOverview, ...object(next.overview) } } : {}), id: revision.recordId };
         if (index >= 0) items[index] = item; else items.push(item);
+        if (hasProjectUrlCollision(items)) throw new WorkflowError("Project URL already exists.", 409);
         const page = site.projectsPage as typeof site.projectsPage & { hiddenProjectIds?: string[] };
         page.hiddenProjectIds = (page.hiddenProjectIds ?? []).filter((id) => id !== revision.recordId);
       }

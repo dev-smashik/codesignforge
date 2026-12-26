@@ -2,11 +2,11 @@
 import { useRef, useState, type FormEvent } from "react";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { ProjectSectionsEditor } from "@/components/admin/project-sections-editor";
-import type { ProjectSection } from "@/lib/project-sections";
+import { createBlankProjectOverview, resolveProjectSections, type ProjectSection } from "@/lib/project-sections";
 import { api, display, upload, type RecordData, type Resource, type Revision } from "./shared";
 
 const empty: Record<Resource, RecordData> = {
-  projects: { title: "", description: "", category: "", tags: [], image: "", imageAlt: "", slug: "" },
+  projects: { title: "", description: "", category: "", tags: [], image: "", imageAlt: "", slug: "", overview: createBlankProjectOverview() },
   blogs: { title: "", slug: "", description: "", tags: "", cover: "", author: "", authorImage: "", bodyHtml: "<p></p>", seoTitle: "", metaDescription: "" },
   services: { title: "", description: "", bullets: [], imageSrc: "", imageAlt: "" },
 };
@@ -16,16 +16,19 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
   const [values, setValues] = useState<RecordData>({ ...empty[resource], ...(revision?.proposed || record || {}) });
   const [draftId, setDraftId] = useState(revision?.id);
   const [busy, setBusy] = useState(false);
+  const [uploads, setUploads] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
   const overview = values.overview && typeof values.overview === "object" && !Array.isArray(values.overview) ? values.overview as RecordData : {};
-  const setOverview = (patch: RecordData) => set("overview", { ...overview, ...patch });
+  const setOverview = (patch: RecordData) => setValues(v => ({
+    ...v, overview: { ...(v.overview && typeof v.overview === "object" && !Array.isArray(v.overview) ? v.overview : {}), ...patch }
+  }));
   const operation = revision?.operation || (record ? "update" : "create");
   const imageKey = resource === "blogs" ? "cover" : resource === "services" ? "imageSrc" : "image";
   const set = (key: string, value: unknown) => setValues(v => ({ ...v, [key]: value }));
   async function save(submit: boolean) {
     setBusy(true);
     try {
-      let proposed = { ...values };
+      const proposed = { ...values };
       const result = await api<{ revision: Revision }>("revisions", { action: "save", resource, operation, recordId: record?.id || revision?.recordId, revisionId: draftId, proposed });
       setDraftId(result.revision.id);
       if (submit) await api("revisions", { action: "submit", id: result.revision.id });
@@ -36,9 +39,9 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
   }
   async function imageFile(file?: File) {
     if (!file) return;
-    setBusy(true);
+    setUploads(n => n + 1);
     try { const result = await upload("media", file, resource); set(imageKey, result.url); notify("Image uploaded."); }
-    catch (e) { notify(e instanceof Error ? e.message : "Upload failed."); } finally { setBusy(false); }
+    catch (e) { notify(e instanceof Error ? e.message : "Upload failed."); } finally { setUploads(n => n - 1); }
   }
   const field = (key: string, label: string, required = false) => <label>{label}<input required={required} value={display(values[key])} onChange={e => set(key, e.target.value)} /></label>;
   const submitForm = (e: FormEvent) => { e.preventDefault(); void save(false); };
@@ -63,23 +66,34 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
               <input value={display(overview[key])} onChange={e => setOverview({ [key]: e.target.value })} /></label>)}
           <label>Upload hero image<input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e => {
             const file = e.target.files?.[0]; if (!file) return;
+            setUploads(n => n + 1);
             try { const result = await upload("media", file, "projects"); setOverview({ heroImage: result.url }); notify("Hero image uploaded."); }
             catch (err) { notify(err instanceof Error ? err.message : "Upload failed."); }
+            finally { setUploads(n => n - 1); }
           }} /></label>
           <ProjectSectionsEditor teamMode sections={Array.isArray(overview.sections) ? overview.sections as ProjectSection[] : undefined}
             blocks={Array.isArray(overview.blocks) ? overview.blocks as { image: string; imageAlt: string }[] : []}
             onChange={sections => setOverview({ sections })}
+            onImageChange={(sectionId, slot, src) => setValues(v => {
+              const current = v.overview && typeof v.overview === "object" ? v.overview as RecordData : {};
+              const sections = resolveProjectSections(Array.isArray(current.sections) ? current.sections as ProjectSection[] : undefined,
+                Array.isArray(current.blocks) ? current.blocks as { image: string; imageAlt: string }[] : []);
+              return { ...v, overview: { ...current, sections: sections.map(s => s.id === sectionId
+                ? { ...s, images: s.images.map((image, i) => i === slot ? { ...image, src } : image) } : s) } };
+            })}
             imageUpload={(src, guidance, uploaded, removed) => <div className="tw-stack"><small>{guidance}</small>
               <input aria-label="Image URL" value={src} onChange={e => uploaded(e.target.value)} />
               <input aria-label="Upload section image" type="file" accept="image/jpeg,image/png,image/webp" onChange={async e => {
                 const file = e.target.files?.[0]; if (!file) return;
+                setUploads(n => n + 1);
                 try { const result = await upload("media", file, "projects"); uploaded(result.url || ""); notify("Image uploaded."); }
                 catch (err) { notify(err instanceof Error ? err.message : "Upload failed."); }
+                finally { setUploads(n => n - 1); }
               }} />
               {src && <button type="button" className="tw-secondary" onClick={() => removed(src, false)}>Clear image</button>}
             </div>} />
         </div></details>}
-      <div className="tw-actions"><button disabled={busy}>Save draft</button>{canSubmit && <button type="button" disabled={busy} className="tw-secondary" onClick={() => { if (formRef.current?.reportValidity()) void save(true); }}>Save & submit</button>}</div>
+      <div className="tw-actions"><button disabled={busy || uploads > 0}>Save draft</button>{canSubmit && <button type="button" disabled={busy || uploads > 0} className="tw-secondary" onClick={() => { if (formRef.current?.reportValidity()) void save(true); }}>Save & submit</button>}</div>
     </form>
   </section>;
 }

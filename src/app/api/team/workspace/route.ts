@@ -25,12 +25,15 @@ export async function GET(request: Request) {
     ...(search ? [{ OR: [{ proposed: { path: ["title"], string_contains: search } }, { before: { path: ["title"], string_contains: search } }] }] : []),
   ] };
   const [content, revisions, member, audit, reviewCount] = await Promise.all([
-    Promise.all(resources.map(async (r) => [r, await records(r)] as const)),
+    Promise.all(resources.map(async (r) => {
+      const items = await records(r);
+      return [r, r === "blogs" && !actor.owner ? items.filter(p => p.published === true) : items] as const;
+    })),
     prisma.teamRevision.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: PAGE_SIZE + 1, ...(cursor && view !== "activity" ? { cursor: { id: cursor }, skip: 1 } : {}) }),
     actor.owner
       ? prisma.teamOwnerProfile.findUnique({ where: { id: "owner" } }).then(p => ({ name: p?.name || "Main Admin", email: "", bio: p?.bio || "", jobTitle: p?.jobTitle || "", avatar: p?.avatar || "", totpEnabled: false }))
       : prisma.teamMember.findUnique({ where: { id: actor.id }, select: { name: true, email: true, bio: true, jobTitle: true, avatar: true, totpEnabled: true } }),
-    prisma.teamAuditEvent.findMany({ where: actor.owner ? {} : { actorId: actor.id }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: PAGE_SIZE + 1, ...(cursor && view === "activity" ? { cursor: { id: cursor }, skip: 1 } : {}) }),
+    prisma.teamAuditEvent.findMany({ where: actor.owner ? {} : { actorId: actor.id }, select: { id: true, actorId: true, action: true, subject: true, createdAt: true }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: PAGE_SIZE + 1, ...(cursor && view === "activity" ? { cursor: { id: cursor }, skip: 1 } : {}) }),
     prisma.teamRevision.count({ where: pending }),
   ]);
   const revisionPage = revisions.slice(0, PAGE_SIZE);

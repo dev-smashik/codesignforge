@@ -1,6 +1,6 @@
 export type Resource = "projects" | "blogs" | "services";
 export type RecordData = Record<string, unknown>;
-export type Revision = { id: string; resource: Resource; recordId: string; operation: "create" | "update" | "delete"; before: RecordData; proposed: RecordData; status: string; authorId: string; reviewerId: string | null; reviewNote: string; createdAt: string; reviewedAt: string | null };
+export type Revision = { id: string; version: number; resource: Resource; recordId: string; operation: "create" | "update" | "delete"; before: RecordData; proposed: RecordData; status: string; authorId: string; reviewerId: string | null; reviewNote: string; createdAt: string; reviewedAt: string | null };
 export type Member = { id: string; email: string; name: string; bio: string; jobTitle: string; avatar: string; status: string; roleId: string | null; totpEnabled: boolean };
 export type Role = { id: string; name: string; permissions: string[] };
 export type WorkspaceData = { actor: { id: string; owner: boolean; name: string; permissions: string[]; needsAuthenticator?: boolean }; member: (Omit<Member, "id" | "status" | "roleId"> & { totpEnabled: boolean }) | null; content: Partial<Record<Resource, RecordData[]>>; revisions: Revision[]; audit: { id: string; actorId: string; action: string; subject: string; createdAt: string }[]; names: Record<string, string>; reviewCount: number; nextCursor?: string | null };

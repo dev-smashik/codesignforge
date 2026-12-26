@@ -4,10 +4,11 @@ import { useState, type ReactNode } from "react";
 import { projectSectionSpecs, resolveProjectSections, sectionImageGuidance, type ProjectSection } from "@/lib/project-sections";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 
-export function ProjectSectionsEditor({ sections, blocks, onChange, imageUpload, teamMode = false }: {
+export function ProjectSectionsEditor({ sections, blocks, onChange, imageUpload, onImageChange, teamMode = false }: {
   sections?: ProjectSection[];
   blocks: { image: string; imageAlt: string }[];
   onChange: (sections: ProjectSection[]) => void;
+  onImageChange?: (sectionId: string, slot: number, src: string) => void;
   imageUpload: (src: string, guidance: string, uploaded: (src: string) => void, removed: (src: string, deleted: boolean) => void) => ReactNode;
   teamMode?: boolean;
 }) {
@@ -20,7 +21,10 @@ export function ProjectSectionsEditor({ sections, blocks, onChange, imageUpload,
     {resolved.map((section, index) => {
       const spec = projectSectionSpecs[index];
       const isOpen = expanded === section.id;
-      const setImage = (slot: number, patch: Partial<{ src: string; alt: string }>) => update(index, { images: section.images.map((image, i) => i === slot ? { ...image, ...patch } : image) });
+      const setImage = (slot: number, patch: Partial<{ src: string; alt: string }>) => {
+        if (patch.src !== undefined && onImageChange) { onImageChange(section.id, slot, patch.src); return; }
+        update(index, { images: section.images.map((image, i) => i === slot ? { ...image, ...patch } : image) });
+      };
       const setCard = (slot: number, patch: Partial<{ heading: string; body: string; bullets: string[] }>) => update(index, { cards: section.cards.map((card, i) => i === slot ? { ...card, ...patch } : card) });
       return <section key={section.id} className="rounded-lg border border-border bg-background">
         <button type="button" aria-expanded={isOpen} onClick={() => setExpanded(isOpen ? null : section.id)} className="flex w-full items-center justify-between gap-3 p-3 text-left md:px-4">

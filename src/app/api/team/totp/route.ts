@@ -6,6 +6,7 @@ import { encryptTeamTotp, verifyTeamTotp } from "@/lib/team-totp";
 import { generateTotpSecret, otpauthUrl } from "@/lib/totp";
 import { checkNotificationRateLimit } from "@/lib/notification-rate-limit";
 import { clientIp } from "@/lib/audit-log";
+import { readLimitedText } from "@/lib/request-limits";
 
 const input = z.discriminatedUnion("action", [
   z.object({ action: z.literal("setup"), password: z.string().min(1).max(128) }),
@@ -16,8 +17,8 @@ export async function POST(request: Request) {
   if (!sameOrigin(request)) return fail("Forbidden.", 403);
   const actor = await getTeamActor();
   if (!actor || actor.owner) return fail("Team login required.", 401);
-  const raw = await request.text();
-  if (raw.length > 1024) return fail("Request too large.", 413);
+  const raw = await readLimitedText(request, 1024).catch(() => null);
+  if (raw === null) return fail("Request too large.", 413);
   let body: unknown;
   try { body = JSON.parse(raw); } catch { return fail("Invalid request."); }
   const parsed = input.safeParse(body);
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
       await tx.teamSession.deleteMany({ where: { memberId: actor.id } });
       await tx.teamAuditEvent.create({ data: { actorId: actor.id, action: "totp.enabled" } });
     });
-    await createTeamSession(actor.id);
+    await createTeamSession(actor.id, { ...member, totpEnabled: true }, true);
     return NextResponse.json({ ok: true });
   } catch { return fail("Could not update authenticator settings.", 503); }
 }

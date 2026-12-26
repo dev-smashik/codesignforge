@@ -188,11 +188,13 @@ model TeamMember {
 
 model TeamSession {
   tokenHash String @id
+  totpVerified Boolean @default(false)
   memberId String
   member   TeamMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
   expiresAt DateTime @db.Timestamptz(3)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   @@index([memberId])
+  @@index([expiresAt])
   @@map("team_sessions")
 }
 
@@ -202,11 +204,13 @@ model TeamResetToken {
   member TeamMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
   expiresAt DateTime @db.Timestamptz(3)
   @@index([memberId])
+  @@index([expiresAt])
   @@map("team_reset_tokens")
 }
 
 model TeamRevision {
   id          String @id @default(cuid())
+  version     Int @default(1)
   resource    String
   recordId    String
   operation   String

@@ -15,6 +15,7 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
   const [tab, setTab] = useState("overview");
   const [editor, setEditor] = useState<Editor | null>(null);
   const page = useRef({ view: "history", cursor: "", search: "" });
+  const [currentCursor, setCurrentCursor] = useState("");
   const requestId = useRef(0);
   const [search, setSearch] = useState("");
   const notify = useCallback((s: string) => setNotice(s), []);
@@ -55,11 +56,13 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
   const tabs = ["overview", ...resources.filter(r => allowed(r + ".read") || allowed(r + ".create")), "reviews", "history", ...(data.actor.owner ? ["team"] : []), "profile", ...(data.actor.owner ? ["activity"] : [])];
   const open = (resource: Resource, record?: RecordData, revision?: Revision) => setEditor({ resource, record, revision, key: crypto.randomUUID() });
   const go = (t: string) => {
+    setCurrentCursor("");
     setTab(t); setEditor(null); setNotice(""); setSearch("");
     page.current = { view: t === "reviews" || t === "activity" ? t : "history", cursor: "", search: "" };
     void load().catch(e => notify(e.message));
   };
   const changePage = (cursor: string, query = page.current.search) => {
+    setCurrentCursor(cursor);
     page.current = { ...page.current, cursor, search: query };
     void load().catch(e => notify(e.message));
   };
@@ -101,10 +104,10 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
       </section>}
       {tab === "team" && data.actor.owner && <TeamManager notify={notify} />}
       {tab === "profile" && <Profile data={data} refresh={refresh} notify={notify} />}
-      {tab === "activity" && <section className="tw-card"><h2>Activity log</h2>{data.audit.map(a => <div className="tw-row" key={a.id}><div><strong>{a.action}</strong><small>{data.names[a.actorId] || a.actorId} · {a.subject}</small></div><small>{dateLabel(a.createdAt)}</small></div>)}</section>}
+      {tab === "activity" && <section className="tw-card"><h2>Activity log</h2>{data.audit.map(a => <ActivityEntry key={a.id} event={a} name={data.names[a.actorId] || a.actorId} />)}</section>}
       </>}
       {["history", "reviews", "activity"].includes(tab) && <div className="tw-actions tw-pagination">
-        {page.current.cursor && <button className="tw-secondary" onClick={() => changePage("")}>First page</button>}
+        {currentCursor && <button className="tw-secondary" onClick={() => changePage("")}>First page</button>}
         {data.nextCursor && <button className="tw-secondary" onClick={() => changePage(data.nextCursor!)}>Next page</button>}
       </div>}
     </div></div>
@@ -132,10 +135,23 @@ function ReviewCard({ revision: r, data, action }: { revision: Revision; data: W
       {typeof after[k] === "string" && /^\/(?:api\/(?:media\/images|team\/assets)\/|assets\/)/.test(after[k] as string) && <img className="tw-preview" src={after[k] as string} alt="Proposed image" />}</div>
     </div></div>)}</details>
     <label>Review note<textarea value={note} maxLength={2000} onChange={e => setNote(e.target.value)} placeholder="Required when requesting changes" /></label>
-    <div className="tw-actions"><button onClick={() => void action({ action: "review", id: r.id, decision: "approve", note }, "Changes published.")}>Approve & publish</button>
-    <button className="tw-secondary" disabled={!note.trim()} onClick={() => void action({ action: "review", id: r.id, decision: "changes", note }, "Changes requested.")}>Request changes</button></div>
+    <div className="tw-actions"><button onClick={() => void action({ action: "review", id: r.id, version: r.version, decision: "approve", note }, "Changes published.")}>Approve & publish</button>
+    <button className="tw-secondary" disabled={!note.trim()} onClick={() => void action({ action: "review", id: r.id, version: r.version, decision: "changes", note }, "Changes requested.")}>Request changes</button></div>
   </article>;
 }
+function ActivityEntry({ event, name }: { event: WorkspaceData["audit"][number]; name: string }) {
+  const [detail, setDetail] = useState<unknown>(undefined);
+  const [error, setError] = useState("");
+  async function inspect() {
+    try { const result = await api<{ detail: unknown }>("activity/" + encodeURIComponent(event.id)); setDetail(result.detail); }
+    catch (e) { setError(e instanceof Error ? e.message : "Could not load details."); }
+  }
+  return <div className="tw-row"><div><strong>{event.action}</strong><small>{name} · {event.subject}</small>
+    {detail === undefined ? <button className="tw-secondary" onClick={() => void inspect()}>View details</button> :
+      <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: 360, overflow: "auto" }}>{JSON.stringify(detail, null, 2)}</pre>}
+    {error && <small role="alert">{error}</small>}</div><small>{dateLabel(event.createdAt)}</small></div>;
+}
+
 function Profile({ data, refresh, notify }: { data: WorkspaceData; refresh: () => Promise<void>; notify: (s: string) => void }) {
   const [name, setName] = useState(data.member?.name || "");
   const [bio, setBio] = useState(data.member?.bio || "");

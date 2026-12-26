@@ -7,6 +7,7 @@ import { createTeamSession, destroyTeamSession, getTeamActor, hashPassword, newT
 import { sendTeamLink } from "@/lib/team-mail";
 import { verifyTeamTotp } from "@/lib/team-totp";
 import { destroyAdminSession } from "@/lib/admin-auth";
+import { readLimitedText } from "@/lib/request-limits";
 
 const email = z.string().trim().email().max(254).transform((v) => v.toLowerCase());
 const password = z.string().min(12).max(128);
@@ -24,8 +25,8 @@ const fail = (error: string, status = 400) => NextResponse.json({ error }, { sta
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return fail("Forbidden.", 403);
-  const raw = await request.text();
-  if (raw.length > 4096) return fail("Request too large.", 413);
+  const raw = await readLimitedText(request, 4096).catch(() => null);
+  if (raw === null) return fail("Request too large.", 413);
   let json: unknown;
   try { json = JSON.parse(raw); } catch { return fail("Invalid request."); }
   const parsed = input.safeParse(json);
@@ -37,8 +38,7 @@ export async function POST(request: Request) {
       if (!limit) return fail("Too many attempts. Try again later.", 429);
     }
     if (data.action === "login") {
-      if (!await checkNotificationRateLimit(data.email, 12, "team-login-account") ||
-          !await checkNotificationRateLimit("global", 300, "team-login-global")) return fail("Too many attempts. Try again later.", 429);
+      if (!await checkNotificationRateLimit(clientIp(request) + ":" + data.email, 12, "team-login-account-ip")) return fail("Too many attempts. Try again later.", 429);
       const member = await prisma.teamMember.findUnique({ where: { email: data.email } });
       const valid = await verifyPassword(data.password, member?.passwordHash ?? null);
       if (!member || member.status !== "active" || !valid) return fail("Email or password is incorrect.", 401);
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
         if (!verifyTeamTotp(member.totpSecret, data.code)) return fail("Authenticator code is incorrect.", 401);
       }
       if ((await getTeamActor())?.owner) await destroyAdminSession();
-      await createTeamSession(member.id);
+      await createTeamSession(member.id, member, member.totpEnabled);
       await prisma.teamMember.update({ where: { id: member.id }, data: { lastLoginAt: new Date() } });
       await teamAudit(member.id, "login");
     } else if (data.action === "activate") {
@@ -59,17 +59,21 @@ export async function POST(request: Request) {
       const updated = await prisma.teamMember.updateMany({ where: { id: member.id, invitationHash: tokenHash(data.token), invitationExpires: { gt: new Date() }, status: "invited" }, data: { passwordHash, name: data.name, status: "active", invitationHash: null, invitationExpires: null } });
       if (updated.count !== 1) return fail("This invitation has expired or was already used.");
       if ((await getTeamActor())?.owner) await destroyAdminSession();
-      await createTeamSession(member.id);
+      await createTeamSession(member.id, { passwordHash, totpSecret: member.totpSecret, totpEnabled: member.totpEnabled });
       await teamAudit(member.id, "invitation.accepted");
     } else if (data.action === "forgot") {
       const member = await prisma.teamMember.findUnique({ where: { email: data.email } });
-      const emailAllowed = await checkNotificationRateLimit(data.email, 3, "team-reset-email");
-      const globalAllowed = emailAllowed && await checkNotificationRateLimit("global", 100, "team-reset-global");
+      const emailAllowed = await checkNotificationRateLimit(clientIp(request) + ":" + data.email, 3, "team-reset-email-ip");
+      const deliveryAllowed = emailAllowed && await checkNotificationRateLimit(data.email, 5, "team-reset-delivery");
+      const globalAllowed = deliveryAllowed && await checkNotificationRateLimit("global", 100, "team-reset-global");
       if (member?.status === "active" && globalAllowed) {
         const token = newToken();
         await prisma.teamResetToken.create({ data: { tokenHash: tokenHash(token), memberId: member.id, expiresAt: new Date(Date.now() + 30 * 60_000) } });
         try { await sendTeamLink(member.email, token, "reset"); }
-        catch { await prisma.teamResetToken.deleteMany({ where: { tokenHash: tokenHash(token) } }); }
+        catch {
+          await prisma.teamResetToken.deleteMany({ where: { tokenHash: tokenHash(token) } });
+          console.warn("[workspace] Password reset email delivery failed.");
+        }
       }
       return NextResponse.json({ ok: true, message: "If the account exists, a reset link has been sent." });
     } else if (data.action === "reset") {
@@ -109,7 +113,7 @@ export async function POST(request: Request) {
           prisma.teamSession.deleteMany({ where: { memberId: actor.id } }),
           prisma.teamResetToken.deleteMany({ where: { memberId: actor.id } }),
         ]);
-        await createTeamSession(actor.id);
+        await createTeamSession(actor.id, { ...member, passwordHash }, actor.totpVerified === true);
         await teamAudit(actor.id, "password.changed");
       }
     }

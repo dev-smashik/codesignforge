@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { NextResponse } from "next/server";
 import { getTeamActor, sameOrigin, teamAudit } from "@/lib/team-auth";
 import { prisma } from "@/lib/prisma";
+import { readLimitedForm } from "@/lib/request-limits";
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
@@ -10,7 +11,7 @@ export async function POST(request: Request) {
   if (!actor) return NextResponse.json({ error: "Team login required." }, { status: 401 });
   if (Number(request.headers.get("content-length") || 0) > 4_000_000) return NextResponse.json({ error: "Image is too large." }, { status: 413 });
   try {
-    const file = (await request.formData()).get("image");
+    const file = (await readLimitedForm(request, 4_000_000)).get("image");
     if (!(file instanceof File) || !file.size || file.size > 3_000_000) throw new Error();
     const bytes = Buffer.from(await file.arrayBuffer());
     const image = sharp(bytes, { limitInputPixels: 20_000_000 });

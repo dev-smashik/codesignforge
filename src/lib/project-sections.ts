@@ -83,6 +83,15 @@ export function resolveProjectSections(existing: ProjectSection[] | undefined, b
   });
 }
 
+export function createBlankProjectOverview() {
+  return {
+    client: "", duration: "", industry: "", year: "", tools: "", toolIcons: [],
+    heroImage: "", heroImageAlt: "", behanceUrl: "", liveUrl: "",
+    headingFont: "Inter Tight", bodyFont: "Inter Tight", blocks: [],
+    sections: resolveProjectSections([]).map(section => ({ ...section, enabled: section.id === "overview" })),
+  };
+}
+
 export function sectionImageGuidance(section: string, index: number) {
   if (section === "testimonial") return "Recommended 832 × 960 px portrait. The image fills the portrait frame on desktop and a 4:3 frame on mobile. Keep the subject centered.";
   if (section === "research" && index === 0) return "Recommended 960 × 576 px for the research findings image. On mobile it is displayed in a 4:3 frame. Keep important details near the center.";
