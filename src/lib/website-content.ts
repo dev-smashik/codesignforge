@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { connection } from "next/server";
 import { defaultSiteContent, normalizeTagList } from "@/lib/site-content";
 import { selloraDemoProject } from "@/lib/project-overview";
 import type { SiteContent } from "@/lib/site-content";
@@ -42,6 +43,10 @@ export function normalizePricingFooterLink(content: SiteContent): SiteContent {
 }
 
 async function loadWebsiteContent(): Promise<SiteContent> {
+  // Editable content belongs to the running app's database. Do not bake
+  // fallback content into the build when the build has no database access.
+  await connection();
+
   if (Date.now() < (globalForWebsiteContent.websiteContentDbUnavailableUntil ?? 0)) {
     return normalizePricingFooterLink(defaultSiteContent);
   }
