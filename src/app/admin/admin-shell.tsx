@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, ChevronDown, ChevronRight, ExternalLink, Layers3, LayoutDashboard, LogOut, Menu, Search, Settings2, ShieldCheck, Users, House, BriefcaseBusiness, PanelsTopLeft, FolderKanban, Newspaper, SlidersHorizontal, Scale, Palette, Cog, FileText, UserRound, type LucideIcon } from "lucide-react";
+import Image from "next/image";
+import { ArrowUpRight, BookOpen, ChevronDown, ChevronRight, ExternalLink, LayoutDashboard, LogOut, Menu, Search, Settings2, ShieldCheck, Users, House, BriefcaseBusiness, PanelsTopLeft, FolderKanban, Newspaper, SlidersHorizontal, Scale, Palette, Cog, FileText, UserRound, type LucideIcon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,7 +47,7 @@ export function AdminShell({ children, title, groups, active, onSelect, previewH
     finally { setSigningOut(false); }
   }
   const navigation = (close?: () => void) => <>
-    <Link href="/admin" className="admin-brand" onClick={close}><span className="admin-brand-mark"><Layers3 size={21} /></span><span><strong>Codesign Forge</strong><small>Admin console</small></span></Link>
+    <Link href="/admin" className="admin-brand" onClick={close}><span className="admin-brand-mark"><Image src="/assets/codesign-forge-admin-logo.png" alt="" width={40} height={40} /></span><span><strong>Codesign Forge</strong><small>Admin console</small></span></Link>
     <nav className="admin-navigation" aria-label="Admin navigation">
       <div className="admin-nav-caption">Workspace</div>
       <Link href="/admin" className={`admin-nav-link ${groups ? "is-current" : ""}`} onClick={close}><LayoutDashboard size={18} /> Content editor</Link>
