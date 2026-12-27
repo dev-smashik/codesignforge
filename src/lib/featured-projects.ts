@@ -23,6 +23,6 @@ export function featuredProjectCards(ids: string[] | null | undefined, projects:
     const outcome = resolveProjectSections(project.overview?.sections, project.overview?.blocks ?? []).find(s => s.id === "outcome" && s.enabled);
     return [{ id, label: project.overview?.client || project.title, title: project.title, category: project.category,
       tags: project.tags, description: plainText(project.description), results: outcome?.cards.map(c => plainText(c.heading)).filter(Boolean) || [],
-      image: project.image || project.overview?.heroImage || "", imageAlt: project.imageAlt || project.overview?.heroImageAlt || project.title, href: projectOverviewHref(project) }];
+      image: project.overview?.heroImage || project.image || "", imageAlt: project.overview?.heroImage ? (project.overview.heroImageAlt || project.title) : (project.imageAlt || project.title), href: projectOverviewHref(project) }];
   });
 }
