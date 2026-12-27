@@ -1860,7 +1860,8 @@ input {
 .about-who-copy p { margin:0;color:#51525a;font:400 17px/1.55 var(--font-inter),sans-serif; }
 .about-who-copy .about-lead { margin-bottom:4px;color:#101014;font:500 22px/1.48 var(--font-inter),sans-serif; }
 .about-partnerships { position:relative;isolation:isolate;overflow:hidden;padding:112px 0 120px;background:#0b0b0b;color:#fff; }
-.about-partnerships-glow { position:absolute;z-index:-1;inset:-10% -10% auto;height:620px;background:radial-gradient(ellipse at 50% 0%,rgb(var(--brand-rgb, 255 60 0) / .32),transparent 70%);pointer-events:none; }
+.about-partnerships-bars { height:100%; }
+.about-partnerships > .about-section-inner { position:relative;z-index:1; }
 .about-partnership-heading { display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,430px);align-items:end;gap:90px; }
 .about-partnership-heading h2 { max-width:640px;margin:28px 0 0;color:#fff;font:500 clamp(40px,4vw,54px)/1.08 var(--font-bricolage),sans-serif;letter-spacing:-2px; }
 .about-partnership-heading>p { margin:0 0 4px;color:#dedee1;font:400 18px/1.5 var(--font-inter),sans-serif; }

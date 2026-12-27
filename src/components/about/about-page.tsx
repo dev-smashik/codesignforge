@@ -55,7 +55,7 @@ function WhoWeAre() {
 function Partnerships() {
   const { aboutPage: { partnerships } } = useSiteContent();
   return <section className="about-partnerships" aria-labelledby="about-partnerships-title">
-    <div className="about-partnerships-glow" aria-hidden="true" />
+    <HeroGradientBars className="about-partnerships-bars" />
     <div className="about-section-inner"><div className="about-partnership-heading"><div><Eyebrow light>{partnerships.eyebrow}</Eyebrow><h2 id="about-partnerships-title">{partnerships.heading}</h2></div><p>{partnerships.description}</p></div>
       <div className="about-values-grid">{partnerships.items.map((value, index) => <article key={`${value.title}-${index}`}><span className="about-value-icon" aria-hidden="true">{value.icon && <Image src={value.icon} alt="" width={24} height={24} />}</span><div><h3>{value.title}</h3><p>{value.text}</p></div></article>)}</div>
     </div>
