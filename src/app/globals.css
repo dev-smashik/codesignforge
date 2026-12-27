@@ -1823,7 +1823,7 @@ input {
 .about-page .service-nav.is-compact .wordmark .service-nav-mark-light { opacity:1; }
 .about-section-inner { width:min(1280px,calc(100% - 48px));margin:0 auto; }
 .about-hero { position:relative;isolation:isolate;min-height:1145px;overflow:hidden;background:#0b0b0b;color:#fff; }
-.about-hero-bars { height:min(549px,100%);bottom:auto;mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%); }
+.about-hero-bars { height:100%; }
 .about-hero-inner { position:relative;z-index:1;width:min(1280px,calc(100% - 48px));margin:0 auto;padding-top:148px; }
 .about-hero-label { padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.2); }
 .about-eyebrow { display:inline-flex;align-items:center;gap:10px;color:#55565c;font:400 16px/24px var(--font-inter),sans-serif; }
@@ -1929,7 +1929,6 @@ input {
   .about-hero-image { height:auto;aspect-ratio:1.05/1;margin-top:32px;border-radius:14px; }
   .about-hero-image img { object-position:45% center; }
   .about-hero-image-caption { right:14px;bottom:13px;left:14px;font-size:11px; }
-  .about-hero-bars { height:min(760px,100%); }
   .about-trusted { min-height:0;gap:18px;padding:38px 16px; }
   .about-trusted-logos { justify-content:center;flex-wrap:wrap;gap:22px 28px; }
   .about-trusted-logo { flex:0 1 calc(33.333% - 24px); }
