@@ -11,7 +11,8 @@ import dynamic from "next/dynamic";
 
 const ImmersiveMotionCTA = dynamic(() => import("@/components/home/immersive-motion-cta").then((m) => m.ImmersiveMotionCTA), { ssr: false });
 import { SignalSubmitButton } from "@/components/home/signal-submit-button";
-import { MotionBtn } from "@/components/ui/motion-btn";
+import { FeaturedProjectCards } from "@/components/ui/featured-project-cards";
+import { featuredProjectCards } from "@/lib/featured-projects";
 import { HeroGradientBars } from "@/components/ui/hero-gradient-bars";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
 import type { SiteContent } from "@/lib/site-content";
@@ -247,30 +248,6 @@ function CaseStudyHeading({ headline }: { headline: string }) {
   );
 }
 
-const caseStudies = [
-  {
-    category: "Product Design",
-    title: "SiteAssist - AI Powered Agents for Smarter Business Automation.",
-    tags: ["SiteAssist", "AI / SAAS"],
-    results: ["Intelligent AI-powered assistance", "Streamlined business workflows", "Enhanced customer support", "Secure, scalable AI integration"],
-    image: "fae0a.webp",
-  },
-  {
-    category: "SaaS Platform",
-    title: "Taskflow - Smarter Task & Workflow Management.",
-    tags: ["Taskflow", "Productivity"],
-    results: ["Intuitive and user-friendly interface", "Streamlined task and project management", "Smarter task prioritization and organization", "Improved workflow visibility and productivity"],
-    image: "d0e6c.webp",
-  },
-  {
-    category: "AI and Robotics",
-    title: "Matrix-3 - Next Generation Humanoid Robotics & AI.",
-    tags: ["Matrix 3", "Landing Page"],
-    results: ["Biomimetic Skin & Tactile Perception", "Vision Language Model Integration", "Natural Human Robot Overview", "Autonomous Physical Intelligence"],
-    image: "37090.webp",
-  },
-];
-
 function CaseStudiesSection() {
   const content = useSiteContent();
   return (
@@ -281,29 +258,7 @@ function CaseStudiesSection() {
           <CaseStudyHeading headline={content.caseStudies.headline} />
         </div>
       </div>
-      <div className="case-project-list">
-        {content.caseStudies.items.map((project) => (
-          <article className="case-card" key={project.title}>
-            <div className="case-visual">
-              <Image src={project.image} alt={`${project.category} case study`} width={584} height={384} />
-            </div>
-            <div className="case-copy">
-              <div className="case-copy-top">
-                <div className="case-category"><span aria-hidden="true" />{project.category}</div>
-                <h3>{project.title}</h3>
-                <div className="tags">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-              </div>
-              <div className="case-results">
-                <p className="results-label">{content.caseStudies.resultsLabel}</p>
-                <ul>{project.results.map((result) => <li key={result}>{result}</li>)}</ul>
-              </div>
-              <MotionBtn href={project.link?.trim() || "/projects"} {...(project.link?.trim().startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="case-explore-motion">
-                {content.caseStudies.action}<Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
-              </MotionBtn>
-            </div>
-          </article>
-        ))}
-      </div>
+      <FeaturedProjectCards cards={featuredProjectCards(content.caseStudies.featuredProjectIds, content.projectsPage.items, content.caseStudies.items)} resultsLabel={content.caseStudies.resultsLabel} action={content.caseStudies.action} />
     </section>
   );
 }

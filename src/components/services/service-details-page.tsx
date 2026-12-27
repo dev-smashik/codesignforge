@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { FeaturedProjectCards } from "@/components/ui/featured-project-cards";
+import { featuredProjectCards } from "@/lib/featured-projects";
 import { useLayoutEffect, useRef } from "react";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { ImmersiveMotionCTA } from "@/components/home/immersive-motion-cta";
@@ -130,7 +132,7 @@ function ServiceTimeline({ heading, description, steps }: { heading: string; des
 }
 
 function ServiceCaseStudies() {
-  const { servicePage: { caseStudies } } = useSiteContent();
+  const { servicePage: { caseStudies }, projectsPage } = useSiteContent();
   const splitAt = caseStudies.headline.indexOf("design,");
 
   return <section className="case-studies section-wrap service-detail-case-studies" aria-labelledby="service-case-studies-title">
@@ -145,27 +147,7 @@ function ServiceCaseStudies() {
         <span>{caseStudies.showMore}</span><Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
       </a>
     </div>
-    <div className="case-project-list">
-      {caseStudies.items.map((project) => <article className="case-card" key={project.id || project.title}>
-          <div className="case-visual">
-            {project.imageSrc && <Image src={project.imageSrc} alt={project.imageAlt || `${project.category} case study`} width={584} height={450} />}
-          </div>
-          <div className="case-copy">
-            <div className="case-copy-top">
-              <div className="case-category"><span aria-hidden="true" />{project.category}</div>
-              <h3>{project.title}</h3>
-              <div className="tags">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-            </div>
-            <div className="case-results">
-              <p className="results-label">{caseStudies.resultsLabel}</p>
-              <ul>{project.results.map((result) => <li key={result}>{result}</li>)}</ul>
-            </div>
-            <a className="case-explore" href={caseStudies.actionHref}>
-              <span>{caseStudies.action}</span><Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
-            </a>
-          </div>
-        </article>)}
-    </div>
+    <FeaturedProjectCards cards={featuredProjectCards(caseStudies.featuredProjectIds, projectsPage.items, caseStudies.items)} resultsLabel={caseStudies.resultsLabel} action={caseStudies.action} />
     <a className="service-case-show-more-mobile" href={caseStudies.showMoreHref}>
       <span>{caseStudies.showMore}</span>
       <Image src="/assets/case-studies/1e04d.svg" alt="" width={24} height={24} />
