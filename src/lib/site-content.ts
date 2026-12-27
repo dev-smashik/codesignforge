@@ -1,4 +1,5 @@
 import type { ServiceDetailCopy } from "@/lib/service-detail-content";
+import { marketingFaqs } from "@/lib/marketing-faqs";
 
 export const services = [
   { title: "UI/UX & Product Design", description: "We transform complex ideas into intuitive, user centered digital experiences. From product strategy and UX research to interface design and design systems, we create products that users love and businesses grow with.", bullets: ["Research and discovery", "Interface design", "UX flows and prototypes", "Design systems"], imageSrc: "", imageAlt: "" },
@@ -177,6 +178,7 @@ const servicePageFaqs = [
 ];
 
 export const defaultSiteContent = {
+  marketingFaqs,
   brandColors: { primary: "#ff3c00" },
   bookingUrl: 'https://cal.com/codesignforge/30min',
   seo: { title: 'Codesign Forge | Digital Product Design & Engineering', description: 'Codesign Forge partners with ambitious businesses to design, engineer, and scale digital products that drive business growth.' },

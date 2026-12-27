@@ -1,4 +1,5 @@
 import type { ProjectSection } from "@/lib/project-sections";
+import type { FaqItem } from "@/lib/marketing-faqs";
 
 export type ProjectOverviewBlock = {
   id: string;
@@ -18,6 +19,7 @@ export type ProjectToolIcon = {
 };
 
 export type ProjectOverviewData = {
+  faqs?: FaqItem[];
   client: string;
   duration: string;
   industry: string;
@@ -92,6 +94,12 @@ export const selloraDemoProject: OverviewProject = {
   image: "/assets/project-overview/sellora-dashboard.svg",
   imageAlt: "Sellora sales dashboard product preview",
   overview: {
+    faqs: [
+      { question: "What problem does the Sellora dashboard concept address?", answer: "Sellora explores how a sales team can track performance, manage orders and monitor inventory from one centralized dashboard." },
+      { question: "What was the focus of the Sellora design?", answer: "The concept focuses on making sales data easier to scan and giving key workflows, including orders and analytics, a consistent interface." },
+      { question: "How long was the Sellora design project?", answer: "The case study describes a 12-week design process covering research, information architecture, visual and interaction design, and delivery preparation." },
+      { question: "Which tools were used for the Sellora concept?", answer: "The project lists Figma, FigJam and Illustrator for its design workflow." },
+    ],
     client: "Sellora",
     duration: "12 weeks",
     industry: "SaaS (Software as a Service)",
