@@ -8,7 +8,10 @@ import { SiteContentProvider, useSiteContent } from "@/components/home/site-cont
 import { ServiceFooter } from "@/components/services/service-page";
 import ShinyButton from "@/components/ui/shiny-button";
 import { HeroGradientBars } from "@/components/ui/hero-gradient-bars";
+import { FaqAccordion } from "@/components/ui/faq-accordion";
 import type { SiteContent } from "@/lib/site-content";
+import { pricingRates, yearlyDiscount } from "@/lib/pricing-rates";
+import { resolvePricingFaqs } from "@/lib/marketing-faqs";
 
 type Plan = {
   name: string;
@@ -22,14 +25,14 @@ type Plan = {
 const plans: Plan[] = [
   {
     name: "Starter",
-    price: 2900,
+    price: pricingRates.Starter,
     description: "Reliable design and development support helping startups innovate, scale, and grow with confidence.",
     benefits: ["UX research", "UI design for web & mobile", "Responsive Design Optimization", "Up to 2 revisions per request", "Design system basics", "Shared Slack channel", "Weekly async updates"],
     action: "Start with Starter",
   },
   {
     name: "Professional",
-    price: 5900,
+    price: pricingRates.Professional,
     description: "Helping growing businesses strengthen their digital presence through consistent design and development improvements.",
     benefits: ["Everything in Starter", "Figma Prototype", "Design Documentation", "Front-end development (React)", "Unlimited revisions", "Full design system", "Bi-weekly strategy call"],
     action: "Choose Professional",
@@ -37,7 +40,7 @@ const plans: Plan[] = [
   },
   {
     name: "Business",
-    price: 9900,
+    price: pricingRates.Business,
     description: "Strategic design and development partnerships for established teams pursuing long-term growth.",
     benefits: ["Everything in Professional", "Full-stack development", "Analytics Setup", "User testing", "Branding & identity work", "Hosting & Domain Setup", "Weekly strategy call"],
     action: "Start with Business",
@@ -88,14 +91,6 @@ const paymentSteps = [
   },
 ];
 
-const faqs = [
-  { question: "How much does a project cost?", answer: "We offer two ways to work together. Our monthly subscription plans start at $2,900/month for ongoing design and development support. For a fixed-scope project, most engagements start between $15k and $40k depending on the services, and you get a fixed quote at the end of week two, before any design or build work starts. Smaller tasks can start from $2K — tell us your budget in the contact form and we will recommend the right fit." },
-  { question: "How long does a project take?", answer: "Most engagements take around twelve weeks from kickoff to launch. The exact schedule depends on the scope, feedback cycles, and the features your product needs." },
-  { question: "Do you work with startups?", answer: "Yes. We partner with ambitious startups, SaaS teams, and established businesses, shaping the team and project scope around your stage and goals." },
-  { question: "Where are you based?", answer: "We are based in Dhaka, Bangladesh and work with teams and businesses around the world." },
-  { question: "What happens after launch?", answer: "We can stay on to monitor how the product is working, make improvements, and support your team as the business grows." },
-];
-
 function PricingHero() {
   return <section className="pricing-hero" aria-labelledby="pricing-heading">
     <HeroGradientBars />
@@ -116,7 +111,7 @@ function PricingHero() {
 }
 
 function PlanCard({ plan, yearly }: { plan: Plan; yearly: boolean }) {
-  const displayPrice = yearly ? Math.round(plan.price * 0.9) : plan.price;
+  const displayPrice = yearly ? Math.round(plan.price * (1 - yearlyDiscount)) : plan.price;
   return <article className={`pricing-plan${plan.popular ? " pricing-plan-featured" : ""}`}>
     <div className="pricing-plan-content">
       <header className="pricing-plan-heading">
@@ -218,19 +213,11 @@ function PaymentProcess() {
 }
 
 function PricingFaq() {
-  const [active, setActive] = useState(0);
+  const content = useSiteContent();
   return <section className="pricing-faq" aria-labelledby="pricing-faq-heading">
     <div className="pricing-faq-inner">
-      <h2 id="pricing-faq-heading">Common questions</h2>
-      <div className="pricing-faq-list">
-        {faqs.map((faq, index) => {
-          const open = active === index;
-          return <article key={faq.question} className={open ? "is-open" : ""}>
-            <button type="button" aria-expanded={open} onClick={() => setActive(open ? -1 : index)}><span>{faq.question}</span><span aria-hidden="true">{open ? "−" : "+"}</span></button>
-            {open && <p>{faq.answer}</p>}
-          </article>;
-        })}
-      </div>
+      <h2 id="pricing-faq-heading">{content.marketingFaqs.pricing.heading}</h2>
+      <FaqAccordion items={resolvePricingFaqs(content.marketingFaqs.pricing.items)} variant="pricing" />
     </div>
   </section>;
 }

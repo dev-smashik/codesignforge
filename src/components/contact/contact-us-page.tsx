@@ -80,7 +80,7 @@ function ContactUsContent() {
           <a href={`mailto:${content.contact.email}`}><span><Image src="/assets/contact/f0a1f.svg" alt="" width={18} height={18} /></span>{content.contact.email}</a>
         </div>
       </section>
-      <ServiceFaq />
+      <ServiceFaq section={content.marketingFaqs.contact} contactHref="#contact" />
     </main>
     <ServiceFooter />
   </div>;

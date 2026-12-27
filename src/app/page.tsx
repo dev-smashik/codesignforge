@@ -1,3 +1,4 @@
+import { FaqJsonLd } from "@/components/seo/faq-json-ld";
 import { HomePage } from "@/components/home/home-page";
 import { getWebsiteContent } from "@/lib/website-content";
 import type { Metadata } from "next";
@@ -12,22 +13,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Page() {
   const content = await getWebsiteContent();
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: (content.faq?.items ?? []).map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: { "@type": "Answer", text: (item.answer ?? []).join("\n\n") },
-    })),
-  };
   return (
     <>
-      <script
-        type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
+      <FaqJsonLd items={content.marketingFaqs.home.items} />
       <HomePage content={content} />
     </>
   );

@@ -8,6 +8,8 @@ import { ImmersiveMotionCTA } from "@/components/home/immersive-motion-cta";
 import { ContactForm } from "@/components/home/home-page";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
 import type { SiteContent } from "@/lib/site-content";
+import { FaqAccordion } from "@/components/ui/faq-accordion";
+import type { FaqItem, FaqSection } from "@/lib/marketing-faqs";
 import { serviceSlug } from "@/lib/service-detail-content";
 
 function ExpandMark({ expanded }: { expanded: boolean }) {
@@ -89,24 +91,13 @@ function ProjectProcess() {
   </section>;
 }
 
-export function ServiceFaq() {
+export function ServiceFaq({ section, contactHref }: { section?: FaqSection; contactHref?: string }) {
   const content = useSiteContent();
-  const faq = content.servicePage.faq;
-  const [active, setActive] = useState(0);
+  const faq: FaqSection = section ?? content.marketingFaqs.services;
   return <section className="service-page-faq" aria-labelledby="service-faq-heading">
     <div className="service-page-faq-inner">
       <h2 id="service-faq-heading">{faq.heading}</h2>
-      <div className="service-page-faq-list">
-        {faq.items.map((item, index) => {
-          const open = active === index;
-          return <article className={open ? "is-open" : ""} key={item.question}>
-            <button type="button" aria-expanded={open} onClick={() => setActive(open ? -1 : index)}>
-              <span>{item.question}</span><span className="service-page-faq-icon" aria-hidden="true">{open ? "−" : "+"}</span>
-            </button>
-            {open && <p>{item.answer}</p>}
-          </article>;
-        })}
-      </div>
+      <FaqAccordion items={faq.items as FaqItem[]} variant="service" contactHref={contactHref} />
     </div>
   </section>;
 }

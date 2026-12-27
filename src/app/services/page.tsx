@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ServicePage } from "@/components/services/service-page";
 import { getWebsiteContent } from "@/lib/website-content";
 import { pageMetadata } from "@/lib/seo";
+import { FaqJsonLd } from "@/components/seo/faq-json-ld";
 
 export const revalidate = 60;
 
@@ -16,5 +17,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Page() {
   const content = await getWebsiteContent();
-  return <ServicePage content={content} />;
+  return <><FaqJsonLd items={content.marketingFaqs.services.items} /><ServicePage content={content} /></>;
 }

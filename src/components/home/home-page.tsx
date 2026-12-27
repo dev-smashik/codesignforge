@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { AnimatedLightStroke } from "@/components/home/animated-light-stroke";
 import { ProjectGallery } from "@/components/home/project-gallery";
@@ -15,6 +15,7 @@ import { FeaturedProjectCards } from "@/components/ui/featured-project-cards";
 import { featuredProjectCards } from "@/lib/featured-projects";
 import { HeroGradientBars } from "@/components/ui/hero-gradient-bars";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
+import { FaqAccordion } from "@/components/ui/faq-accordion";
 import type { SiteContent } from "@/lib/site-content";
 import { serviceSlug } from "@/lib/service-detail-content";
 
@@ -523,60 +524,9 @@ export function TestimonialsSection({ contentOverride }: { contentOverride?: Sit
   );
 }
 
-const faqImportantPhrases = [
-  "digital product design and development",
-  "strategy, design, branding, and engineering",
-  "entire digital product lifecycle",
-  "UI/UX design and software development",
-  "new projects and existing digital products",
-  "website redesigns",
-  "UX audits",
-  "design system development",
-  "performance optimization",
-  "Webflow and Framer",
-  "project scope",
-  "target audience",
-  "technical requirements",
-  "clear communication",
-  "ongoing support",
-];
-
-function renderFaqAnswerLine(line: string, key: string, importantPhrases: string[]) {
-  if (/^\d{2}\.\s/.test(line)) return <strong key={key}>{line}</strong>;
-
-  const bulletLabel = line.match(/^(•\s*[^:]+:)(.*)$/);
-  const categoryLabel = line.match(/^([^:]{2,36}:)(.*)$/);
-  const labeledLine = bulletLabel ?? categoryLabel;
-  if (labeledLine) return <Fragment key={key}><strong>{labeledLine[1]}</strong>{labeledLine[2]}</Fragment>;
-
-  if (!importantPhrases.length) return line;
-  const pattern = new RegExp(`(${importantPhrases.map((phrase) => phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).sort((a, b) => b.length - a.length).join("|")})`, "gi");
-  return line.split(pattern).map((part, index) => importantPhrases.some((phrase) => phrase.toLowerCase() === part.toLowerCase())
-    ? <strong key={`${key}-${index}`}>{part}</strong>
-    : <Fragment key={`${key}-${index}`}>{part}</Fragment>);
-}
-
 export function Accordion() {
   const content = useSiteContent();
-  const [active, setActive] = useState(0);
-  const [showAll, setShowAll] = useState(false);
-  const visibleItems = showAll ? content.faq.items : content.faq.items.slice(0, 5);
-  return <div className="faq-accordion">
-    <div className="faq-list">{visibleItems.map(({ question, answer }, i) => {
-    const open = i === active;
-    return <div className={`accordion-row ${open ? "is-open" : ""}`} key={question}>
-      <button type="button" aria-expanded={open} aria-controls={`panel-faq-${i}`} onClick={() => setActive(open ? -1 : i)}>
-        <span>{question}</span><span className="accordion-symbol" aria-hidden="true">{open ? "−" : "+"}</span>
-      </button>
-      <div className="accordion-panel" id={`panel-faq-${i}`} hidden={!open}>
-        {answer.map((paragraph) => <p key={paragraph}>{paragraph.split("\n").map((line, lineIndex) => <Fragment key={`${lineIndex}-${line}`}>{lineIndex > 0 && <br />}{renderFaqAnswerLine(line, `${i}-${lineIndex}`, content.faq.importantPhrases)}</Fragment>)}</p>)}
-      </div>
-    </div>;
-    })}</div>
-    {content.faq.items.length > 5 && <button className="faq-more" type="button" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
-      <span>{showAll ? content.faq.showLess : content.faq.showMore}</span><span aria-hidden="true">{showAll ? "−" : "+"}</span>
-    </button>}
-  </div>;
+  return <FaqAccordion items={content.marketingFaqs.home.items} limit={5} />;
 }
 
 function ServiceAccordion({ active: activeProp, onActiveChange }: { active?: number; onActiveChange?: (index: number) => void } = {}) {

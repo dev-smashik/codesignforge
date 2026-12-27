@@ -5,13 +5,15 @@ import Link from "next/link";
 import { type CSSProperties, type ReactNode } from "react";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { ImmersiveMotionCTA } from "@/components/home/immersive-motion-cta";
-import { Accordion as HomeFaqAccordion, TestimonialsSection } from "@/components/home/home-page";
+import { TestimonialsSection } from "@/components/home/home-page";
 import { SiteContentProvider } from "@/components/home/site-content-provider";
 import { ServiceContact, ServiceFooter } from "@/components/services/service-page";
 import type { SiteContent } from "@/lib/site-content";
 import { googleFontsStylesheet, projectOverviewHref, resolveProjectOverview, toolIconFor, type OverviewProject } from "@/lib/project-overview";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
 import { ProjectSectionContent } from "@/components/projects/project-section-content";
+import { FaqAccordion } from "@/components/ui/faq-accordion";
+import { projectFaqItems } from "@/lib/marketing-faqs";
 import { HeroGradientBars } from "@/components/ui/hero-gradient-bars";
 
 type Project = SiteContent["projectsPage"]["items"][number] & OverviewProject;
@@ -261,7 +263,7 @@ function ProjectOverviewContent({ project, content }: { project: Project; conten
       <RelatedProjects current={project} items={content.projectsPage.items} />
       <TestimonialsSection />
       <ImmersiveMotionCTA />
-      <section className="faq-section project-overview-faq" id="faq"><div className="faq-wrap"><h2>{content.faq.heading}</h2><HomeFaqAccordion /></div></section>
+      <section className="faq-section project-overview-faq" id="faq"><div className="faq-wrap"><h2>Project questions</h2><FaqAccordion items={projectFaqItems(project)} /></div></section>
       <ServiceContact />
     </main>
     <ServiceFooter />

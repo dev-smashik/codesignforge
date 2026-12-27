@@ -4,6 +4,8 @@ import { ProjectOverviewPage } from "@/components/projects/project-overview-page
 import { getWebsiteContent } from "@/lib/website-content";
 import { type OverviewProject } from "@/lib/project-overview";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
+import { FaqJsonLd } from "@/components/seo/faq-json-ld";
+import { projectFaqItems } from "@/lib/marketing-faqs";
 
 export const revalidate = 60;
 
@@ -49,6 +51,7 @@ export default async function Page({ params }: PageProps) {
   };
   return (
     <>
+      <FaqJsonLd items={projectFaqItems(project)} />
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger

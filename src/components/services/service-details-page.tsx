@@ -9,6 +9,7 @@ import { ImmersiveMotionCTA } from "@/components/home/immersive-motion-cta";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
 import { StepStack, type Step } from "@/components/ui/step-stack";
 import type { SiteContent } from "@/lib/site-content";
+import { serviceFaqItems } from "@/lib/marketing-faqs";
 import { getServiceDetailCopy, serviceSlug, type ServiceRecord } from "@/lib/service-detail-content";
 import { ServiceContact, ServiceFaq, ServiceFooter } from "@/components/services/service-page";
 
@@ -190,7 +191,7 @@ function ServiceDetailContent({ service }: { service: ServiceRecord }) {
       <ServiceTimeline heading={copy.timelineHeading} description={copy.timelineDescription} steps={copy.timelineSteps} />
       <ServiceCaseStudies />
       <ImmersiveMotionCTA contentOverride={content.servicePage.cta} />
-      <ServiceFaq />
+      <ServiceFaq section={{ heading: `${service.title} questions`, items: serviceFaqItems(service, content.marketingFaqs.serviceDetails, serviceSlug(service.title)) }} />
       <ServiceContact />
     </main>
     <ServiceFooter />
