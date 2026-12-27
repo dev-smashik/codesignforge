@@ -6,6 +6,7 @@ import { clientUuid } from "@/lib/client-uuid";
 import { FeaturedProjectPicker } from "./featured-project-picker";
 import { featuredIds } from "@/lib/featured-projects";
 import type { OverviewProject } from "@/lib/project-overview";
+import { projectFaqItems } from "@/lib/marketing-faqs";
 import { Trash2 } from "lucide-react";
 import { AdminShell } from "./admin-shell";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
     { id: "caseStudies", label: "Case studies", path: ["caseStudies"], group: "home" },
     { id: "why", label: "Why choose us", path: ["why"], group: "home" },
     { id: "testimonials", label: "Testimonials", path: ["testimonials"], group: "home" },
-    { id: "faq", label: "FAQ", path: ["faq"], group: "home" },
+    { id: "faq", label: "FAQ", path: ["marketingFaqs", "home"], group: "home" },
     { id: "contact", label: "Contact & form", path: ["contact"], group: "home" },
     { id: "footer", label: "Footer", path: ["footer"], group: "home" },
   ] },
@@ -61,13 +62,21 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
     { id: "servicePage.services", label: "Service list", path: ["servicePage", "services"], group: "servicesPage", allowImageUpload: true },
     { id: "servicePage.process", label: "Project process", path: ["servicePage", "process"], group: "servicesPage" },
     { id: "servicePage.cta", label: "CTA & socials", path: ["servicePage", "cta"], group: "servicesPage", allowImageUpload: true },
-    { id: "servicePage.faq", label: "FAQ", path: ["servicePage", "faq"], group: "servicesPage" },
+    { id: "servicePage.faq", label: "FAQ", path: ["marketingFaqs", "services"], group: "servicesPage" },
     { id: "servicePage.contact", label: "Contact & form", path: ["servicePage", "contact"], group: "servicesPage" },
     { id: "servicePage.footer", label: "Footer", path: ["servicePage", "footer"], group: "servicesPage", allowImageUpload: true },
   ] },
   { id: "serviceDetails", label: "Service detail pages", sections: [
     { id: "servicePage.details", label: "Service content", path: ["serviceDetails"], group: "serviceDetails" },
     { id: "servicePage.caseStudies", label: "Featured case study", path: ["servicePage", "caseStudies"], group: "serviceDetails", allowImageUpload: true },
+    { id: "faq.uiux", label: "UI/UX FAQ", path: ["marketingFaqs", "serviceDetails", "ui-ux-product-design"], group: "serviceDetails" },
+    { id: "faq.web", label: "Web development FAQ", path: ["marketingFaqs", "serviceDetails", "web-app-development"], group: "serviceDetails" },
+    { id: "faq.brand", label: "Branding FAQ", path: ["marketingFaqs", "serviceDetails", "branding-identity"], group: "serviceDetails" },
+    { id: "faq.webflow", label: "Webflow & Framer FAQ", path: ["marketingFaqs", "serviceDetails", "webflow-framer"], group: "serviceDetails" },
+  ] },
+  { id: "pageFaqs", label: "Pricing & contact", sections: [
+    { id: "faq.pricing", label: "Pricing FAQ", path: ["marketingFaqs", "pricing"], group: "pageFaqs" },
+    { id: "faq.contact", label: "Contact FAQ", path: ["marketingFaqs", "contact"], group: "pageFaqs" },
   ] },
   { id: "projectsPage", label: "Projects", sections: [
     { id: "projectsPage.gallery", label: "Project overview & gallery", path: ["projectsPage"], group: "projectsPage", allowImageUpload: true },
@@ -477,6 +486,10 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
   const blocks = Array.isArray(overview.blocks) ? overview.blocks.filter(isObject) : [];
   const updateOverview = (patch: { [key: string]: JsonValue }) => onChange([...projectPath, "overview"], { ...overview, ...patch });
   const setOverview = (key: string, nextValue: JsonValue) => updateOverview({ [key]: nextValue });
+  const projectFaqs = projectFaqItems(project as unknown as OverviewProject);
+  const updateProjectFaq = (index: number, key: "question" | "answer", value: string) => {
+    setOverview("faqs", projectFaqs.map((item, i) => i === index ? { ...item, [key]: value } : item));
+  };
   const toolNames = String(overview.tools ?? "").split(",").map((tool) => tool.trim()).filter(Boolean);
   const iconOverrides: ProjectToolIcon[] = (Array.isArray(overview.toolIcons) ? overview.toolIcons : []).filter(isObject).map((icon) => ({
     name: String(icon.name ?? ""),
@@ -558,6 +571,15 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
     <div className="space-y-3 rounded-lg border border-border bg-background p-3">
       <div><h5 className="text-sm font-semibold">Google Fonts</h5><p className="mt-1 text-xs text-muted-foreground">Choose a Google Font or enter another family name from fonts.google.com. The public overview loads the selected families.</p></div>
       {(["headingFont", "bodyFont"] as const).map((fontKey) => <label key={fontKey} className="block text-sm font-medium">{fontKey === "headingFont" ? "Heading font" : "Body font"}<input list={`project-google-fonts-${fontKey}`} className={inputClass} value={String(overview[fontKey] ?? "Inter Tight")} onChange={(event) => setOverview(fontKey, event.target.value)} placeholder="Type a Google Font name" /><datalist id={`project-google-fonts-${fontKey}`}>{projectOverviewFontOptions.map((font) => <option value={font} key={font} />)}</datalist></label>)}
+    </div>
+    <div className="space-y-3 rounded-lg border border-border bg-background p-3">
+      <div><h5 className="text-sm font-semibold">Project FAQ</h5><p className="mt-1 text-xs text-muted-foreground">Use verified project details. The initial questions are generated from the project information until you edit them.</p></div>
+      {projectFaqs.map((item, index) => <div key={index} className="space-y-2 rounded-md border border-border p-3">
+        <label className="block text-sm font-medium">Question<Input className={inputClass} value={item.question} onChange={event => updateProjectFaq(index, "question", event.target.value)} /></label>
+        <label className="block text-sm font-medium">Answer<Textarea className={inputClass} value={item.answer} onChange={event => updateProjectFaq(index, "answer", event.target.value)} /></label>
+        <button type="button" className="text-xs text-destructive" onClick={() => setOverview("faqs", projectFaqs.filter((_, i) => i !== index))}>Remove question</button>
+      </div>)}
+      <button type="button" className="rounded-md border border-border px-3 py-2 text-xs" onClick={() => setOverview("faqs", [...projectFaqs, { question: "", answer: "" }])}>Add question</button>
     </div>
     <ProjectSectionsEditor
       sections={Array.isArray(overview.sections) ? overview.sections as unknown as import("@/lib/project-sections").ProjectSection[] : undefined}
@@ -957,7 +979,8 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
             <div className="flex flex-wrap gap-2 text-xs"><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>H2</b> Section heading</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>H3</b> Subheading</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>Paragraph</b> Body text</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>• List</b> Bullet points</span></div>
             <RichTextEditor variant="policy" label="Terms and Conditions rich text editor" value={String(activeValue ?? "")} onChange={(html) => updateAtPath(["termsConditions"], html)} />
           </div>}
-          <div className="space-y-5">{(activeSection.id === "caseStudies" || activeSection.id === "servicePage.caseStudies") && isObject(activeValue as JsonValue) && activeValue ? <>
+          <div className="space-y-5">{activeSection.id === "faq.pricing" && <p className="rounded-md border border-border bg-muted/30 p-3 text-xs text-muted-foreground">Use {"{{starterPrice}}"}, {"{{professionalPrice}}"} and {"{{businessPrice}}"} to insert the current monthly prices automatically.</p>}
+          {(activeSection.id === "caseStudies" || activeSection.id === "servicePage.caseStudies") && isObject(activeValue as JsonValue) && activeValue ? <>
             <FeaturedProjectPicker projects={featuredProjects} records={(isObject(content) && isObject(content.projectsPage) && Array.isArray(content.projectsPage.items) ? content.projectsPage.items.filter(isObject) : []) as unknown as OverviewProject[]} value={Array.isArray((activeValue as Record<string, JsonValue>).featuredProjectIds) ? featuredIds((activeValue as Record<string, JsonValue>).featuredProjectIds) : null} onChange={ids => updateAtPath([...activeSection.path, "featuredProjectIds"], ids)} />
             <FieldEditor value={Object.fromEntries(Object.entries(activeValue as Record<string, JsonValue>).filter(([key]) => key !== "items" && key !== "featuredProjectIds"))} path={activeSection.path} onChange={updateAtPath} />
           </> : activeSection.id === "projectsPage.gallery"
