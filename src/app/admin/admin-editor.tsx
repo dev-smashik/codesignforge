@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { clientUuid } from "@/lib/client-uuid";
+import { FeaturedProjectPicker } from "./featured-project-picker";
+import { featuredIds } from "@/lib/featured-projects";
+import type { OverviewProject } from "@/lib/project-overview";
 import { Trash2 } from "lucide-react";
 import { AdminShell } from "./admin-shell";
 import { Button } from "@/components/ui/button";
@@ -907,6 +910,8 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
   };
 
   const activeValue = activeSection.path.reduce<JsonValue | undefined>((value, part) => isObject(value as JsonValue) ? (value as { [key: string]: JsonValue })[part] : undefined, content);
+  const featuredProjects = isObject(content) && isObject(content.projectsPage) && Array.isArray(content.projectsPage.items)
+    ? content.projectsPage.items.filter(isObject).map(p => ({ id: String(p.id ?? ""), title: String(p.title ?? "Untitled project"), category: String(p.category ?? ""), hasImage: Boolean(p.image || (isObject(p.overview) && p.overview.heroImage)) })).filter(p => p.id) : [];
   const serviceItems = isObject(content) && isObject(content.servicePage) && isObject(content.servicePage.services) && Array.isArray(content.servicePage.services.items)
     ? content.servicePage.services.items.filter(isObject).map((item) => ({ title: String(item.title ?? ""), description: String(item.description ?? ""), bullets: Array.isArray(item.bullets) ? item.bullets.filter((bullet): bullet is string => typeof bullet === "string") : [], imageSrc: String(item.imageSrc ?? ""), imageAlt: String(item.imageAlt ?? "") }))
     : [];
@@ -952,7 +957,10 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
             <div className="flex flex-wrap gap-2 text-xs"><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>H2</b> Section heading</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>H3</b> Subheading</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>Paragraph</b> Body text</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>• List</b> Bullet points</span></div>
             <RichTextEditor variant="policy" label="Terms and Conditions rich text editor" value={String(activeValue ?? "")} onChange={(html) => updateAtPath(["termsConditions"], html)} />
           </div>}
-          <div className="space-y-5">{activeSection.id === "projectsPage.gallery"
+          <div className="space-y-5">{(activeSection.id === "caseStudies" || activeSection.id === "servicePage.caseStudies") && isObject(activeValue as JsonValue) && activeValue ? <>
+            <FeaturedProjectPicker projects={featuredProjects} records={(isObject(content) && isObject(content.projectsPage) && Array.isArray(content.projectsPage.items) ? content.projectsPage.items.filter(isObject) : []) as unknown as OverviewProject[]} value={Array.isArray((activeValue as Record<string, JsonValue>).featuredProjectIds) ? featuredIds((activeValue as Record<string, JsonValue>).featuredProjectIds) : null} onChange={ids => updateAtPath([...activeSection.path, "featuredProjectIds"], ids)} />
+            <FieldEditor value={Object.fromEntries(Object.entries(activeValue as Record<string, JsonValue>).filter(([key]) => key !== "items" && key !== "featuredProjectIds"))} path={activeSection.path} onChange={updateAtPath} />
+          </> : activeSection.id === "projectsPage.gallery"
             ? <ProjectPageEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
             : activeSection.id === "portfolio"
               ? <PortfolioCarouselEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />

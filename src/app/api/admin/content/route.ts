@@ -31,6 +31,14 @@ export async function PUT(request: Request) {
   try { json = JSON.parse(raw); } catch { return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 }); }
   const parsed = contentSchema.safeParse(json);
   if (!parsed.success) return NextResponse.json({ error: "Content must be a JSON object." }, { status: 400 });
+  const homeCases = parsed.data.caseStudies as { featuredProjectIds?: unknown } | undefined;
+  const serviceCases = (parsed.data.servicePage as { caseStudies?: { featuredProjectIds?: unknown } } | undefined)?.caseStudies;
+  for (const cases of [homeCases, serviceCases]) {
+    const ids = cases?.featuredProjectIds;
+    if (ids != null && (!Array.isArray(ids) || ids.length > 3 || ids.some(id => typeof id !== "string" || !id.trim()) || new Set(ids).size !== ids.length)) {
+      return NextResponse.json({ error: "Select up to three unique featured projects per section." }, { status: 400 });
+    }
+  }
   if (parsed.data.brandColors !== undefined) {
     const colors = z.object({ primary: z.string().regex(/^#[\da-f]{6}$/i) }).safeParse(parsed.data.brandColors);
     if (!colors.success) return NextResponse.json({ error: "Enter a valid six-digit primary color." }, { status: 400 });

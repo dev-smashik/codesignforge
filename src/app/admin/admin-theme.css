@@ -85,6 +85,7 @@
 .admin-profile-form, .admin-profile-form > div { display: grid; gap: 8px; min-width: 0; }
 .admin-profile-form { gap: 16px; }
 .admin-profile-form > button { justify-self: start; }
+.featured-picker-preview .featured-stack-card { position: relative; top: auto !important; transform: none !important; }
 @media (max-width: 900px) {
   .admin-layout { grid-template-columns: minmax(0, 1fr); }
   .admin-sidebar { display: none; }
