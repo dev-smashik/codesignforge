@@ -1823,11 +1823,8 @@ input {
 .about-page .service-nav.is-compact .wordmark .service-nav-mark-light { opacity:1; }
 .about-section-inner { width:min(1280px,calc(100% - 48px));margin:0 auto; }
 .about-hero { position:relative;isolation:isolate;min-height:1145px;overflow:hidden;background:#0b0b0b;color:#fff; }
-.about-hero-glow { position:absolute;z-index:-2;inset:-16%;background:radial-gradient(ellipse 78% 60% at 50% 92%,rgba(219,69,37,.9),transparent 72%),radial-gradient(ellipse 90% 70% at 50% 38%,#17100e 0%,#0b0b0b 69%); }
-.about-hero-glow::before { position:absolute;inset:0;content:"";background:radial-gradient(ellipse at 8% 68%,rgb(var(--brand-rgb, 255 60 0) / .6),transparent 40%),radial-gradient(ellipse at 92% 66%,rgb(var(--brand-rgb, 255 60 0) / .55),transparent 42%);filter:blur(55px); }
-.about-reeded-glass { position:absolute;z-index:-1;inset:0;display:grid;grid-template-columns:repeat(35,minmax(0,1fr));opacity:.26;pointer-events:none;mask-image:linear-gradient(#000 0%,#000 78%,transparent 100%); }
-.about-reeded-glass span { border-left:1px solid rgba(255,255,255,.09);border-right:1px solid rgba(0,0,0,.42);background:linear-gradient(90deg,rgba(255,255,255,.035),transparent 46%,rgba(255,255,255,.02)); }
-.about-hero-inner { position:relative;width:min(1280px,calc(100% - 48px));margin:0 auto;padding-top:148px; }
+.about-hero-bars { height:min(549px,100%);bottom:auto;mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%); }
+.about-hero-inner { position:relative;z-index:1;width:min(1280px,calc(100% - 48px));margin:0 auto;padding-top:148px; }
 .about-hero-label { padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.2); }
 .about-eyebrow { display:inline-flex;align-items:center;gap:10px;color:#55565c;font:400 16px/24px var(--font-inter),sans-serif; }
 .about-eyebrow>span { width:10px;height:10px;flex:none;background:var(--brand-primary, #ff3c00); }
@@ -1932,7 +1929,7 @@ input {
   .about-hero-image { height:auto;aspect-ratio:1.05/1;margin-top:32px;border-radius:14px; }
   .about-hero-image img { object-position:45% center; }
   .about-hero-image-caption { right:14px;bottom:13px;left:14px;font-size:11px; }
-  .about-reeded-glass { grid-template-columns:repeat(18,minmax(0,1fr)); }
+  .about-hero-bars { height:min(760px,100%); }
   .about-trusted { min-height:0;gap:18px;padding:38px 16px; }
   .about-trusted-logos { justify-content:center;flex-wrap:wrap;gap:22px 28px; }
   .about-trusted-logo { flex:0 1 calc(33.333% - 24px); }

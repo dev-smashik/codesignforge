@@ -6,6 +6,7 @@ import { HomeNavbar } from "@/components/home/home-navbar";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
 import { ServiceFooter } from "@/components/services/service-page";
 import type { SiteContent } from "@/lib/site-content";
+import { HeroGradientBars } from "@/components/ui/hero-gradient-bars";
 
 function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return <div className={`about-eyebrow${light ? " is-light" : ""}`}><span aria-hidden="true" />{children}</div>;
@@ -18,8 +19,7 @@ function ArrowIcon() {
 function AboutHero() {
   const { aboutPage: { hero } } = useSiteContent();
   return <section className="about-hero" aria-labelledby="about-title">
-    <div className="about-hero-glow" aria-hidden="true" />
-    <div className="about-reeded-glass" aria-hidden="true">{Array.from({ length: 35 }, (_, index) => <span key={index} />)}</div>
+    <HeroGradientBars className="about-hero-bars" />
     <div className="about-hero-inner">
       <div className="about-hero-label"><Eyebrow light>{hero.eyebrow}</Eyebrow></div>
       <div className="about-hero-copy">
