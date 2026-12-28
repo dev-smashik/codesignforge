@@ -12,8 +12,8 @@ function AboutImage({ src, alt }: { src: string; alt: string }) {
 export function HomeAboutShowcase({ content }: { content: Showcase }) {
   return (
     <section className="home-about-showcase" id="about" aria-labelledby="home-about-title">
-      <div className="home-about-banner">
-        <div className="home-about-banner-wrap">
+      <div className="home-about-wrap">
+        <div className="home-about-banner">
           <div className="home-about-banner-media">
             {content.banner.image && <AboutImage src={content.banner.image} alt={content.banner.imageAlt} />}
           </div>
@@ -27,8 +27,6 @@ export function HomeAboutShowcase({ content }: { content: Showcase }) {
             </div>
           </div>
         </div>
-      </div>
-      <div className="home-about-wrap">
         <header className="home-about-header">
           <h2 id="home-about-title">{content.title}</h2>
           <p>{content.description}</p>
