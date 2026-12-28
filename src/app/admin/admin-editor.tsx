@@ -37,7 +37,7 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
     { id: "process", label: "Project process", path: ["process"], group: "home" },
     { id: "cta", label: "CTA & socials", path: ["cta"], group: "home" },
     { id: "video", label: "Intro video", path: ["video"], group: "home" },
-    { id: "about", label: "About us", path: ["about"], group: "home" },
+    { id: "about", label: "About us", path: ["about", "showcase"], group: "home" },
     { id: "caseStudies", label: "Case studies", path: ["caseStudies"], group: "home" },
     { id: "why", label: "Why choose us", path: ["why"], group: "home" },
     { id: "testimonials", label: "Testimonials", path: ["testimonials"], group: "home" },
@@ -204,6 +204,8 @@ function VideoUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: 
 
 function imageDimensionGuidance(path: (string | number)[]): string {
   const value = path.map(String).join(".").toLowerCase();
+  if (value.includes("about.showcase.cards")) return "Recommended upload: 1,600 × 900 px (landscape). The first card crops to a wide banner; other cards use a centered crop with text overlaid.";
+  if (value.includes("about.showcase")) return "Recommended upload: 1,200 × 1,400 px (portrait). The image fills the feature panel and crops centrally on mobile.";
   if (value.includes("brandmark")) return "Recommended upload: 512 px wide × 512 px high (square PNG with transparent background).";
   if (value.includes("wordmarkmobile")) return "Recommended upload: 1,280 px wide × 240 px high (transparent PNG).";
   if (value.includes("wordmark")) return "Recommended upload: 2,560 px wide × 300 px high (transparent PNG).";

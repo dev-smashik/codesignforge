@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { HomeNavbar } from "@/components/home/home-navbar";
+import { HomeAboutShowcase } from "@/components/home/home-about-showcase";
 import { AnimatedLightStroke } from "@/components/home/animated-light-stroke";
 import { ProjectGallery } from "@/components/home/project-gallery";
 import { IntroSection } from "@/components/home/intro-section";
@@ -156,10 +157,6 @@ const faqItems = [
     ]
   }
 ];
-
-function AboutAction({ label }: { label: string }) {
-  return <a className="forge-button about-action" href="#contact"><span>{label}</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="currentColor" /></svg><AnimatedLightStroke /></a>;
-}
 
 function HeroAction({ label }: { label: string }) {
   return <a className="forge-button hero-action" href="/booking"><span className="hero-action-label">{label}</span><svg className="hero-action-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="white" /></svg><AnimatedLightStroke /></a>;
@@ -852,20 +849,7 @@ function HomePageContent() {
 
     <section className="video-section"><h2>{content.video.title}</h2>{content.video.src ? <video className="intro-video-player" src={content.video.src} controls playsInline preload="metadata" aria-label={content.video.playLabel} /> : <button aria-label={content.video.playLabel} className="play-button" type="button">▶</button>}</section>
 
-    <section className="about-section" id="about" aria-labelledby="about-heading">
-      <div className="section-wrap about-grid">
-        <header className="about-heading">
-          <span className="about-category"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><rect width="12" height="12" fill="var(--brand-primary, #ff3c00)" /></svg><span>{content.about.eyebrow}</span></span>
-          <h2 id="about-heading">{content.about.heading}</h2>
-        </header>
-        <div className="about-small"><Image src={content.about.smallImage} alt={content.about.smallImageAlt} width={480} height={440} /></div>
-        <div className="about-body">
-          {content.about.paragraphs.map((paragraph, index) => <p key={`${index}-${paragraph}`}>{paragraph}</p>)}
-          <AboutAction label={content.about.button} />
-        </div>
-        <div className="about-large"><Image src={content.about.largeImage} alt={content.about.largeImageAlt} width={760} height={800} /></div>
-      </div>
-    </section>
+    <HomeAboutShowcase content={content.about.showcase} />
 
     <CaseStudiesSection />
 
