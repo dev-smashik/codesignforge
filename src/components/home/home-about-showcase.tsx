@@ -6,10 +6,7 @@ type Showcase = SiteContent["about"]["showcase"];
 
 function AboutImage({ src, alt }: { src: string; alt: string }) {
   const sizes = "(max-width: 767px) 100vw, 560px";
-  return <>
-    <Image src={src} alt="" aria-hidden="true" fill sizes={sizes} className="home-about-image-backdrop" />
-    <Image src={src} alt={alt} fill sizes={sizes} className="home-about-image" />
-  </>;
+  return <Image src={src} alt={alt} fill sizes={sizes} className="home-about-image" />;
 }
 
 export function HomeAboutShowcase({ content }: { content: Showcase }) {

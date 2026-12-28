@@ -2487,13 +2487,7 @@ a.blog-tag:hover { border-color:var(--brand-primary, #ff3c00);color:var(--brand-
   background: #d5d5d5;
 }
 .home-about-feature { min-height: 520px; background: #101010; }
-.home-about-image-backdrop {
-  object-fit: cover;
-  filter: blur(24px) brightness(.65);
-  transform: scale(1.12);
-  pointer-events: none;
-}
-.home-about-image { object-fit: contain; }
+.home-about-image { object-fit: cover; object-position: center; }
 .home-about-cards { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 .home-about-card { color: #fff; }
 .home-about-card-detail { background: #101010; }
