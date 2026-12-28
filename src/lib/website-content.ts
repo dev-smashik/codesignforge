@@ -26,6 +26,12 @@ export function normalizePricingFooterLink(content: SiteContent): SiteContent {
 
   return {
     ...content,
+    caseStudies: {
+      ...content.caseStudies,
+      headline: content.caseStudies.headline === "Explore how we combine strategic thinking, thoughtful design, and intelligent engineering to turn ambitious ideas into impactful digital products."
+        ? defaultSiteContent.caseStudies.headline
+        : content.caseStudies.headline,
+    },
     projectsPage: {
       ...content.projectsPage,
       items: hidden.includes(selloraDemoProject.id) || content.projectsPage.items.some((project) => project.id === selloraDemoProject.id)

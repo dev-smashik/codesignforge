@@ -2587,3 +2587,23 @@ a.blog-tag:hover { border-color:var(--brand-primary, #ff3c00);color:var(--brand-
   .home-about-cards { gap: 16px; }
   .home-about-card-copy { padding: 20px; }
 }
+
+.case-studies .case-intro {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: 16px 64px;
+  align-items: start;
+}
+.case-studies .case-eyebrow { grid-column: 1 / -1; margin-bottom: 0; }
+.case-studies .case-intro h2 { max-width: none; }
+.case-studies .case-subheading {
+  margin: 0;
+  max-width: 480px;
+  color: #555860;
+  font: 400 20px/1.5 var(--font-inter-tight), sans-serif;
+}
+@media (max-width: 760px) {
+  .case-studies .case-intro { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .case-studies .case-subheading { font-size: 16px; line-height: 1.5; }
+}

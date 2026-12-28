@@ -255,6 +255,7 @@ function CaseStudiesSection() {
         <div className="case-intro">
           <div className="case-eyebrow"><span aria-hidden="true" />{content.caseStudies.eyebrow}</div>
           <CaseStudyHeading headline={content.caseStudies.headline} />
+          <p className="case-subheading">{content.caseStudies.subheading}</p>
         </div>
       </div>
       <FeaturedProjectCards cards={featuredProjectCards(content.caseStudies.featuredProjectIds, content.projectsPage.items, content.caseStudies.items)} resultsLabel={content.caseStudies.resultsLabel} action={content.caseStudies.action} />
