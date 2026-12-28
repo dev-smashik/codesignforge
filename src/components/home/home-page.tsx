@@ -13,7 +13,6 @@ import dynamic from "next/dynamic";
 
 const ImmersiveMotionCTA = dynamic(() => import("@/components/home/immersive-motion-cta").then((m) => m.ImmersiveMotionCTA), { ssr: false });
 import { SignalSubmitButton } from "@/components/home/signal-submit-button";
-import { HyperText } from "@/components/ui/hyper-text";
 import { FeaturedProjectCards } from "@/components/ui/featured-project-cards";
 import { featuredProjectCards } from "@/lib/featured-projects";
 import { HeroGradientBars } from "@/components/ui/hero-gradient-bars";
@@ -170,7 +169,7 @@ function CaseStudiesSection() {
       <div className="case-head">
         <div className="case-intro">
           <div className="case-eyebrow"><span aria-hidden="true" />{content.caseStudies.eyebrow}</div>
-          <h2 aria-label={content.caseStudies.headline}><HyperText text={content.caseStudies.headline} /></h2>
+          <h2>{content.caseStudies.headline}</h2>
           <p className="case-subheading">{content.caseStudies.subheading}</p>
         </div>
       </div>

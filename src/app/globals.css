@@ -2608,12 +2608,4 @@ a.blog-tag:hover { border-color:var(--brand-primary, #ff3c00);color:var(--brand-
   .case-studies .case-subheading { font-size: 16px; line-height: 1.5; }
 }
 
-.hyper-text { display: inline; cursor: default; }
-.hyper-text-word { display: inline-block; white-space: nowrap; }
-.hyper-text-letter { display: inline-grid; vertical-align: baseline; }
-.hyper-text-measure, .hyper-text-glyph { grid-area: 1 / 1; }
-.hyper-text-measure { visibility: hidden; }
-.hyper-text-glyph { display: inline-block; }
-.case-studies .case-intro h2,
-.case-studies .case-intro h2 .hyper-text,
-.case-studies .case-intro h2 .hyper-text span { color: #000; }
+.case-studies .case-intro h2 { color: #000; }
