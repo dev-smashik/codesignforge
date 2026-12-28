@@ -4,6 +4,14 @@ import type { SiteContent } from "@/lib/site-content";
 
 type Showcase = SiteContent["about"]["showcase"];
 
+function AboutImage({ src, alt }: { src: string; alt: string }) {
+  const sizes = "(max-width: 767px) 100vw, 560px";
+  return <>
+    <Image src={src} alt="" aria-hidden="true" fill sizes={sizes} className="home-about-image-backdrop" />
+    <Image src={src} alt={alt} fill sizes={sizes} className="home-about-image" />
+  </>;
+}
+
 export function HomeAboutShowcase({ content }: { content: Showcase }) {
   return (
     <section className="home-about-showcase" id="about" aria-labelledby="home-about-title">
@@ -14,13 +22,13 @@ export function HomeAboutShowcase({ content }: { content: Showcase }) {
         </header>
         <div className="home-about-layout">
           <div className="home-about-feature">
-            {content.image && <Image src={content.image} alt={content.imageAlt} fill sizes="(max-width: 767px) 100vw, 560px" className="home-about-image" />}
+            {content.image && <AboutImage src={content.image} alt={content.imageAlt} />}
           </div>
           <div className="home-about-cards">
             {content.cards.map((card, index) => (
               <article key={index} className={index === 0 ? "home-about-card home-about-card-detail" : "home-about-card home-about-card-overlay"}>
                 <div className="home-about-card-media">
-                  {card.image && <Image src={card.image} alt={card.imageAlt} fill sizes="(max-width: 767px) 100vw, 560px" className="home-about-image" />}
+                  {card.image && <AboutImage src={card.image} alt={card.imageAlt} />}
                 </div>
                 <div className="home-about-card-copy">
                   <h3>{card.title}</h3>

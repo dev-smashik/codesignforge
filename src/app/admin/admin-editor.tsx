@@ -204,8 +204,8 @@ function VideoUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: 
 
 function imageDimensionGuidance(path: (string | number)[]): string {
   const value = path.map(String).join(".").toLowerCase();
-  if (value.includes("about.showcase.cards")) return "Recommended upload: 1,600 × 900 px (landscape). The first card crops to a wide banner; other cards use a centered crop with text overlaid.";
-  if (value.includes("about.showcase")) return "Recommended upload: 1,200 × 1,400 px (portrait). The image fills the feature panel and crops centrally on mobile.";
+  if (value.includes("about.showcase.cards")) return "Recommended upload: 1,600 × 900 px (16:9 landscape). Images fit without cropping on desktop and mobile. A blurred background fills spare space. The second card has text over the image.";
+  if (value.includes("about.showcase")) return "Recommended upload: 1,600 × 1,600 px (square). The full image stays visible on desktop and mobile. A blurred background fills spare space.";
   if (value.includes("brandmark")) return "Recommended upload: 512 px wide × 512 px high (square PNG with transparent background).";
   if (value.includes("wordmarkmobile")) return "Recommended upload: 1,280 px wide × 240 px high (transparent PNG).";
   if (value.includes("wordmark")) return "Recommended upload: 2,560 px wide × 300 px high (transparent PNG).";
