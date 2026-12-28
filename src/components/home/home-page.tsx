@@ -13,6 +13,7 @@ import dynamic from "next/dynamic";
 
 const ImmersiveMotionCTA = dynamic(() => import("@/components/home/immersive-motion-cta").then((m) => m.ImmersiveMotionCTA), { ssr: false });
 import { SignalSubmitButton } from "@/components/home/signal-submit-button";
+import { HyperText } from "@/components/ui/hyper-text";
 import { FeaturedProjectCards } from "@/components/ui/featured-project-cards";
 import { featuredProjectCards } from "@/lib/featured-projects";
 import { HeroGradientBars } from "@/components/ui/hero-gradient-bars";
@@ -162,91 +163,6 @@ function HeroAction({ label }: { label: string }) {
   return <a className="forge-button hero-action" href="/booking"><span className="hero-action-label">{label}</span><svg className="hero-action-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.75 4.5C13.75 7.48733 16.7351 10.7868 21.3027 10.9902L21.75 11V13C16.931 13 13.75 16.4162 13.75 19.5H11.75C11.75 16.9994 13.1355 14.6064 15.3682 13H2.25V11H15.3682C13.1355 9.39361 11.75 7.00061 11.75 4.5H13.75Z" fill="white" /></svg><AnimatedLightStroke /></a>;
 }
 
-function caseStudyRevealColor(progress: number) {
-  const from = progress < 0.45 ? [212, 212, 216] : [255, 75, 0];
-  const to = progress < 0.45 ? [255, 75, 0] : [11, 11, 11];
-  const amount = progress < 0.45 ? progress / 0.45 : (progress - 0.45) / 0.55;
-  const channels = from.map((channel, index) => Math.round(channel + (to[index] - channel) * amount));
-  return `rgb(${channels.join(" ")})`;
-}
-
-function CaseStudyHeading({ headline }: { headline: string }) {
-  const textRef = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    const heading = textRef.current;
-    const textCharacters = heading?.querySelectorAll<HTMLElement>("[data-case-character]");
-    if (!heading || !textCharacters?.length) return;
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    let lastFrame = 0;
-    let currentProgress = reducedMotion.matches ? 1 : 0;
-    let targetProgress = currentProgress;
-
-    const renderProgress = (sectionProgress: number) => {
-      textCharacters.forEach((character, index) => {
-        const progress = Math.max(0, Math.min(1, sectionProgress * textCharacters.length - index));
-        character.style.color = caseStudyRevealColor(progress);
-        character.style.opacity = String(progress);
-      });
-    };
-
-    const animateReveal = (now: number) => {
-      const elapsed = lastFrame ? Math.min(now - lastFrame, 50) : 16;
-      lastFrame = now;
-      const smoothing = reducedMotion.matches ? 1 : 1 - Math.exp(-elapsed / 85);
-      currentProgress += (targetProgress - currentProgress) * smoothing;
-
-      if (Math.abs(targetProgress - currentProgress) < 0.001) {
-        currentProgress = targetProgress;
-        renderProgress(currentProgress);
-        frame = 0;
-        lastFrame = 0;
-        return;
-      }
-
-      renderProgress(currentProgress);
-      frame = window.requestAnimationFrame(animateReveal);
-    };
-
-    const updateProgress = () => {
-      const viewportHeight = window.innerHeight;
-      const sectionTop = heading.getBoundingClientRect().top;
-      const revealStart = viewportHeight * 0.85;
-      const revealRange = viewportHeight * 0.35;
-      const rawProgress = reducedMotion.matches
-        ? 1
-        : Math.max(0, Math.min(1, (revealStart - sectionTop) / revealRange));
-      targetProgress = rawProgress * rawProgress * (3 - 2 * rawProgress);
-      if (!frame) frame = window.requestAnimationFrame(animateReveal);
-    };
-
-    renderProgress(currentProgress);
-    updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
-    reducedMotion.addEventListener("change", updateProgress);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
-      reducedMotion.removeEventListener("change", updateProgress);
-    };
-  }, []);
-
-  const headlineCharacters = Array.from(headline);
-  return (
-    <h2 ref={textRef} aria-label={headline}>
-      {headlineCharacters.map((character, index) => (
-        <span aria-hidden="true" data-case-character key={`${character}-${index}`}>
-          {character}
-        </span>
-      ))}
-    </h2>
-  );
-}
-
 function CaseStudiesSection() {
   const content = useSiteContent();
   return (
@@ -254,7 +170,7 @@ function CaseStudiesSection() {
       <div className="case-head">
         <div className="case-intro">
           <div className="case-eyebrow"><span aria-hidden="true" />{content.caseStudies.eyebrow}</div>
-          <CaseStudyHeading headline={content.caseStudies.headline} />
+          <h2 aria-label={content.caseStudies.headline}><HyperText text={content.caseStudies.headline} /></h2>
           <p className="case-subheading">{content.caseStudies.subheading}</p>
         </div>
       </div>
