@@ -2449,11 +2449,50 @@ a.blog-tag:hover { border-color:var(--brand-primary, #ff3c00);color:var(--brand-
 }
 
 .home-about-showcase {
-  padding: 112px 24px;
   background: #f8f8f8;
   color: #111;
 }
-.home-about-wrap { max-width: 1152px; margin: 0 auto; }
+.home-about-banner { padding: 112px 24px; background: #0d0e0e; color: #fff; }
+.home-about-banner-wrap, .home-about-wrap { max-width: 1152px; margin: 0 auto; }
+.home-about-wrap { padding: 112px 24px; box-sizing: content-box; }
+.home-about-banner-media {
+  position: relative;
+  width: 100%;
+  height: 460px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #101010;
+}
+.home-about-banner-copy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px;
+  margin-top: 8px;
+}
+.home-about-banner-copy h2 {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -.035em;
+}
+.home-about-banner-copy h2 span { color: #9ca3af; }
+.home-about-banner-copy p { margin: 0; color: #b4b5bb; font-size: 16px; line-height: 1.5; }
+.home-about-banner-copy a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 24px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #282828;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.home-about-banner-copy a:hover { background: #383838; }
+.home-about-banner-copy a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .home-about-header {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2536,7 +2575,12 @@ a.blog-tag:hover { border-color:var(--brand-primary, #ff3c00);color:var(--brand-
   background: linear-gradient(to top, rgba(0,0,0,.82), transparent 85%);
 }
 @media (max-width: 767px) {
-  .home-about-showcase { padding: 64px 20px; }
+  .home-about-banner { padding: 64px 20px; }
+  .home-about-banner-media { height: 240px; }
+  .home-about-banner-copy { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .home-about-banner-copy h2 { font-size: 30px; }
+  .home-about-banner-copy a { margin-top: 16px; }
+  .home-about-wrap { padding: 64px 20px; }
   .home-about-header { grid-template-columns: minmax(0,1fr); gap: 16px; text-align: center; margin-bottom: 32px; }
   .home-about-layout { grid-template-columns: minmax(0,1fr); gap: 16px; }
   .home-about-feature { min-height: 0; height: auto; aspect-ratio: 1; }

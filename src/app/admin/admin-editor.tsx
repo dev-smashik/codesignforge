@@ -204,6 +204,7 @@ function VideoUpload({ src, onUploaded, onDeleted }: { src: string; onUploaded: 
 
 function imageDimensionGuidance(path: (string | number)[]): string {
   const value = path.map(String).join(".").toLowerCase();
+  if (value.includes("about.showcase.banner")) return "Recommended upload: 2,400 × 1,000 px (landscape). The banner crops to a wide desktop frame and a 240 px tall mobile frame.";
   if (value.includes("about.showcase.cards")) return "Recommended upload: 1,600 × 900 px (16:9 landscape). Images fill the frame with a centered crop. The second card has text over the image.";
   if (value.includes("about.showcase")) return "Recommended upload: 1,200 × 1,600 px (portrait). The image fills the frame with a centered crop. Keep important details near the center.";
   if (value.includes("brandmark")) return "Recommended upload: 512 px wide × 512 px high (square PNG with transparent background).";
