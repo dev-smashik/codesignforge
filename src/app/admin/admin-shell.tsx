@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, BookOpen, ChevronDown, ChevronRight, ExternalLink, LayoutDashboard, LogOut, Menu, Search, Settings2, ShieldCheck, Users, House, BriefcaseBusiness, PanelsTopLeft, FolderKanban, Newspaper, SlidersHorizontal, Scale, Palette, Cog, FileText, UserRound, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, BookOpen, ChevronDown, ChevronRight, ExternalLink, LayoutDashboard, LogOut, Menu, Search, Settings2, ShieldCheck, Users, House, BriefcaseBusiness, PanelsTopLeft, FolderKanban, Newspaper, SlidersHorizontal, Scale, Palette, Cog, FileText, UserRound, Boxes, Mail, type LucideIcon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,8 +12,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import "./admin-theme.css";
 
 type NavigationGroup = { id: string; label: string; sections: { id: string; label: string }[] };
-const groupIcons: Record<string, LucideIcon> = { home: House, aboutPage: Users, servicesPage: BriefcaseBusiness, serviceDetails: PanelsTopLeft, projectsPage: FolderKanban, blogPage: Newspaper, other: SlidersHorizontal, legal: Scale, appearance: Palette, settings: Cog };
+const groupIcons: Record<string, LucideIcon> = { globalComponents: Boxes, home: House, aboutPage: Users, servicesPage: BriefcaseBusiness, serviceDetails: PanelsTopLeft, projectsPage: FolderKanban, blogPage: Newspaper, other: SlidersHorizontal, legal: Scale, appearance: Palette, settings: Cog };
 function sectionIcon(label: string): LucideIcon {
+  if (/contact form/i.test(label)) return Mail;
   if (/hero/i.test(label)) return PanelsTopLeft;
   if (/seo/i.test(label)) return Search;
   if (/color|appearance/i.test(label)) return Palette;

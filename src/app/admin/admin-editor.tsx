@@ -25,6 +25,9 @@ import { createBlankProjectOverview } from "@/lib/project-sections";
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 type EditorSection = { id: string; label: string; path: string[]; group: string; allowImageUpload?: boolean };
 const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] = [
+  { id: "globalComponents", label: "Global components", sections: [
+    { id: "globalContact", label: "Contact form", path: ["contact"], group: "globalComponents" },
+  ] },
   { id: "home", label: "Home", sections: [
     { id: "hero", label: "Hero", path: ["hero"], group: "home" },
     { id: "trusted", label: "Trusted by", path: ["trusted"], group: "home" },
@@ -39,7 +42,6 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
     { id: "why", label: "Why choose us", path: ["why"], group: "home" },
     { id: "testimonials", label: "Testimonials", path: ["testimonials"], group: "home" },
     { id: "faq", label: "FAQ", path: ["marketingFaqs", "home"], group: "home" },
-    { id: "contact", label: "Contact & form", path: ["contact"], group: "home" },
     { id: "footer", label: "Footer", path: ["footer"], group: "home" },
   ] },
   { id: "aboutPage", label: "About page", sections: [
@@ -53,7 +55,7 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
     { id: "aboutPage.team", label: "Team", path: ["aboutPage", "team"], group: "aboutPage", allowImageUpload: true },
     { id: "aboutPage.why", label: "Why choose us", path: ["aboutPage", "why"], group: "aboutPage" },
     { id: "aboutPage.testimonials", label: "Testimonials", path: ["aboutPage", "testimonials"], group: "aboutPage", allowImageUpload: true },
-    { id: "aboutPage.contact", label: "Contact & form", path: ["aboutPage", "contact"], group: "aboutPage" },
+    { id: "aboutPage.contact", label: "Contact section", path: ["aboutPage", "contact"], group: "aboutPage" },
   ] },
   { id: "servicesPage", label: "Services page", sections: [
     { id: "servicePage.seo", label: "SEO & metadata", path: ["servicePage", "seo"], group: "servicesPage" },
@@ -63,7 +65,7 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
     { id: "servicePage.process", label: "Project process", path: ["servicePage", "process"], group: "servicesPage" },
     { id: "servicePage.cta", label: "CTA & socials", path: ["servicePage", "cta"], group: "servicesPage", allowImageUpload: true },
     { id: "servicePage.faq", label: "FAQ", path: ["marketingFaqs", "services"], group: "servicesPage" },
-    { id: "servicePage.contact", label: "Contact & form", path: ["servicePage", "contact"], group: "servicesPage" },
+    { id: "servicePage.contact", label: "Contact section", path: ["servicePage", "contact"], group: "servicesPage" },
     { id: "servicePage.footer", label: "Footer", path: ["servicePage", "footer"], group: "servicesPage", allowImageUpload: true },
   ] },
   { id: "serviceDetails", label: "Service detail pages", sections: [
@@ -932,6 +934,11 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
   };
 
   const activeValue = activeSection.path.reduce<JsonValue | undefined>((value, part) => isObject(value as JsonValue) ? (value as { [key: string]: JsonValue })[part] : undefined, content);
+  // Form fields are edited once in Global components. Keep the surrounding
+  // page-specific contact copy available in its original sections.
+  const sectionEditorValue = ["aboutPage.contact", "servicePage.contact"].includes(activeSection.id) && activeValue && isObject(activeValue)
+    ? Object.fromEntries(Object.entries(activeValue).filter(([key]) => key !== "form"))
+    : activeValue;
   const featuredProjects = isObject(content) && isObject(content.projectsPage) && Array.isArray(content.projectsPage.items)
     ? content.projectsPage.items.filter(isObject).map(p => ({ id: String(p.id ?? ""), title: String(p.title ?? "Untitled project"), category: String(p.category ?? ""), hasImage: Boolean(p.image || (isObject(p.overview) && p.overview.heroImage)) })).filter(p => p.id) : [];
   const serviceItems = isObject(content) && isObject(content.servicePage) && isObject(content.servicePage.services) && Array.isArray(content.servicePage.services.items)
@@ -979,7 +986,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
             <div className="flex flex-wrap gap-2 text-xs"><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>H2</b> Section heading</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>H3</b> Subheading</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>Paragraph</b> Body text</span><span className="rounded-md border border-border bg-muted/40 px-2 py-1"><b>• List</b> Bullet points</span></div>
             <RichTextEditor variant="policy" label="Terms and Conditions rich text editor" value={String(activeValue ?? "")} onChange={(html) => updateAtPath(["termsConditions"], html)} />
           </div>}
-          <div className="space-y-5">{activeSection.id === "faq.pricing" && <p className="rounded-md border border-border bg-muted/30 p-3 text-xs text-muted-foreground">Use {"{{starterPrice}}"}, {"{{professionalPrice}}"} and {"{{businessPrice}}"} to insert the current monthly prices automatically.</p>}
+          <div className="space-y-5">{activeSection.id === "globalContact" && <p className="rounded-md border border-border bg-muted/30 p-3 text-xs text-muted-foreground">The homepage contact section and shared form settings are managed here. Form labels, options and buttons update across all pages after saving.</p>}{["aboutPage.contact", "servicePage.contact"].includes(activeSection.id) && <p className="rounded-md border border-border bg-muted/30 p-3 text-xs text-muted-foreground">Edit shared form fields under Global components → Contact form.</p>}{activeSection.id === "faq.pricing" && <p className="rounded-md border border-border bg-muted/30 p-3 text-xs text-muted-foreground">Use {"{{starterPrice}}"}, {"{{professionalPrice}}"} and {"{{businessPrice}}"} to insert the current monthly prices automatically.</p>}
           {(activeSection.id === "caseStudies" || activeSection.id === "servicePage.caseStudies") && isObject(activeValue as JsonValue) && activeValue ? <>
             <FeaturedProjectPicker projects={featuredProjects} records={(isObject(content) && isObject(content.projectsPage) && Array.isArray(content.projectsPage.items) ? content.projectsPage.items.filter(isObject) : []) as unknown as OverviewProject[]} value={Array.isArray((activeValue as Record<string, JsonValue>).featuredProjectIds) ? featuredIds((activeValue as Record<string, JsonValue>).featuredProjectIds) : null} onChange={ids => updateAtPath([...activeSection.path, "featuredProjectIds"], ids)} />
             <FieldEditor value={Object.fromEntries(Object.entries(activeValue as Record<string, JsonValue>).filter(([key]) => key !== "items" && key !== "featuredProjectIds"))} path={activeSection.path} onChange={updateAtPath} />
@@ -991,7 +998,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
                 ? <ServicesImagesEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
                 : activeSection.id === "servicePage.details"
               ? <ServiceDetailsEditor value={activeValue ?? {}} services={serviceItems} path={activeSection.path} onChange={updateAtPath} />
-              : activeSection.id !== "privacyPolicy" && activeSection.id !== "termsConditions" && activeSection.id !== "bookingUrl" && activeSection.id !== "brandColors" && activeValue !== undefined && <FieldEditor value={activeValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload onImageDeleted={clearDeletedImageReferences} />}</div>
+              : activeSection.id !== "privacyPolicy" && activeSection.id !== "termsConditions" && activeSection.id !== "bookingUrl" && activeSection.id !== "brandColors" && sectionEditorValue !== undefined && <FieldEditor value={sectionEditorValue} path={activeSection.path} onChange={updateAtPath} allowImageUpload onImageDeleted={clearDeletedImageReferences} />}</div>
         </Card>}
         <p className="mt-4 text-xs text-muted-foreground">{savedAt ? `Last saved ${new Date(savedAt).toLocaleString()}` : "Content will be saved to the website database."}</p>
     </main>

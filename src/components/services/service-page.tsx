@@ -114,7 +114,7 @@ export function ServiceContact() {
           <a href={`tel:${contact.phone.replaceAll(" ", "")}`}><span className="contact-detail-content"><Image src="/assets/contact/555d1.png" alt="" width={16} height={16} /><span className="contact-detail-value">{contact.phone}</span></span></a>
         </div>
       </div>
-      <ContactForm contentOverride={contact} />
+      <ContactForm />
     </div>
   </section>;
 }

@@ -237,7 +237,7 @@ function PricingPageContent() {
           <div className="contact-copy"><div className="contact-intro"><h2>{content.contact.heading}</h2><p>{content.contact.description}</p></div>
             <div className="contact-details"><a href={`mailto:${content.contact.email}`}><span className="contact-detail-content"><span className="contact-email-icon"><Image src="/assets/contact/f0a1f.svg" alt="" width={10} height={10} /></span><span className="contact-detail-value">{content.contact.email}</span></span></a><a href={`tel:${content.contact.phone.replaceAll(" ", "")}`}><span className="contact-detail-content"><Image src="/assets/contact/555d1.png" alt="" width={16} height={16} /><span className="contact-detail-value">{content.contact.phone}</span></span></a></div>
           </div>
-          <ContactForm contentOverride={content.contact} />
+          <ContactForm />
         </div>
       </section>
     </main>

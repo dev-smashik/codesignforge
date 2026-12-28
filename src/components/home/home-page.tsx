@@ -669,10 +669,13 @@ function ServicesOverview() {
   </section>;
 }
 
-export function ContactForm({ contentOverride, hideSubject = false }: { contentOverride?: SiteContent["contact"]; hideSubject?: boolean } = {}) {
+export function ContactForm({ hideSubject = false }: { hideSubject?: boolean } = {}) {
   const content = useSiteContent();
-  const contactContent = contentOverride || content.contact;
-  const [ref, setRef] = useState("Google"), [budget, setBudget] = useState("Not Sure");
+  const contactContent = content.contact;
+  // Form fields are shared across every page, even when the surrounding
+  // contact section has its own heading and contact details.
+  const formSettings = content.contact.form;
+  const [ref, setRef] = useState(formSettings.sourceOptions[0] ?? ""), [budget, setBudget] = useState(formSettings.budgetOptions[0] ?? "");
   const [status, setStatus] = useState<{ kind: "success" | "error"; message: string } | null>(null);
   const [isSending, setIsSending] = useState(false);
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -733,11 +736,11 @@ export function ContactForm({ contentOverride, hideSubject = false }: { contentO
       form.reset();
       captchaTokenRef.current = "";
       (window as unknown as { turnstile?: { reset: (id?: string) => void } }).turnstile?.reset(captchaWidgetRef.current);
-      setRef("Google");
-      setBudget("Not Sure");
-      setStatus({ kind: "success", message: data.message || "Thanks, your message has been sent." });
+      setRef(formSettings.sourceOptions[0] ?? "");
+      setBudget(formSettings.budgetOptions[0] ?? "");
+      setStatus({ kind: "success", message: formSettings.successMessage || data.message || "Thanks, your message has been sent." });
     } catch (error) {
-      setStatus({ kind: "error", message: error instanceof Error ? error.message : "We couldn't send your message. Please try again or email us directly." });
+      setStatus({ kind: "error", message: error instanceof Error && !(error instanceof TypeError) ? error.message : formSettings.errorMessage || "We couldn't send your message. Please try again or email us directly." });
     } finally {
       setIsSending(false);
     }
@@ -746,17 +749,17 @@ export function ContactForm({ contentOverride, hideSubject = false }: { contentO
     <div className="contact-form-fields">
       <label className="contact-form-honeypot" aria-hidden="true">Leave this field empty<input name="companySiteCheck" tabIndex={-1} autoComplete="off" /></label>
       <div className="form-pair">
-      <label>{contactContent.form.nameLabel}<input required name="name" autoComplete="name" placeholder={contactContent.form.namePlaceholder} /></label>
-        <label>{contactContent.form.emailLabel}<input required name="email" type="email" autoComplete="email" placeholder={contactContent.form.emailPlaceholder} /></label>
+      <label>{formSettings.nameLabel}<input required name="name" autoComplete="name" placeholder={formSettings.namePlaceholder} /></label>
+        <label>{formSettings.emailLabel}<input required name="email" type="email" autoComplete="email" placeholder={formSettings.emailPlaceholder} /></label>
       </div>
-      <fieldset><legend>{contactContent.form.sourceLabel}</legend>{choices(contactContent.form.sourceOptions, ref, setRef)}</fieldset>
-      {!hideSubject && <label>{contactContent.form.subjectLabel}<input required name="subject" maxLength={180} placeholder={contactContent.form.subjectPlaceholder} /></label>}
-      <label>{contactContent.form.projectLabel}<textarea required name="project" placeholder={contactContent.form.projectPlaceholder} /></label>
-      <fieldset><legend>{contactContent.form.budgetLabel}</legend>{choices(contactContent.form.budgetOptions, budget, setBudget)}</fieldset>
+      <fieldset><legend>{formSettings.sourceLabel}</legend>{choices(formSettings.sourceOptions, ref, setRef)}</fieldset>
+      {!hideSubject && <label>{formSettings.subjectLabel}<input required name="subject" maxLength={180} placeholder={formSettings.subjectPlaceholder} /></label>}
+      <label>{formSettings.projectLabel}<textarea required name="project" placeholder={formSettings.projectPlaceholder} /></label>
+      <fieldset><legend>{formSettings.budgetLabel}</legend>{choices(formSettings.budgetOptions, budget, setBudget)}</fieldset>
       {turnstileSiteKey && <div ref={captchaBoxRef} className="turnstile-box" />}
     </div>
     <div className="form-bottom">
-      <SignalSubmitButton sent={status?.kind === "success"} label={isSending ? "Sending..." : contactContent.form.submitLabel} sentLabel={contactContent.form.sentLabel} disabled={isSending} />
+      <SignalSubmitButton sent={status?.kind === "success"} label={isSending ? "Sending..." : formSettings.submitLabel} sentLabel={formSettings.sentLabel} disabled={isSending} />
       <a className="contact-booking" href="/booking"><span>{contactContent.email}</span><strong>{contactContent.booking}</strong></a>
     </div>
     {status && <p className={`contact-form-status is-${status.kind}`} role={status.kind === "error" ? "alert" : "status"}>{status.message}</p>}
