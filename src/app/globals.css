@@ -2175,6 +2175,17 @@ input {
 @keyframes service-image-in { from { opacity:.35; transform:scale(1.045); } to { opacity:1; transform:scale(1); } }
 .service-image img { animation:service-image-in .45s ease; }
 
+.home-contact-globe-wrap { flex:1; display:flex; align-items:center; width:100%; min-height:320px; }
+.home-contact-globe { position:relative; width:100%; height:clamp(320px,36vw,500px); cursor:grab; touch-action:pan-y; }
+.home-contact-globe:active { cursor:grabbing; }
+.home-contact-globe:focus-visible { outline:2px solid var(--brand-primary, #ff3c00); outline-offset:4px; border-radius:12px; }
+.home-contact-globe canvas { display:block; width:100%; height:100%; }
+.home-page .contact-booking { margin-left:auto; }
+@media (max-width:760px) {
+  .home-contact-globe-wrap { min-height:0; }
+  .home-contact-globe { height:clamp(260px,80vw,390px); }
+}
+
 /* Keep the home services in view while scrolling through the four offerings. */
 @media (min-width:1024px) and (min-height:700px) and (prefers-reduced-motion:no-preference) {
   .services-scroll-track.has-scroll-steps {

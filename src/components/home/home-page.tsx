@@ -11,6 +11,7 @@ import { PortfolioOrbit } from "@/components/home/portfolio-orbit";
 import dynamic from "next/dynamic";
 
 const ImmersiveMotionCTA = dynamic(() => import("@/components/home/immersive-motion-cta").then((m) => m.ImmersiveMotionCTA), { ssr: false });
+const ContactGlobe = dynamic(() => import("@/components/home/contact-globe").then((m) => m.ContactGlobe), { ssr: false });
 import { SignalSubmitButton } from "@/components/home/signal-submit-button";
 import { FeaturedProjectCards } from "@/components/ui/featured-project-cards";
 import { featuredProjectCards } from "@/lib/featured-projects";
@@ -669,7 +670,7 @@ function ServicesOverview() {
   </section>;
 }
 
-export function ContactForm({ hideSubject = false }: { hideSubject?: boolean } = {}) {
+export function ContactForm({ hideSubject = false, hideEmail = false }: { hideSubject?: boolean; hideEmail?: boolean } = {}) {
   const content = useSiteContent();
   const contactContent = content.contact;
   // Form fields are shared across every page, even when the surrounding
@@ -760,7 +761,7 @@ export function ContactForm({ hideSubject = false }: { hideSubject?: boolean } =
     </div>
     <div className="form-bottom">
       <SignalSubmitButton sent={status?.kind === "success"} label={isSending ? "Sending..." : formSettings.submitLabel} sentLabel={formSettings.sentLabel} disabled={isSending} />
-      <a className="contact-booking" href="/booking"><span>{contactContent.email}</span><strong>{contactContent.booking}</strong></a>
+      <a className="contact-booking" href="/booking">{!hideEmail && <span>{contactContent.email}</span>}<strong>{contactContent.booking}</strong></a>
     </div>
     {status && <p className={`contact-form-status is-${status.kind}`} role={status.kind === "error" ? "alert" : "status"}>{status.message}</p>}
   </form>;
@@ -768,7 +769,6 @@ export function ContactForm({ hideSubject = false }: { hideSubject?: boolean } =
 
 function HomePageContent() {
   const content = useSiteContent();
-  const [copyStatus, setCopyStatus] = useState("");
   const trustedLogoTrackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -803,11 +803,6 @@ function HomePageContent() {
     };
   }, []);
 
-  const copyContact = async (value: string) => {
-    await navigator.clipboard?.writeText(value);
-    setCopyStatus(value);
-    window.setTimeout(() => setCopyStatus(""), 1800);
-  };
   const partnerLogoItems = () => content.trusted.logos.map((logo) => {
     if (logo.kind === "text") return <b className="partner-name" key={logo.name}>{logo.name}</b>;
     if (logo.kind === "image") return <Image src={logo.src} alt={logo.alt || logo.name} width={176} height={40} key={logo.name} />;
@@ -881,7 +876,7 @@ function HomePageContent() {
 
     <section className="faq-section" id="faq"><div className="faq-wrap"><h2>{content.faq.heading}</h2><Accordion /></div></section>
 
-    <section className="contact-section" id="contact"><div className="contact-grid"><div className="contact-copy"><div className="contact-intro"><h2>{content.contact.heading}</h2><p>{content.contact.description}</p></div><div className="contact-details"><button type="button" onClick={() => void copyContact(content.contact.email)}><span className="contact-detail-content"><span className="contact-email-icon"><Image src="/assets/contact/f0a1f.svg" alt="" width={10} height={10}/></span><span className="contact-detail-value">{content.contact.email}</span></span><Image src="/assets/contact/11f23.svg" alt="Copy email" width={16} height={16}/></button><button type="button" onClick={() => void copyContact(content.contact.phone)}><span className="contact-detail-content"><Image src="/assets/contact/555d1.png" alt="" width={16} height={16}/><span className="contact-detail-value">{content.contact.phone}</span></span><Image src="/assets/contact/11f23.svg" alt="Copy phone number" width={16} height={16}/></button></div>{copyStatus && <span className="copy-toast" role="status">Copied</span>}</div><ContactForm /></div></section>
+    <section className="contact-section" id="contact"><div className="contact-grid"><div className="contact-copy"><div className="contact-intro"><h2>{content.contact.heading}</h2><p>{content.contact.description}</p></div><div className="home-contact-globe-wrap"><ContactGlobe /></div></div><ContactForm hideEmail /></div></section>
     <footer className="home-footer figma-footer" id="more" aria-label="Site footer">
       <div className="footer-backdrop" aria-hidden="true">
         <div className="footer-gradient-frame">
