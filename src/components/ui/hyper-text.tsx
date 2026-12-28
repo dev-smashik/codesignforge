@@ -14,7 +14,7 @@ interface HyperTextProps {
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const defaultVariants: Variants = {
-  initial: { opacity: 0, y: -10 },
+  initial: { opacity: 1, y: -4 },
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: 3 },
 };
