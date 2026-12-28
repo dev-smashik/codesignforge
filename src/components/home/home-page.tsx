@@ -11,7 +11,6 @@ import { PortfolioOrbit } from "@/components/home/portfolio-orbit";
 import dynamic from "next/dynamic";
 
 const ImmersiveMotionCTA = dynamic(() => import("@/components/home/immersive-motion-cta").then((m) => m.ImmersiveMotionCTA), { ssr: false });
-const ContactGlobe = dynamic(() => import("@/components/home/contact-globe").then((m) => m.ContactGlobe), { ssr: false });
 import { SignalSubmitButton } from "@/components/home/signal-submit-button";
 import { FeaturedProjectCards } from "@/components/ui/featured-project-cards";
 import { featuredProjectCards } from "@/lib/featured-projects";
@@ -876,7 +875,7 @@ function HomePageContent() {
 
     <section className="faq-section" id="faq"><div className="faq-wrap"><h2>{content.faq.heading}</h2><Accordion /></div></section>
 
-    <section className="contact-section" id="contact"><div className="contact-grid"><div className="contact-copy"><div className="contact-intro"><h2>{content.contact.heading}</h2><p>{content.contact.description}</p></div><div className="home-contact-globe-wrap"><ContactGlobe /></div></div><ContactForm hideEmail /></div></section>
+    <section className="contact-section" id="contact"><div className="contact-grid"><div className="contact-copy"><div className="contact-intro"><h2>{content.contact.heading}</h2><p>{content.contact.description}</p></div></div><ContactForm hideEmail /></div></section>
     <footer className="home-footer figma-footer" id="more" aria-label="Site footer">
       <div className="footer-backdrop" aria-hidden="true">
         <div className="footer-gradient-frame">
