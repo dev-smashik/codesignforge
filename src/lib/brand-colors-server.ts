@@ -1,9 +1,10 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
 import { getWebsiteContent } from "@/lib/website-content";
 import { normalizeBrandPrimary } from "@/lib/brand-colors";
 
-export const getBrandPrimary = unstable_cache(async () => {
+// Website content is already deduplicated per request. Keep its request-time
+// loader outside Next's persistent cache, which cannot call connection().
+export async function getBrandPrimary() {
   const content = await getWebsiteContent();
   return normalizeBrandPrimary(content.brandColors?.primary);
-}, ["site-brand-primary"], { tags: ["site-brand-primary"], revalidate: 60 });
+}
