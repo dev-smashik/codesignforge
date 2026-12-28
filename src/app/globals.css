@@ -2614,4 +2614,6 @@ a.blog-tag:hover { border-color:var(--brand-primary, #ff3c00);color:var(--brand-
 .hyper-text-measure, .hyper-text-glyph { grid-area: 1 / 1; }
 .hyper-text-measure { visibility: hidden; }
 .hyper-text-glyph { display: inline-block; }
-.case-head h2 .hyper-text, .case-head h2 .hyper-text span { color: inherit; }
+.case-studies .case-intro h2,
+.case-studies .case-intro h2 .hyper-text,
+.case-studies .case-intro h2 .hyper-text span { color: #000; }
