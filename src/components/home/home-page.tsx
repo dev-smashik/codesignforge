@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { AnimatedLightStroke } from "@/components/home/animated-light-stroke";
 import { ProjectGallery } from "@/components/home/project-gallery";
@@ -586,13 +587,61 @@ function ServicesOverview() {
   const content = useSiteContent();
   const [active, setActive] = useState(0);
   const [imageIndex, setImageIndex] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
   const items = content.services.items;
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || items.length !== 4) return;
+    const desktop = window.matchMedia("(min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)");
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (!desktop.matches) return;
+      const sticky = track.firstElementChild as HTMLElement | null;
+      if (!sticky) return;
+      const top = parseFloat(window.getComputedStyle(sticky).top) || 0;
+      const step = window.innerHeight * 0.48;
+      const index = Math.max(0, Math.min(items.length - 1, Math.floor((top - track.getBoundingClientRect().top) / step)));
+      setActive(index);
+      setImageIndex(index);
+    };
+    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update); };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    desktop.addEventListener("change", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      desktop.removeEventListener("change", schedule);
+      window.cancelAnimationFrame(frame);
+    };
+  }, [items.length]);
+
+  const selectService = (index: number) => {
+    const track = trackRef.current;
+    const desktop = window.matchMedia("(min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)");
+    if (track && items.length === 4 && desktop.matches) {
+      if (index < 0) return;
+      const sticky = track.firstElementChild as HTMLElement | null;
+      const top = sticky ? parseFloat(window.getComputedStyle(sticky).top) || 0 : 0;
+      const target = window.scrollY + track.getBoundingClientRect().top - top + index * window.innerHeight * 0.48;
+      window.scrollTo({ top: target + 1, behavior: "smooth" });
+      setActive(index);
+      setImageIndex(index);
+      return;
+    }
+    setActive(index);
+    if (index >= 0) setImageIndex(index);
+  };
   const activeItem = items[Math.min(imageIndex, Math.max(items.length - 1, 0))];
   const pageItem = content.servicePage?.services?.items?.find((item) => item.title === activeItem?.title);
   const imageSrc = activeItem?.imageSrc || pageItem?.imageSrc || content.services.image;
   const imageAlt = activeItem?.imageAlt || pageItem?.imageAlt || `${activeItem?.title ?? "Service"} project preview`;
   return <section className="services-section" id="services">
     <div className="services-inner">
+      <div ref={trackRef} className={`services-scroll-track${items.length === 4 ? " has-scroll-steps" : ""}`} style={{ "--service-count": items.length } as CSSProperties}>
       <div className="services-feature">
         <div className="services-feature-intro">
           <div className="services-feature-copy">
@@ -601,7 +650,8 @@ function ServicesOverview() {
           </div>
           <div className="service-image"><Image key={imageSrc} src={imageSrc} alt={imageAlt} width={960} height={1110} /></div>
         </div>
-        <ServiceAccordion active={active} onActiveChange={(index) => { setActive(index); if (index >= 0) setImageIndex(index); }} />
+        <ServiceAccordion active={active} onActiveChange={selectService} />
+      </div>
       </div>
       <div className="project-process">
         <div className="project-process-header">

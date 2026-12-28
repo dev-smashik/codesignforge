@@ -2175,6 +2175,35 @@ input {
 @keyframes service-image-in { from { opacity:.35; transform:scale(1.045); } to { opacity:1; transform:scale(1); } }
 .service-image img { animation:service-image-in .45s ease; }
 
+/* Keep the home services in view while scrolling through the four offerings. */
+@media (min-width:1024px) and (min-height:700px) and (prefers-reduced-motion:no-preference) {
+  .services-scroll-track.has-scroll-steps {
+    --services-panel-height: min(799px, calc(100vh - 110px));
+    height: calc(var(--services-panel-height) + (var(--service-count) - 1) * 48vh + 18vh);
+  }
+  .services-scroll-track.has-scroll-steps > .services-feature {
+    position: sticky;
+    top: 90px;
+    min-height: 0;
+    height: var(--services-panel-height);
+    align-items: start;
+  }
+  .services-scroll-track.has-scroll-steps .services-feature-intro { height: 100%; }
+  .services-scroll-track.has-scroll-steps .service-image {
+    height: min(555px, calc(100vh - 290px));
+    aspect-ratio: 480 / 555;
+    max-width: 100%;
+  }
+}
+@media (min-width:1024px) and (min-height:700px) and (max-height:920px) and (prefers-reduced-motion:no-preference) {
+  .services-scroll-track.has-scroll-steps .service-accordion-item { height: 78px; }
+  .services-scroll-track.has-scroll-steps .service-accordion-item.is-expanded { height: 350px; }
+  .services-scroll-track.has-scroll-steps .service-accordion-row { padding: 15px 0; }
+  .services-scroll-track.has-scroll-steps .service-accordion-details { padding-top: 16px; }
+  .services-scroll-track.has-scroll-steps .service-accordion-details ul { margin: 18px 0; gap: 10px 20px; }
+  .services-scroll-track.has-scroll-steps .service-accordion-toggle { font-size: clamp(24px, 3vw, 34px); }
+}
+
 /* Case study Explore buttons (MotionBtn) */
 .case-explore-motion { height:48px;justify-content:center;font:500 16px/24px var(--font-bricolage),sans-serif;letter-spacing:.02em; }
 .case-explore-motion img { width:24px;height:24px;flex:none; }
