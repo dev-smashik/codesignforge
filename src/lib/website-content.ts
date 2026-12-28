@@ -28,9 +28,12 @@ export function normalizePricingFooterLink(content: SiteContent): SiteContent {
     ...content,
     caseStudies: {
       ...content.caseStudies,
-      headline: content.caseStudies.headline === "Explore how we combine strategic thinking, thoughtful design, and intelligent engineering to turn ambitious ideas into impactful digital products."
+      headline: ["Explore how we combine strategic thinking, thoughtful design, and intelligent engineering to turn ambitious ideas into impactful digital products.", "Digital Products Built Around Real Business Challenges."].includes(content.caseStudies.headline)
         ? defaultSiteContent.caseStudies.headline
         : content.caseStudies.headline,
+      subheading: content.caseStudies.subheading === "We turn complex challenges into intuitive digital experiences through strategic thinking, thoughtful design, and scalable engineering. Explore the work behind our approach."
+        ? defaultSiteContent.caseStudies.subheading
+        : content.caseStudies.subheading,
     },
     projectsPage: {
       ...content.projectsPage,
