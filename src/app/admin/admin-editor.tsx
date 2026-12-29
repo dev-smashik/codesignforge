@@ -21,7 +21,7 @@ import { getServiceDetailCopy, serviceSlug, type ServiceDetailCopy, type Service
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { ProjectSectionsEditor } from "@/components/admin/project-sections-editor";
 import { createBlankProjectOverview } from "@/lib/project-sections";
-import { portfolioCards, type PortfolioCard } from "@/lib/portfolio-cards";
+import { isLegacyPortfolioDemo, portfolioCards, type PortfolioCard } from "@/lib/portfolio-cards";
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 type EditorSection = { id: string; label: string; path: string[]; group: string; allowImageUpload?: boolean };
@@ -387,7 +387,7 @@ function PortfolioSlideCard({ slide, index, total, onChange, onMove, onDelete, o
 
 function PortfolioCarouselEditor({ value, demoCards, path, onChange, onImageDeleted }: { value: JsonValue; demoCards: PortfolioCard[]; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; onImageDeleted: (src: string) => void }) {
   const data = isObject(value) ? value : {};
-  const rawSlides = Array.isArray(data.cards) ? data.cards : demoCards;
+  const rawSlides = Array.isArray(data.cards) && !isLegacyPortfolioDemo(data.cards) ? data.cards : demoCards;
   const slides = rawSlides.map((slide) => isObject(slide) ? slide : { src: "", title: "", tag: "", kind: "Generated Study", ground: "#e5e5e1", accent: "#244bff", isEditorial: false, alt: "" });
   const listRef = useRef<HTMLDivElement>(null);
   const update = (key: string, nextValue: JsonValue) => onChange([...path, key], nextValue);
