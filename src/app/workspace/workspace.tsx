@@ -82,8 +82,9 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
   const navigateTo = (t: string) => {
     setCurrentCursor("");
     setTab(t); setEditor(null); setNotice(""); setSearch(""); setContentSearch(""); setStatusFilter("all"); setActivityFilter("all");
+    const resetPage = page.current.view !== "history" || Boolean(page.current.cursor || page.current.search);
     page.current = { view: t === "reviews" || t === "activity" ? t : "history", cursor: "", search: "" };
-    if (["reviews", "history", "activity"].includes(t)) void load().catch(e => notify("Error: " + e.message));
+    if (resetPage || ["reviews", "history", "activity"].includes(t)) void load().catch(e => notify("Error: " + e.message));
   };
   const changePage = (cursor: string, query = page.current.search) => {
     setCurrentCursor(cursor);
@@ -101,8 +102,8 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
     <div className="tw-main">
       {data.actor.needsAuthenticator && tab !== "profile" && <div className="tw-notice"><span>Enable an authenticator to use your approval permissions.</span><WorkspaceButton className="tw-secondary" onClick={() => go("profile")}>Set up</WorkspaceButton></div>}
       {notice && <div className={"tw-notice " + (notice.startsWith("Error:") ? "ws-notice-error" : "ws-notice-success")} role={notice.startsWith("Error:") ? "alert" : "status"}><span>{notice}</span><WorkspaceButton className="tw-link" onClick={() => setNotice("")}>Dismiss</WorkspaceButton></div>}
-      {editor ? <ContentEditor key={editor.key} resource={editor.resource} record={editor.record} revision={editor.revision} canSubmit={allowed(editor.resource + ".submit")} onClose={() => {
-        if (editorDirty) setConfirmation({ title: "Leave without saving?", description: "Your unsaved edits will be discarded.", label: "Discard changes", run: () => { setEditorDirty(false); setEditor(null); } });
+      {editor ? <ContentEditor key={editor.key} resource={editor.resource} record={editor.record} revision={editor.revision} canSubmit={allowed(editor.resource + ".submit")} onClose={(saved) => {
+        if (!saved && editorDirty) setConfirmation({ title: "Leave without saving?", description: "Your unsaved edits will be discarded.", label: "Discard changes", run: () => { setEditorDirty(false); setEditor(null); } });
         else setEditor(null);
       }} onDirtyChange={setEditorDirty} onSaved={refresh} notify={notify} /> :
       <>

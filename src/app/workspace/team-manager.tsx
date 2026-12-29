@@ -12,18 +12,21 @@ export function TeamManager({ notify }: { notify: (s: string) => void }) {
   const [roleId, setRoleId] = useState("");
   const [editing, setEditing] = useState<Role | null>(null);
   const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const load = useCallback(async () => {
     const next = await api<TeamData>("manage");
-    setData(next); setRoleId(old => old || next.roles[0]?.id || "");
+    setData(next); setLoadError(""); setRoleId(old => old || next.roles[0]?.id || "");
   }, []);
-  useEffect(() => { load().catch(e => notify("Error: " + e.message)); }, [load, notify]);
+  useEffect(() => { load().catch(e => setLoadError(e instanceof Error ? e.message : "Could not load team.")); }, [load]);
   async function act(body: unknown, message: string) {
     setBusy(true);
     try { await api("manage", body); await load(); notify(message); return true; }
     catch (e) { notify("Error: " + (e instanceof Error ? e.message : "Request failed.")); return false; }
     finally { setBusy(false); }
   }
-  if (!data) return <p>Loading team…</p>;
+  if (!data) return loadError
+    ? <div className="ws-empty" role="alert"><strong>Could not load team</strong><p>{loadError}</p><WorkspaceButton onClick={() => { setLoadError(""); void load().catch(e => setLoadError(e instanceof Error ? e.message : "Could not load team.")); }}>Retry</WorkspaceButton></div>
+    : <div className="ws-skeleton" role="status" aria-label="Loading team"><span /><span /><span /></div>;
   return <div className="tw-stack">
     <WorkspaceCard className="tw-card"><h2>Invite a member</h2><p>Invitations are emailed and expire after 24 hours.</p>
       <form className="tw-form tw-inline" onSubmit={async e => { e.preventDefault(); if (await act({ action: "invite", email, roleId }, "Invitation sent.")) setEmail(""); }}>
@@ -59,13 +62,14 @@ function MemberRow({ member: m, roles, busy, act }: { member: Member; roles: Rol
   const [resetOpen, setResetOpen] = useState(false);
   return <div className="tw-member"><div className="tw-row"><div><strong>{m.name || m.email}</strong><small>{m.email} · {m.status}</small></div>
     {m.avatar && <img className="tw-avatar" src={m.avatar} alt="" />}</div>
-    <div className="tw-actions"><WorkspaceSelect label={"Role for " + m.email} value={roleId} onChange={setRole} options={roles.map(r => ({ value: r.id, label: r.name }))} />
-      <WorkspaceButton disabled={busy} className="tw-secondary" onClick={() => act({ action: "member", id: m.id, roleId, status: m.status }, "Member updated.")}>Save role</WorkspaceButton>
+    <div className="tw-actions ws-member-controls"><WorkspaceSelect label={"Role for " + m.email} value={roleId} onChange={setRole} options={roles.map(r => ({ value: r.id, label: r.name }))} />
+      <WorkspaceButton disabled={busy || roleId === (m.roleId || "")} className="tw-secondary" onClick={() => act({ action: "member", id: m.id, roleId, status: m.status }, "Member updated.")}>Save role</WorkspaceButton>
+      <details className="ws-member-more"><summary>More actions</summary><div className="tw-actions">
       {m.status === "invited" ? <WorkspaceButton disabled={busy} className="tw-secondary" onClick={() => act({ action: "invite", email: m.email, roleId }, "Invitation resent.")}>Resend invite</WorkspaceButton> : <>
         <WorkspaceButton disabled={busy} className="tw-secondary" onClick={() => act({ action: "member", id: m.id, roleId, status: m.status === "active" ? "suspended" : "active" }, "Account status updated.")}>{m.status === "active" ? "Suspend" : "Reactivate"}</WorkspaceButton>
         {m.status === "active" && <><WorkspaceButton disabled={busy} className="tw-secondary" onClick={() => act({ action: "reset", id: m.id }, "Reset link sent.")}>Send reset link</WorkspaceButton><WorkspaceButton disabled={busy} className="tw-secondary" onClick={() => act({ action: "revoke", id: m.id }, "Sessions revoked.")}>Revoke sessions</WorkspaceButton>
           {m.totpEnabled && <WorkspaceButton disabled={busy} className="tw-secondary" onClick={() => setResetOpen(true)}>Reset authenticator</WorkspaceButton>}</>}
-      </>}
+      </>}</div></details>
     </div>
     <WorkspaceConfirmDialog open={resetOpen} onOpenChange={setResetOpen} title="Reset authenticator?"
       description={"This revokes sessions for " + (m.name || m.email) + " and removes their authenticator."}

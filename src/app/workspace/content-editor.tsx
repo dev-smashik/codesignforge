@@ -14,7 +14,7 @@ const empty: Record<Resource, RecordData> = {
   services: { title: "", description: "", bullets: [], imageSrc: "", imageAlt: "" },
 };
 export function ContentEditor({ resource, record, revision, canSubmit, onClose, onSaved, notify, onDirtyChange }: {
-  resource: Resource; record?: RecordData; revision?: Revision; canSubmit: boolean; onClose: () => void; onSaved: () => Promise<void>; notify: (s: string) => void; onDirtyChange: (dirty: boolean) => void;
+  resource: Resource; record?: RecordData; revision?: Revision; canSubmit: boolean; onClose: (saved?: boolean) => void; onSaved: () => Promise<void>; notify: (s: string) => void; onDirtyChange: (dirty: boolean) => void;
 }) {
   const [values, setValues] = useState<RecordData>({ ...empty[resource], ...(revision?.proposed || record || {}) });
   const [draftId, setDraftId] = useState(revision?.id);
@@ -47,7 +47,7 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
       onDirtyChange(false);
       if (submit) await api("revisions", { action: "submit", id: result.revision.id });
       await onSaved(); notify(submit ? "Submitted for review." : "Draft saved.");
-      if (submit) onClose();
+      if (submit) onClose(true);
     } catch (e) { notify("Error: " + (e instanceof Error ? e.message : "Could not save.")); }
     finally { setBusy(false); }
   }
@@ -59,7 +59,7 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
   }
   const field = (key: string, label: string, required = false) => <WorkspaceLabel>{label}<WorkspaceInput required={required} value={display(values[key])} onChange={e => set(key, e.target.value)} /></WorkspaceLabel>;
   const submitForm = (e: FormEvent) => { e.preventDefault(); void save(false); };
-  return <WorkspaceCard className="tw-card"><div className="tw-between"><div><div className="tw-eyebrow">{resource} / {operation}</div><h2>{operation === "create" ? "New content" : "Edit content"}</h2></div><WorkspaceButton className="tw-secondary" onClick={onClose}>Close</WorkspaceButton></div>
+  return <WorkspaceCard className="tw-card"><div className="tw-between"><div><div className="tw-eyebrow">{resource} / {operation}</div><h2>{operation === "create" ? "New content" : "Edit content"}</h2></div><WorkspaceButton className="tw-secondary" onClick={() => onClose()}>Close</WorkspaceButton></div>
     <form ref={formRef} className="tw-form" onSubmit={submitForm}>
       <details className="ws-editor-section" open><summary>Basic information</summary><div className="ws-editor-fields">
       {field("title", "Title", true)}

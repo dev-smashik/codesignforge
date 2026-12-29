@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Activity, BookOpen, ChevronDown, ClipboardCheck, FolderKanban, History, LayoutDashboard, Layers3, Menu, Settings2, Users, UserRound, BriefcaseBusiness, ExternalLink, LogOut, ArrowLeftRight } from "lucide-react";
+import { Activity, BookOpen, ChevronDown, ClipboardCheck, FolderKanban, History, LayoutDashboard, Menu, Settings2, Users, UserRound, BriefcaseBusiness, ExternalLink, LogOut, ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -31,13 +31,13 @@ export function WorkspaceShell({ tab, tabs, navigate, reviewCount, name, avatar,
   const current = entries[tab] || entries.overview;
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigation = (close?: () => void) => <>
-    <div className="ws-brand"><span className="ws-brand-mark"><Layers3 size={21} /></span><div><strong>Codesign Forge</strong><small>Team workspace</small></div></div>
+    <div className="ws-brand"><span className="ws-brand-mark"><img src="/assets/codesign-forge-admin-logo.png" alt="" /></span><div><strong>Codesign Forge</strong><small>Team workspace</small></div></div>
     <nav aria-label="Workspace navigation" className="ws-nav">
       {groups.map(group => {
         const items = group.items.filter(item => tabs.includes(item));
         return items.length > 0 && <div className="ws-nav-group" key={group.label}><div className="ws-nav-label">{group.label}</div>
           {items.map(item => { const { label, icon: Icon } = entries[item]; return <button type="button" key={item}
-            aria-current={tab === item && !editing ? "page" : undefined} className={tab === item && !editing ? "ws-nav-active" : ""}
+            aria-current={tab === item ? "page" : undefined} className={tab === item ? "ws-nav-active" : ""}
             onClick={() => { navigate(item); close?.(); }}><Icon size={18} strokeWidth={1.8} /><span>{label}</span>
             {item === "reviews" && reviewCount > 0 && <span className="ws-count">{reviewCount}</span>}</button>; })}
         </div>;
