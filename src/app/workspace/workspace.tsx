@@ -126,7 +126,7 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
         {data.revisions.filter(r => r.status === "pending" && allowed(r.resource + ".approve") && (data.actor.owner || r.authorId !== data.actor.id)).map(r => <ReviewCard key={r.id} revision={r} data={data} action={action} />)}
         {!reviewCount && <p>No changes await your approval.</p>}</WorkspaceCard>}
       {tab === "history" && <WorkspaceCard className="tw-card"><h2>Revision history</h2><p>Published changes, drafts and review feedback.</p>
-        <div className="ws-list-filters"><label>Show status <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>{["all", "draft", "pending", "published", "changes_requested"].map(v => <option key={v} value={v}>{titleCase(v)}</option>)}</select></label></div>
+        <div className="ws-list-filters"><label>Show status <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>{["all", "draft", "pending", "published", "changes_requested", "rejected"].map(v => <option key={v} value={v}>{titleCase(v)}</option>)}</select></label></div>
         <form className="tw-inline" onSubmit={e => { e.preventDefault(); changePage("", search); }}><WorkspaceLabel>Search titles<WorkspaceInput value={search} maxLength={100} onChange={e => setSearch(e.target.value)} /></WorkspaceLabel><WorkspaceButton>Search</WorkspaceButton></form>
         {data.revisions.filter(r => statusFilter === "all" || r.status === statusFilter).map(r => <div key={r.id} className="tw-history-item"><RevisionList list={[r]} data={data} />
           <div className="tw-actions">
@@ -161,17 +161,31 @@ function RevisionList({ list, data }: { list: Revision[]; data: WorkspaceData })
 }
 function ReviewCard({ revision: r, data, action }: { revision: Revision; data: WorkspaceData; action: (body: unknown, message: string) => Promise<void> }) {
   const [note, setNote] = useState("");
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  async function review(decision: "approve" | "changes" | "reject") {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await action({ action: "review", id: r.id, version: r.version, decision, note },
+        decision === "approve" ? "Changes published." : decision === "reject" ? "Proposal rejected." : "Changes requested.");
+    } finally { setBusy(false); }
+  }
   return <article className="tw-review"><RevisionList list={[r]} data={data} />
     <ReviewChanges before={r.before} proposed={r.proposed} />
-    <WorkspaceLabel>Review note<WorkspaceTextarea value={note} maxLength={2000} onChange={e => setNote(e.target.value)} placeholder="Required when requesting changes" /></WorkspaceLabel>
-    <div className="tw-actions"><WorkspaceButton onClick={() => void action({ action: "review", id: r.id, version: r.version, decision: "approve", note }, "Changes published.")}>Approve & publish</WorkspaceButton>
-    <WorkspaceButton className="tw-secondary" disabled={!note.trim()} onClick={() => void action({ action: "review", id: r.id, version: r.version, decision: "changes", note }, "Changes requested.")}>Request changes</WorkspaceButton></div>
+    <WorkspaceLabel>Review note<WorkspaceTextarea value={note} maxLength={2000} onChange={e => setNote(e.target.value)} placeholder="Required when requesting changes or rejecting" /></WorkspaceLabel>
+    <div className="tw-actions"><WorkspaceButton disabled={busy} onClick={() => void review("approve")}>Approve & publish</WorkspaceButton>
+    <WorkspaceButton className="tw-secondary" disabled={busy || !note.trim()} onClick={() => void review("changes")}>Request changes</WorkspaceButton>
+    <WorkspaceButton className="tw-danger" disabled={busy || !note.trim()} onClick={() => setRejectOpen(true)}>Reject proposal</WorkspaceButton></div>
+    <WorkspaceConfirmDialog open={rejectOpen} onOpenChange={setRejectOpen} title="Reject this proposal?"
+      description="The proposal will leave the review queue and remain in revision history. Published content will stay unchanged."
+      confirmLabel="Reject proposal" onConfirm={() => void review("reject")} />
   </article>;
 }
 function ActivityEntry({ event, name }: { event: WorkspaceData["audit"][number]; name: string }) {
   const [detail, setDetail] = useState<unknown>(undefined);
   const [error, setError] = useState("");
-  const labels: Record<string, string> = { login: "Signed in", "profile.updated": "Profile updated", "profile.avatar.updated": "Profile picture updated", "invitation.sent": "Invitation sent", "invitation.accepted": "Invitation accepted", "revision.saved": "Draft saved", "revision.submitted": "Changes submitted", "revision.published": "Changes published", "revision.changes_requested": "Changes requested", "revision.restore_requested": "Restoration requested", "member.updated": "Member updated", "role.saved": "Role saved", "role.deleted": "Role deleted", "sessions.revoked": "Sessions revoked", "password.reset.sent": "Password reset sent", "password.changed": "Password changed", "password.reset": "Password reset", "totp.enabled": "Authenticator enabled", "totp.reset": "Authenticator reset", "media.uploaded": "Image uploaded" };
+  const labels: Record<string, string> = { login: "Signed in", "profile.updated": "Profile updated", "profile.avatar.updated": "Profile picture updated", "invitation.sent": "Invitation sent", "invitation.accepted": "Invitation accepted", "revision.saved": "Draft saved", "revision.submitted": "Changes submitted", "revision.published": "Changes published", "revision.rejected": "Proposal rejected", "revision.changes_requested": "Changes requested", "revision.restore_requested": "Restoration requested", "member.updated": "Member updated", "role.saved": "Role saved", "role.deleted": "Role deleted", "sessions.revoked": "Sessions revoked", "password.reset.sent": "Password reset sent", "password.changed": "Password changed", "password.reset": "Password reset", "totp.enabled": "Authenticator enabled", "totp.reset": "Authenticator reset", "media.uploaded": "Image uploaded" };
   const readable = (s: string) => s.replace(/[._-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
   async function inspect() {
     try { const result = await api<{ detail: unknown }>("activity/" + encodeURIComponent(event.id)); setDetail(result.detail); }

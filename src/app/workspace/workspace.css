@@ -322,3 +322,6 @@
 @media (max-width: 767px) {
   .tw .rte-toolbar-row { min-width: 0; max-width: 100%; }
 }
+
+.ws-status-rejected { background: #fff1f0; color: #a32222; border-color: #f0c6c3; }
+.tw-review > .tw-actions { margin-top: 12px; }
