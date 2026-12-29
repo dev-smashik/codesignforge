@@ -21,6 +21,7 @@ import { getServiceDetailCopy, serviceSlug, type ServiceDetailCopy, type Service
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { ProjectSectionsEditor } from "@/components/admin/project-sections-editor";
 import { createBlankProjectOverview } from "@/lib/project-sections";
+import { portfolioCards, type PortfolioCard } from "@/lib/portfolio-cards";
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 type EditorSection = { id: string; label: string; path: string[]; group: string; allowImageUpload?: boolean };
@@ -384,25 +385,25 @@ function PortfolioSlideCard({ slide, index, total, onChange, onMove, onDelete, o
   </details>;
 }
 
-function PortfolioCarouselEditor({ value, path, onChange, onImageDeleted }: { value: JsonValue; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; onImageDeleted: (src: string) => void }) {
+function PortfolioCarouselEditor({ value, demoCards, path, onChange, onImageDeleted }: { value: JsonValue; demoCards: PortfolioCard[]; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; onImageDeleted: (src: string) => void }) {
   const data = isObject(value) ? value : {};
-  const rawSlides = Array.isArray(data.slides) ? data.slides : [];
+  const rawSlides = Array.isArray(data.cards) ? data.cards : demoCards;
   const slides = rawSlides.map((slide) => isObject(slide) ? slide : { src: "", title: "", tag: "", kind: "Generated Study", ground: "#e5e5e1", accent: "#244bff", isEditorial: false, alt: "" });
   const listRef = useRef<HTMLDivElement>(null);
   const update = (key: string, nextValue: JsonValue) => onChange([...path, key], nextValue);
-  const updateSlide = (index: number, patch: { [key: string]: JsonValue }) => update("slides", slides.map((slide, slideIndex) => slideIndex === index ? { ...slide, ...patch } : slide));
+  const updateSlide = (index: number, patch: { [key: string]: JsonValue }) => update("cards", slides.map((slide, slideIndex) => slideIndex === index ? { ...slide, ...patch } : slide));
   const moveSlide = (index: number, delta: number) => {
     const target = index + delta;
     if (target < 0 || target >= slides.length) return;
     const next = [...slides];
     [next[index], next[target]] = [next[target], next[index]];
-    update("slides", next);
+    update("cards", next);
   };
   const deleteSlide = (index: number) => {
     if (!window.confirm(`Delete slide ${index + 1} (“${String(slides[index]?.title ?? "Untitled slide")}”)? Save changes to publish the deletion.`)) return;
-    update("slides", slides.filter((_, slideIndex) => slideIndex !== index));
+    update("cards", slides.filter((_, slideIndex) => slideIndex !== index));
   };
-  const addSlide = () => update("slides", [...slides, { src: "", title: "New slide", tag: `${String(slides.length + 1).padStart(2, "0")} · New caption`, kind: "Generated Study", ground: "#e5e5e1", accent: "#244bff", isEditorial: false, alt: "" }]);
+  const addSlide = () => update("cards", [...slides, { src: "", title: "New card", description: "", href: "/projects", tag: "", kind: "Generated Study", ground: "#252525", accent: "#ff3c00", isEditorial: false, alt: "" }]);
 
   return <div className="space-y-8">
     <section className="space-y-4 rounded-lg border border-border p-4 md:p-5">
@@ -998,7 +999,7 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
           </> : activeSection.id === "projectsPage.gallery"
             ? <ProjectPageEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
             : activeSection.id === "portfolio"
-              ? <PortfolioCarouselEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
+              ? <PortfolioCarouselEditor value={activeValue ?? {}} demoCards={portfolioCards({}, isObject(content) ? content.caseStudies : null)} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
               : activeSection.id === "servicePage.images"
                 ? <ServicesImagesEditor value={activeValue ?? {}} path={activeSection.path} onChange={updateAtPath} onImageDeleted={clearDeletedImageReferences} />
                 : activeSection.id === "servicePage.details"
