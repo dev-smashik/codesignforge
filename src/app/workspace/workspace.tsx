@@ -11,6 +11,7 @@ import { WorkspaceAuth } from "./auth";
 import { TeamManager } from "./team-manager";
 import { ContentEditor } from "./content-editor";
 import { WorkspaceShell } from "./workspace-shell";
+import { ReviewChanges } from "./review-changes";
 
 
 
@@ -153,20 +154,8 @@ function RevisionList({ list, data }: { list: Revision[]; data: WorkspaceData })
 }
 function ReviewCard({ revision: r, data, action }: { revision: Revision; data: WorkspaceData; action: (body: unknown, message: string) => Promise<void> }) {
   const [note, setNote] = useState("");
-  const flatten = (value: unknown, path = "", out: Record<string, unknown> = {}) => {
-    if (Array.isArray(value)) value.forEach((v, i) => flatten(v, path + "[" + i + "]", out));
-    else if (value && typeof value === "object") Object.entries(value).forEach(([k, v]) => flatten(v, path ? path + "." + k : k, out));
-    else out[path] = value;
-    return out;
-  };
-  const before = flatten(r.before), after = flatten(r.proposed);
-  const changed = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(k => JSON.stringify(before[k]) !== JSON.stringify(after[k]));
-  const value = (v: unknown) => typeof v === "string" ? v : v === undefined ? "—" : JSON.stringify(v);
   return <article className="tw-review"><RevisionList list={[r]} data={data} />
-    <details><summary>Compare changed fields ({changed.length})</summary>{changed.map(k => <div className="tw-diff" key={k}><strong>{k}</strong><div className="tw-compare">
-      <div><small>Published before</small><pre>{value(before[k])}</pre></div><div><small>Proposed</small><pre>{value(after[k])}</pre>
-      {typeof after[k] === "string" && /^\/(?:api\/(?:media\/images|team\/assets)\/|assets\/)/.test(after[k] as string) && <img className="tw-preview" src={after[k] as string} alt="Proposed image" />}</div>
-    </div></div>)}</details>
+    <ReviewChanges before={r.before} proposed={r.proposed} />
     <WorkspaceLabel>Review note<WorkspaceTextarea value={note} maxLength={2000} onChange={e => setNote(e.target.value)} placeholder="Required when requesting changes" /></WorkspaceLabel>
     <div className="tw-actions"><WorkspaceButton onClick={() => void action({ action: "review", id: r.id, version: r.version, decision: "approve", note }, "Changes published.")}>Approve & publish</WorkspaceButton>
     <WorkspaceButton className="tw-secondary" disabled={!note.trim()} onClick={() => void action({ action: "review", id: r.id, version: r.version, decision: "changes", note }, "Changes requested.")}>Request changes</WorkspaceButton></div>

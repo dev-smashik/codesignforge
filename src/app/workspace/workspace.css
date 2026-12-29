@@ -260,3 +260,13 @@
   .ws-editor-actions .tw-actions { width: 100%; }
   .ws-editor-actions .tw-actions > * { flex: 1; }
 }
+
+.ws-review-changes { margin: 12px 0 18px; }
+.ws-review-changes > summary { padding: 8px 0; color: #a9340d; }
+.tw-diff { margin: 12px 0; padding: 14px; border: 1px solid var(--border); border-radius: 10px; }
+.tw-diff > strong { display: block; margin-bottom: 8px; }
+.tw-diff .tw-compare > div { min-width: 0; }
+.tw-diff pre { margin: 5px 0 0; max-height: 240px; }
+.ws-diff-image { display: grid; gap: 5px; margin-top: 5px; overflow-wrap: anywhere; }
+.ws-diff-image img { width: 100%; max-height: 220px; object-fit: contain; background: #f0f1f4; border-radius: 8px; }
+.ws-diff-image small { font-size: 11px; }
