@@ -25,6 +25,7 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
   const [notice, setNotice] = useState("");
   const [tab, setTab] = useState("overview");
   const [editor, setEditor] = useState<Editor | null>(null);
+  const [editorDirty, setEditorDirty] = useState(false);
   const router = useRouter();
   const [confirmation, setConfirmation] = useState<{ title: string; description: string; label: string; run: () => void } | null>(null);
   const page = useRef({ view: "history", cursor: "", search: "" });
@@ -71,6 +72,10 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
     resource, record, revision, key: resource + ":" + (revision?.id || String(record?.id || "new"))
   });
   const go = (t: string) => {
+    if (editorDirty) { setConfirmation({ title: "Leave without saving?", description: "Your unsaved edits will be discarded.", label: "Discard changes", run: () => { setEditorDirty(false); navigateTo(t); } }); return; }
+    navigateTo(t);
+  };
+  const navigateTo = (t: string) => {
     setCurrentCursor("");
     setTab(t); setEditor(null); setNotice(""); setSearch("");
     page.current = { view: t === "reviews" || t === "activity" ? t : "history", cursor: "", search: "" };
@@ -92,7 +97,10 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
     <div className="tw-main">
       {data.actor.needsAuthenticator && tab !== "profile" && <div className="tw-notice"><span>Enable an authenticator to use your approval permissions.</span><WorkspaceButton className="tw-secondary" onClick={() => go("profile")}>Set up</WorkspaceButton></div>}
       {notice && <div className="tw-notice" role="status"><span>{notice}</span><WorkspaceButton className="tw-link" onClick={() => setNotice("")}>Dismiss</WorkspaceButton></div>}
-      {editor ? <ContentEditor key={editor.key} resource={editor.resource} record={editor.record} revision={editor.revision} canSubmit={allowed(editor.resource + ".submit")} onClose={() => setEditor(null)} onSaved={refresh} notify={notify} /> :
+      {editor ? <ContentEditor key={editor.key} resource={editor.resource} record={editor.record} revision={editor.revision} canSubmit={allowed(editor.resource + ".submit")} onClose={() => {
+        if (editorDirty) setConfirmation({ title: "Leave without saving?", description: "Your unsaved edits will be discarded.", label: "Discard changes", run: () => { setEditorDirty(false); setEditor(null); } });
+        else setEditor(null);
+      }} onDirtyChange={setEditorDirty} onSaved={refresh} notify={notify} /> :
       <>
       {tab === "overview" && <div className="tw-stack">
         <div className="tw-stats">{resources.filter(r => allowed(r + ".read")).map(r => { const Icon = statIcons[r]; return <WorkspaceButton className="tw-card tw-stat" key={r} onClick={() => go(r)}><Icon size={19} /><strong>{data.content[r]?.length || 0}</strong><span>{titleCase(r)}</span></WorkspaceButton>; })}

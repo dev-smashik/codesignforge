@@ -219,3 +219,44 @@
   .tw .tw-actions .workspace-button { min-height: 38px; }
   .tw .workspace-label input, .tw .workspace-label textarea { font-size: 16px; }
 }
+
+.ws-editor-section, .tw-project-details {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-width: 0;
+  background: #fff;
+}
+.ws-editor-section > summary, .tw-project-details > summary {
+  padding: 14px 16px;
+  cursor: pointer;
+  font-weight: 650;
+}
+.ws-editor-fields, .tw-project-details > .tw-stack {
+  display: grid;
+  gap: 16px;
+  padding: 0 16px 16px;
+  min-width: 0;
+}
+.ws-editor-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 -4px 16px rgb(24 24 27 / .05);
+}
+.ws-editor-actions > span { color: var(--muted-foreground); font-size: 12px; }
+@media (max-width: 540px) {
+  .ws-editor-fields, .tw-project-details > .tw-stack { padding: 0 10px 12px; }
+  .ws-editor-section > summary, .tw-project-details > summary { padding: 12px 10px; }
+  .ws-editor-actions { padding: 10px; bottom: env(safe-area-inset-bottom, 0px); }
+  .ws-editor-actions .tw-actions { width: 100%; }
+  .ws-editor-actions .tw-actions > * { flex: 1; }
+}
