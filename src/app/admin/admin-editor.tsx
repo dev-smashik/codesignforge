@@ -32,7 +32,7 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
     { id: "hero", label: "Hero", path: ["hero"], group: "home" },
     { id: "trusted", label: "Trusted by", path: ["trusted"], group: "home" },
     { id: "intro", label: "Introduction", path: ["intro"], group: "home" },
-    { id: "portfolio", label: "Prism wing carousel", path: ["portfolio"], group: "home" },
+    { id: "portfolio", label: "Portfolio cards", path: ["portfolio"], group: "home" },
     { id: "services", label: "Services", path: ["services"], group: "home" },
     { id: "process", label: "Project process", path: ["process"], group: "home" },
     { id: "cta", label: "CTA & socials", path: ["cta"], group: "home" },
@@ -218,7 +218,7 @@ function imageDimensionGuidance(path: (string | number)[]): string {
   if (value.includes("aboutpage.who") || value.includes("aboutpage.story")) return "Recommended upload: 1,600 px wide × 1,400 px high. The page crops it to the section’s image frame.";
   if (value.includes("heroimage")) return "Recommended upload: 2,560 × 1,160 px for the project overview cover. Mobile uses a centered 4:3 crop.";
   if (value.includes("blocks") && value.includes("image")) return "Recommended upload: 2,560 px wide × 1,800 px high for a project story image.";
-  if (value.includes("portfolio") && value.includes("slides")) return "Recommended upload: 1,200 px wide × 1,500 px high (portrait 4:5, matching the carousel card ratio 0.8). Square images also work — the carousel crops the center to portrait, so keep the subject centered.";
+  if (value.includes("portfolio") && value.includes("slides")) return "Recommended upload: 1,000 px wide × 1,360 px high (portrait 25:34, matching the carousel card). Square images also work — the carousel crops the center to portrait, so keep the subject centered.";
   if (value.includes("projects") || value.includes("project.image")) return "Recommended upload: 1,264 px wide × 624 px high (about 2:1) for project listing cards.";
   if (value.includes("privacy") || value.includes("background")) return "Recommended upload: 1,920 px wide × 1,080 px high (16:9). For a page background, choose a subtle image.";
   if (value.includes("servicepage") && value.includes("overview")) return "Recommended upload: 1,920 px wide × 540 px high (about 3.5:1). The hero is 360 px tall on desktop and crops the sides on narrow screens, so keep the subject centered.";
@@ -226,7 +226,7 @@ function imageDimensionGuidance(path: (string | number)[]): string {
   if (value.includes("servicespage") && value.includes("overview")) return "Recommended upload: 1,200 px wide × 1,200 px high. The responsive service hero crops to its image frame.";
   if (value.includes("service") || value.includes("services")) return "Recommended upload: 1,200 px wide × 1,400 px high (portrait). The page crops the image to fit its card.";
   if (value.includes("hero") && value.includes("gallery")) return "Recommended upload: 1,600 px wide × 1,120 px high (landscape 10:7 — the exact hero ring card shape on desktop AND mobile). Minimum 1,200 × 840 px. The card fills with object-fit: cover, so any other ratio gets cropped — keep important content inside a centered 10:7 frame.";
-  if (value.includes("portfolio") || value.includes("gallery")) return "Recommended upload: 1,200 px wide × 1,500 px high (portrait 4:5 — the exact card shape). Minimum 800 × 1,000 px. The card crops any other ratio to fill, or letterboxes it when Show full image is on.";
+  if (value.includes("portfolio") || value.includes("gallery")) return "Recommended upload: 1,000 px wide × 1,360 px high (portrait 25:34 — the card shape). Minimum 500 × 680 px. The card crops any other ratio to fill, or letterboxes it when Show full image is on.";
   if (value.includes("casestud")) return "Recommended upload: 1,168 px wide × 768 px high (landscape case study image).";
   if (value.includes("artpieces")) return "Recommended upload: 1,600 px wide × 1,200 px high (landscape artwork).";
   return "Recommended upload: 1,600 px wide × 900 px high (landscape, 16:9). The page may crop the image to fit its frame.";
@@ -312,9 +312,9 @@ function ImageUpload({ src, onUploaded, onDeleted, guidance = "Recommended uploa
 
 const projectTagPresets = ["Branding", "Mobile Apps", "SaaS", "UI/UX Design", "Web Development", "Webflow", "Framer", "Custom Software Development"];
 
-const CARD_ASPECT = 0.8;
-const CARD_SIZE_LABEL = "1,200 × 1,500 px";
-const prismSlideGuidance = `Recommended upload: ${CARD_SIZE_LABEL} (4:5, the exact card shape). Any other ratio still displays, but the card crops it or letterboxes it (Show full image), so 4:5 keeps every detail. JPG, PNG or WebP.`;
+const CARD_ASPECT = 500 / 680;
+const CARD_SIZE_LABEL = "1,000 × 1,360 px";
+const prismSlideGuidance = `Recommended upload: ${CARD_SIZE_LABEL} (25:34). Images with other ratios are cropped to fill the card unless Show full image is enabled. JPG, PNG or WebP.`;
 
 function imageRatioLabel(width: number, height: number) {
   return `${(width / height).toFixed(2)}:1`;
@@ -342,7 +342,7 @@ function PortfolioSlideCard({ slide, index, total, onChange, onMove, onDelete, o
         {src ? <img src={src} alt="" className="h-16 w-12 shrink-0 rounded-md border border-border object-cover" onLoad={(event) => { const { naturalWidth: w, naturalHeight: h } = event.currentTarget; if (w && h) { setImageError(false); setDimensions({ w, h }); } }} onError={() => { setDimensions(null); setImageError(true); }} /> : <span className="grid h-16 w-12 shrink-0 place-items-center rounded-md border border-dashed border-border text-xs font-semibold text-muted-foreground">{index + 1}</span>}
         <span className="min-w-0">
           <span className="block truncate font-semibold">{String(index + 1).padStart(2, "0")} · {title}</span>
-          <span className="mt-0.5 block truncate text-xs text-muted-foreground">{src ? (imageError ? "Image could not be loaded" : dimensions ? `${dimensions.w.toLocaleString()} × ${dimensions.h.toLocaleString()} px (${imageRatioLabel(dimensions.w, dimensions.h)})${fits ? " · ✓ 4:5" : " · ⚠ not 4:5"}` : "Loading size…") : "No image yet — expand to upload"} · {String(slide.tag ?? "")}</span>
+          <span className="mt-0.5 block truncate text-xs text-muted-foreground">{src ? (imageError ? "Image could not be loaded" : dimensions ? `${dimensions.w.toLocaleString()} × ${dimensions.h.toLocaleString()} px (${imageRatioLabel(dimensions.w, dimensions.h)})${fits ? " · ✓ 25:34" : " · ⚠ not 25:34"}` : "Loading size…") : "No image yet — expand to upload"} · {String(slide.tag ?? "")}</span>
         </span>
       </span>
       <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition group-open:rotate-45">+</span>
@@ -362,14 +362,16 @@ function PortfolioSlideCard({ slide, index, total, onChange, onMove, onDelete, o
         {src && <div className={`mt-2 rounded-lg border px-3 py-2.5 text-xs leading-5 ${dimensions && fits ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700" : "border-amber-500/30 bg-amber-500/10 text-amber-700"}`}>
           {imageError ? "The image could not be loaded. Check the URL or upload the file again."
             : !dimensions ? "Checking the image size…"
-              : fits ? `✓ ${dimensions.w.toLocaleString()} × ${dimensions.h.toLocaleString()} px matches the 4:5 card (${CARD_SIZE_LABEL}). It fills the card exactly.`
-                : `⚠ ${dimensions.w.toLocaleString()} × ${dimensions.h.toLocaleString()} px is ${imageRatioLabel(dimensions.w, dimensions.h)}, not 4:5. The card is ${CARD_SIZE_LABEL}, so this image will be ${slide.isEditorial ? "letterboxed on its ground color" : "cropped to fill"}. Upload a 4:5 image (e.g. 1,200 × 1,500 px) for a perfect fit.`}
+              : fits ? `✓ ${dimensions.w.toLocaleString()} × ${dimensions.h.toLocaleString()} px matches the 25:34 card.`
+                : `This image is ${imageRatioLabel(dimensions.w, dimensions.h)}. The card is 25:34, so it will be ${slide.isEditorial ? "letterboxed on its ground color" : "cropped to fill"}. Recommended size is ${CARD_SIZE_LABEL}.`}
         </div>}
       </div>
       <label className="block text-sm font-medium">Image URL or path<Input className={inputClass} value={src} onChange={(event) => set("src", event.target.value)} placeholder="/images/... or https://…" /></label>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium">Caption title<Input className={inputClass} value={String(slide.title ?? "")} onChange={(event) => set("title", event.target.value)} placeholder="e.g. Cobalt Visor" /></label>
         <label className="block text-sm font-medium">Caption tag<Input className={inputClass} value={String(slide.tag ?? "")} onChange={(event) => set("tag", event.target.value)} placeholder="e.g. 01 · Optical Portrait" /></label>
+        <label className="block text-sm font-medium sm:col-span-2">Card description<textarea className={`${inputClass} min-h-20 resize-y`} value={String(slide.description ?? "")} onChange={(event) => set("description", event.target.value)} placeholder="Describe this card" /></label>
+        <label className="block text-sm font-medium sm:col-span-2">Explore more link<Input className={inputClass} value={String(slide.href ?? "")} onChange={(event) => set("href", event.target.value)} placeholder="/projects" /></label>
         <label className="block text-sm font-medium">Image alt text<Input className={inputClass} value={String(slide.alt ?? "")} onChange={(event) => set("alt", event.target.value)} placeholder="Describe the image for accessibility" /></label>
         <label className="block text-sm font-medium">Study kind<select className={inputClass} value={String(slide.kind ?? "Generated Study")} onChange={(event) => set("kind", event.target.value)}><option value="Generated Study">Generated Study</option><option value="Editorial Graphic">Editorial Graphic</option></select></label>
       </div>
@@ -377,7 +379,7 @@ function PortfolioSlideCard({ slide, index, total, onChange, onMove, onDelete, o
         <ColorField label="Ground color" value={String(slide.ground ?? "#e5e5e1")} onChange={(value) => set("ground", value)} />
         <ColorField label="Accent color" value={String(slide.accent ?? "#244bff")} onChange={(value) => set("accent", value)} />
       </div>
-      <label className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-2.5 text-sm"><span>Show full image<span className="mt-0.5 block text-xs font-normal text-muted-foreground">Fits the whole image inside the card and fills the rest with the ground color, instead of filling the card. Use it for artwork with text near the edges; a 4:5 image fills the card either way.</span></span><input type="checkbox" className="size-4 shrink-0 accent-primary" checked={Boolean(slide.isEditorial)} onChange={(event) => set("isEditorial", event.target.checked)} /></label>
+      <label className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-2.5 text-sm"><span>Show full image<span className="mt-0.5 block text-xs font-normal text-muted-foreground">Fits the whole image inside the card and fills the rest with the ground color, instead of filling the card. Use it for artwork with text near the edges; a 25:34 image fills the card either way.</span></span><input type="checkbox" className="size-4 shrink-0 accent-primary" checked={Boolean(slide.isEditorial)} onChange={(event) => set("isEditorial", event.target.checked)} /></label>
     </div>
   </details>;
 }
@@ -415,11 +417,11 @@ function PortfolioCarouselEditor({ value, path, onChange, onImageDeleted }: { va
       <div className="rounded-lg border border-primary/25 bg-primary/[0.04] p-4">
         <h3 className="text-sm font-semibold">Image size guide for this carousel</h3>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-md bg-background px-3 py-2.5 text-xs leading-5"><span className="block text-sm font-semibold">1,200 × 1,500 px</span>Recommended upload — portrait 4:5, the exact card shape, so nothing is cropped or letterboxed. Sharp on large screens.</div>
-          <div className="rounded-md bg-background px-3 py-2.5 text-xs leading-5"><span className="block text-sm font-semibold">800 × 1,000 px</span>Minimum for a crisp center card (same 4:5 ratio). Bigger is fine; the site stores and serves your file.</div>
-          <div className="rounded-md bg-background px-3 py-2.5 text-xs leading-5"><span className="block text-sm font-semibold">Any other ratio</span>Still displays, but the card crops it, or letterboxes it when Show full image is on. 4:5 keeps every detail.</div>
+          <div className="rounded-md bg-background px-3 py-2.5 text-xs leading-5"><span className="block text-sm font-semibold">1,000 × 1,360 px</span>Recommended upload — portrait 25:34, the exact card shape, so nothing is cropped or letterboxed. Sharp on large screens.</div>
+          <div className="rounded-md bg-background px-3 py-2.5 text-xs leading-5"><span className="block text-sm font-semibold">500 × 680 px</span>Minimum for a crisp card (same 25:34 ratio). Bigger is fine; the site stores and serves your file.</div>
+          <div className="rounded-md bg-background px-3 py-2.5 text-xs leading-5"><span className="block text-sm font-semibold">Any other ratio</span>Still displays, but the card crops it, or letterboxes it when Show full image is on. 25:34 keeps the full card shape.</div>
         </div>
-        <p className="mt-3 text-xs leading-5 text-muted-foreground">When you choose a file, its exact width × height appears right away under the upload button, and each slide shows a ✓ when its image matches the 4:5 card or a ⚠ when it will be cropped or letterboxed. JPG, PNG or WebP.</p>
+        <p className="mt-3 text-xs leading-5 text-muted-foreground">When you choose a file, its exact width × height appears right away under the upload button, and each slide shows a ✓ when its image matches the 25:34 card or a ⚠ when it will be cropped or letterboxed. JPG, PNG or WebP.</p>
       </div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><h3 className="font-semibold">Carousel slides ({slides.length})</h3><p className="mt-1 text-xs text-muted-foreground">Order here is the order on the homepage. Upload, replace or paste a path for each card, then edit its caption and colors.</p></div>
@@ -432,7 +434,7 @@ function PortfolioCarouselEditor({ value, path, onChange, onImageDeleted }: { va
       <div ref={listRef} className="space-y-4">
         {slides.map((slide, index) => <PortfolioSlideCard key={index} slide={slide} index={index} total={slides.length} onChange={(patch) => updateSlide(index, patch)} onMove={(delta) => moveSlide(index, delta)} onDelete={() => deleteSlide(index)} onImageDeleted={onImageDeleted} />)}
       </div>
-      {!slides.length && <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No slides yet. Add a slide and upload its image (1,200 × 1,500 px portrait recommended).</div>}
+      {!slides.length && <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No slides yet. Add a slide and upload its image (1,000 × 1,360 px portrait recommended).</div>}
       <p className="text-xs leading-5 text-muted-foreground">Deleting a slide removes it from the carousel when you save. To also delete an uploaded file from the server, use “Delete image” inside that slide first. Click “Save changes” at the top to publish everything.</p>
     </section>
   </div>;
