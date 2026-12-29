@@ -12,7 +12,7 @@ const resource = z.enum(TEAM_RESOURCES);
 const input = z.discriminatedUnion("action", [
   z.object({ action: z.literal("save"), resource, operation: z.enum(["create", "update", "delete"]), recordId: z.string().max(100).optional(), revisionId: z.string().max(100).optional(), proposed: z.record(z.string(), z.unknown()).default({}) }),
   z.object({ action: z.literal("submit"), id: z.string().min(1) }),
-  z.object({ action: z.literal("review"), id: z.string().min(1), version: z.number().int().positive(), decision: z.enum(["approve", "changes"]), note: z.string().trim().max(2000).default("") }),
+  z.object({ action: z.literal("review"), id: z.string().min(1), version: z.number().int().positive(), decision: z.enum(["approve", "changes", "reject"]), note: z.string().trim().max(2000).default("") }),
   z.object({ action: z.literal("restore"), id: z.string().min(1) }),
 ]);
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -68,13 +68,13 @@ export async function POST(request: Request) {
       if (!mayReviewRevision(actor.id, actor.owner, revision.authorId)) return fail("Another reviewer must approve your changes.", 403);
       if (revision.status !== "pending") return fail("Revision is not pending.", 409);
       if (data.version !== revision.version) return fail("This proposal changed. Reload and review the latest version.", 409);
-      if (data.decision === "changes" && !data.note) return fail("Add a review note.");
+      if (data.decision !== "approve" && !data.note) return fail("Add a review note.");
       let result: Awaited<ReturnType<typeof publishRevision>> | undefined;
       await prisma.$transaction(async (tx) => {
-        const changed = await tx.teamRevision.updateMany({ where: { id: revision.id, version: data.version, status: "pending" }, data: { status: data.decision === "approve" ? "published" : "changes_requested", reviewerId: actor.id, reviewNote: data.note, reviewedAt: new Date(), version: { increment: 1 } } });
+        const changed = await tx.teamRevision.updateMany({ where: { id: revision.id, version: data.version, status: "pending" }, data: { status: data.decision === "approve" ? "published" : data.decision === "reject" ? "rejected" : "changes_requested", reviewerId: actor.id, reviewNote: data.note, reviewedAt: new Date(), version: { increment: 1 } } });
         if (!changed.count) throw new WorkflowError("Revision already reviewed.", 409);
         if (data.decision === "approve") result = await publishRevision(tx, revision);
-        await tx.teamAuditEvent.create({ data: { actorId: actor.id, action: data.decision === "approve" ? "revision.published" : "revision.changes_requested", subject: revision.id, detail: { version: data.version, note: data.note } } });
+        await tx.teamAuditEvent.create({ data: { actorId: actor.id, action: data.decision === "approve" ? "revision.published" : data.decision === "reject" ? "revision.rejected" : "revision.changes_requested", subject: revision.id, detail: { version: data.version, note: data.note } } });
       }, { timeout: 15000 });
       if (result) {
         try { invalidateContent(result); }
