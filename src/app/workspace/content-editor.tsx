@@ -48,14 +48,14 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
       if (submit) await api("revisions", { action: "submit", id: result.revision.id });
       await onSaved(); notify(submit ? "Submitted for review." : "Draft saved.");
       if (submit) onClose();
-    } catch (e) { notify(e instanceof Error ? e.message : "Could not save."); }
+    } catch (e) { notify("Error: " + (e instanceof Error ? e.message : "Could not save.")); }
     finally { setBusy(false); }
   }
   async function imageFile(file?: File) {
     if (!file) return;
     setUploads(n => n + 1);
     try { const result = await upload("media", file, resource); set(imageKey, result.url); notify("Image uploaded."); }
-    catch (e) { notify(e instanceof Error ? e.message : "Upload failed."); } finally { setUploads(n => n - 1); }
+    catch (e) { notify("Error: " + (e instanceof Error ? e.message : "Upload failed.")); } finally { setUploads(n => n - 1); }
   }
   const field = (key: string, label: string, required = false) => <WorkspaceLabel>{label}<WorkspaceInput required={required} value={display(values[key])} onChange={e => set(key, e.target.value)} /></WorkspaceLabel>;
   const submitForm = (e: FormEvent) => { e.preventDefault(); void save(false); };
@@ -88,7 +88,7 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
             const file = e.target.files?.[0]; if (!file) return;
             setUploads(n => n + 1);
             try { const result = await upload("media", file, "projects"); setOverview({ heroImage: result.url }); notify("Hero image uploaded."); }
-            catch (err) { notify(err instanceof Error ? err.message : "Upload failed."); }
+            catch (err) { notify("Error: " + (err instanceof Error ? err.message : "Upload failed.")); }
             finally { setUploads(n => n - 1); }
           }} /></WorkspaceLabel>
           <ProjectSectionsEditor teamMode sections={Array.isArray(overview.sections) ? overview.sections as ProjectSection[] : undefined}
@@ -107,7 +107,7 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
                 const file = e.target.files?.[0]; if (!file) return;
                 setUploads(n => n + 1);
                 try { const result = await upload("media", file, "projects"); uploaded(result.url || ""); notify("Image uploaded."); }
-                catch (err) { notify(err instanceof Error ? err.message : "Upload failed."); }
+                catch (err) { notify("Error: " + (err instanceof Error ? err.message : "Upload failed.")); }
                 finally { setUploads(n => n - 1); }
               }} />
               {src && <WorkspaceButton type="button" className="tw-secondary" onClick={() => removed(src, false)}>Clear image</WorkspaceButton>}

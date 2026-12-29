@@ -33,6 +33,9 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
   const [currentCursor, setCurrentCursor] = useState("");
   const requestId = useRef(0);
   const [search, setSearch] = useState("");
+  const [contentSearch, setContentSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [activityFilter, setActivityFilter] = useState("all");
   const notify = useCallback((s: string) => setNotice(s), []);
   const load = useCallback(async () => {
     const id = ++requestId.current;
@@ -48,14 +51,14 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
   const allowed = (p: string) => Boolean(data && (data.actor.owner || data.actor.permissions.includes(p)));
   async function action(body: unknown, message: string) {
     try { await api("revisions", body); await refresh(); notify(message); }
-    catch (e) { notify(e instanceof Error ? e.message : "Request failed."); }
+    catch (e) { notify("Error: " + (e instanceof Error ? e.message : "Request failed.")); }
   }
   async function deleteRecord(resource: Resource, record: RecordData) {
     try {
       const result = await api<{ revision: Revision }>("revisions", { action: "save", resource, operation: "delete", recordId: record.id });
       if (allowed(resource + ".submit")) await api("revisions", { action: "submit", id: result.revision.id });
       await refresh(); notify(allowed(resource + ".submit") ? "Deletion submitted for review." : "Deletion saved as draft.");
-    } catch (e) { notify(e instanceof Error ? e.message : "Request failed."); }
+    } catch (e) { notify("Error: " + (e instanceof Error ? e.message : "Request failed.")); }
   }
   async function logout() {
     try {
@@ -78,14 +81,14 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
   };
   const navigateTo = (t: string) => {
     setCurrentCursor("");
-    setTab(t); setEditor(null); setNotice(""); setSearch("");
+    setTab(t); setEditor(null); setNotice(""); setSearch(""); setContentSearch(""); setStatusFilter("all"); setActivityFilter("all");
     page.current = { view: t === "reviews" || t === "activity" ? t : "history", cursor: "", search: "" };
-    void load().catch(e => notify(e.message));
+    if (["reviews", "history", "activity"].includes(t)) void load().catch(e => notify("Error: " + e.message));
   };
   const changePage = (cursor: string, query = page.current.search) => {
     setCurrentCursor(cursor);
     page.current = { ...page.current, cursor, search: query };
-    void load().catch(e => notify(e.message));
+    void load().catch(e => notify("Error: " + e.message));
   };
   const switchAccount = async () => {
       try { await api("auth", { action: "switch" }); setData(null); setTab("overview"); setEditor(null); }
@@ -97,7 +100,7 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
     })} editing={Boolean(editor)}>
     <div className="tw-main">
       {data.actor.needsAuthenticator && tab !== "profile" && <div className="tw-notice"><span>Enable an authenticator to use your approval permissions.</span><WorkspaceButton className="tw-secondary" onClick={() => go("profile")}>Set up</WorkspaceButton></div>}
-      {notice && <div className="tw-notice" role="status"><span>{notice}</span><WorkspaceButton className="tw-link" onClick={() => setNotice("")}>Dismiss</WorkspaceButton></div>}
+      {notice && <div className={"tw-notice " + (notice.startsWith("Error:") ? "ws-notice-error" : "ws-notice-success")} role={notice.startsWith("Error:") ? "alert" : "status"}><span>{notice}</span><WorkspaceButton className="tw-link" onClick={() => setNotice("")}>Dismiss</WorkspaceButton></div>}
       {editor ? <ContentEditor key={editor.key} resource={editor.resource} record={editor.record} revision={editor.revision} canSubmit={allowed(editor.resource + ".submit")} onClose={() => {
         if (editorDirty) setConfirmation({ title: "Leave without saving?", description: "Your unsaved edits will be discarded.", label: "Discard changes", run: () => { setEditorDirty(false); setEditor(null); } });
         else setEditor(null);
@@ -106,11 +109,13 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
       {tab === "overview" && <div className="tw-stack">
         <div className="tw-stats">{resources.filter(r => allowed(r + ".read")).map(r => { const Icon = statIcons[r]; return <WorkspaceButton className="tw-card tw-stat" key={r} onClick={() => go(r)}><Icon size={19} /><strong>{data.content[r]?.length || 0}</strong><span>{titleCase(r)}</span></WorkspaceButton>; })}
         <WorkspaceButton className="tw-card tw-stat" onClick={() => go("reviews")}><ClipboardCheck size={19} /><strong>{reviewCount}</strong><span>Awaiting your review</span></WorkspaceButton></div>
-        <WorkspaceCard className="tw-card"><h2>Recent revisions</h2><RevisionList list={data.revisions.slice(0, 8)} data={data} /></WorkspaceCard></div>}
+        <WorkspaceCard className="tw-card"><div className="tw-between"><div><h2>Recent revisions</h2><p>Latest activity in your workspace.</p></div><WorkspaceButton className="tw-secondary" onClick={() => go("history")}>View history</WorkspaceButton></div><RevisionList list={data.revisions.slice(0, 8)} data={data} /></WorkspaceCard></div>}
       {resources.includes(tab as Resource) && (() => { const r = tab as Resource; return <WorkspaceCard className="tw-card"><div className="tw-between"><div><div className="tw-eyebrow">Content</div><h2>{titleCase(r)}</h2></div>{allowed(r + ".create") && <WorkspaceButton onClick={() => open(r)}>Add {r === "blogs" ? "post" : r.slice(0, -1)}</WorkspaceButton>}</div>
+        <div className="ws-list-filters"><WorkspaceInput aria-label={"Search " + r} placeholder={"Search " + r + "…"} value={contentSearch} onChange={e => setContentSearch(e.target.value)} /></div>
         {!data.content[r]?.length && <p>No readable records yet.</p>}
+        {!!data.content[r]?.length && !data.content[r]?.some(item => (display(item.title) + " " + display(item.category) + " " + display(item.slug)).toLowerCase().includes(contentSearch.toLowerCase().trim())) && <p>No matching records.</p>}
         {!!data.content[r]?.length && <Table className="ws-content-table"><TableHeader><TableRow><TableHead>Title</TableHead><TableHead>Category / URL</TableHead><TableHead className="ws-table-actions">Actions</TableHead></TableRow></TableHeader>
-          <TableBody>{(data.content[r] || []).map(item => <TableRow key={String(item.id)}><TableCell className="ws-table-title"><strong>{display(item.title)}</strong></TableCell><TableCell className="ws-table-category">{display(item.category) || display(item.slug) || String(item.id)}</TableCell><TableCell className="ws-table-actions"><div className="tw-actions">
+          <TableBody>{(data.content[r] || []).filter(item => (display(item.title) + " " + display(item.category) + " " + display(item.slug)).toLowerCase().includes(contentSearch.toLowerCase().trim())).map(item => <TableRow key={String(item.id)}><TableCell className="ws-table-title"><strong>{display(item.title)}</strong></TableCell><TableCell className="ws-table-category"><span className="ws-mobile-label">Category / URL</span>{display(item.category) || display(item.slug) || String(item.id)}</TableCell><TableCell className="ws-table-actions"><div className="tw-actions">
           {allowed(r + ".update") && <WorkspaceButton className="tw-secondary" onClick={() => open(r, item)}>Edit</WorkspaceButton>}
           {allowed(r + ".delete") && <WorkspaceButton className="tw-danger" onClick={() => setConfirmation({
             title: "Request deletion?", description: "Submit a deletion request for " + display(item.title) + ".", label: "Request deletion", run: () => void deleteRecord(r, item)
@@ -120,8 +125,9 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
         {data.revisions.filter(r => r.status === "pending" && allowed(r.resource + ".approve") && (data.actor.owner || r.authorId !== data.actor.id)).map(r => <ReviewCard key={r.id} revision={r} data={data} action={action} />)}
         {!reviewCount && <p>No changes await your approval.</p>}</WorkspaceCard>}
       {tab === "history" && <WorkspaceCard className="tw-card"><h2>Revision history</h2><p>Published changes, drafts and review feedback.</p>
+        <div className="ws-list-filters"><label>Show status <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>{["all", "draft", "pending", "published", "changes_requested"].map(v => <option key={v} value={v}>{titleCase(v)}</option>)}</select></label></div>
         <form className="tw-inline" onSubmit={e => { e.preventDefault(); changePage("", search); }}><WorkspaceLabel>Search titles<WorkspaceInput value={search} maxLength={100} onChange={e => setSearch(e.target.value)} /></WorkspaceLabel><WorkspaceButton>Search</WorkspaceButton></form>
-        {data.revisions.map(r => <div key={r.id} className="tw-history-item"><RevisionList list={[r]} data={data} />
+        {data.revisions.filter(r => statusFilter === "all" || r.status === statusFilter).map(r => <div key={r.id} className="tw-history-item"><RevisionList list={[r]} data={data} />
           <div className="tw-actions">
           {r.authorId === data.actor.id && ["draft", "changes_requested"].includes(r.status) && allowed(r.resource + "." + r.operation) && <>
             {r.operation !== "delete" && <WorkspaceButton className="tw-secondary" onClick={() => open(r.resource, r.operation === "update" ? r.before : undefined, r)}>Edit draft</WorkspaceButton>}
@@ -135,7 +141,7 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
       </WorkspaceCard>}
       {tab === "team" && data.actor.owner && <TeamManager notify={notify} />}
       {tab === "profile" && <Profile data={data} refresh={refresh} notify={notify} />}
-      {tab === "activity" && <WorkspaceCard className="tw-card"><h2>Activity log</h2>{data.audit.map(a => <ActivityEntry key={a.id} event={a} name={data.names[a.actorId] || a.actorId} />)}</WorkspaceCard>}
+      {tab === "activity" && <WorkspaceCard className="tw-card"><h2>Activity log</h2><div className="ws-list-filters"><label>Action <select value={activityFilter} onChange={e => setActivityFilter(e.target.value)}><option value="all">All actions</option>{[...new Set(data.audit.map(a => a.action))].map(a => <option key={a} value={a}>{titleCase(a.replace(/[._]/g, " "))}</option>)}</select></label></div>{data.audit.filter(a => activityFilter === "all" || a.action === activityFilter).map(a => <ActivityEntry key={a.id} event={a} name={data.names[a.actorId] || a.actorId} />)}</WorkspaceCard>}
       </>}
       {["history", "reviews", "activity"].includes(tab) && <div className="tw-actions tw-pagination">
         {currentCursor && <WorkspaceButton className="tw-secondary" onClick={() => changePage("")}>First page</WorkspaceButton>}
@@ -189,7 +195,7 @@ function Profile({ data, refresh, notify }: { data: WorkspaceData; refresh: () =
   const [currentPassword, setCurrent] = useState("");
   const [password, setPassword] = useState("");
   async function run(fn: () => Promise<unknown>, message: string) {
-    try { await fn(); await refresh(); notify(message); } catch (e) { notify(e instanceof Error ? e.message : "Request failed."); }
+    try { await fn(); await refresh(); notify(message); } catch (e) { notify("Error: " + (e instanceof Error ? e.message : "Request failed.")); }
   }
   return <div className="tw-stack"><WorkspaceCard className="tw-card"><h2>Your profile</h2>
     {data.member?.avatar && <img className="tw-avatar" src={data.member.avatar} alt="Profile" />}

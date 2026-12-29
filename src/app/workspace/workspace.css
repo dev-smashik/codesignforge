@@ -270,3 +270,14 @@
 .ws-diff-image { display: grid; gap: 5px; margin-top: 5px; overflow-wrap: anywhere; }
 .ws-diff-image img { width: 100%; max-height: 220px; object-fit: contain; background: #f0f1f4; border-radius: 8px; }
 .ws-diff-image small { font-size: 11px; }
+
+.ws-list-filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.ws-list-filters > input { width: min(100%, 360px); }
+.ws-list-filters label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted-foreground); }
+.ws-mobile-label { display: none; }
+.tw .ws-notice-error { background: #fff1f0; color: #9c2118; border-color: #f5bdb7; }
+.tw .ws-notice-success { background: #edf9f0; color: #166534; border-color: #b9e6c5; }
+@media (max-width: 540px) {
+  .ws-mobile-label { display: block; font-size: 11px; color: var(--muted-foreground); }
+  .ws-list-filters > input { width: 100%; }
+}

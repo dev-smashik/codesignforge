@@ -16,11 +16,11 @@ export function TeamManager({ notify }: { notify: (s: string) => void }) {
     const next = await api<TeamData>("manage");
     setData(next); setRoleId(old => old || next.roles[0]?.id || "");
   }, []);
-  useEffect(() => { load().catch(e => notify(e.message)); }, [load, notify]);
+  useEffect(() => { load().catch(e => notify("Error: " + e.message)); }, [load, notify]);
   async function act(body: unknown, message: string) {
     setBusy(true);
     try { await api("manage", body); await load(); notify(message); return true; }
-    catch (e) { notify(e instanceof Error ? e.message : "Request failed."); return false; }
+    catch (e) { notify("Error: " + (e instanceof Error ? e.message : "Request failed.")); return false; }
     finally { setBusy(false); }
   }
   if (!data) return <p>Loading team…</p>;
