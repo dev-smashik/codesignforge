@@ -2620,7 +2620,7 @@ a.blog-tag:hover { border-color:var(--brand-primary, #ff3c00);color:var(--brand-
   display: flex;
   gap: 24px;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
   scroll-padding-inline: max(24px, calc((100% - 1280px) / 2));
   padding: 40px max(24px, calc((100% - 1280px) / 2)) 8px;
   scrollbar-width: none;
@@ -2628,7 +2628,7 @@ a.blog-tag:hover { border-color:var(--brand-primary, #ff3c00);color:var(--brand-
   cursor: grab;
   user-select: none;
 }
-.portfolio-story-track.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+.portfolio-story-track.is-dragging { cursor: grabbing; }
 .portfolio-story-track.is-dragging .portfolio-story-link { cursor: grabbing; }
 .portfolio-story-track::-webkit-scrollbar { display: none; }
 .portfolio-story-track:focus-visible { outline: 2px solid #ff3c00; outline-offset: -2px; }
@@ -2642,7 +2642,6 @@ a.blog-tag:hover { border-color:var(--brand-primary, #ff3c00);color:var(--brand-
   border-radius: 10px;
   background: #252525;
   color: #fff;
-  scroll-snap-align: start;
 }
 .portfolio-story-image {
   position: absolute;
@@ -2666,14 +2665,14 @@ a.blog-tag:hover { border-color:var(--brand-primary, #ff3c00);color:var(--brand-
 .portfolio-story-panel > :not(.portfolio-story-backdrop) { position: relative; }
 .portfolio-story-backdrop {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 136cqw;
+  bottom: -2cqw;
+  left: -2%;
+  width: 26%;
+  height: 35.36cqw;
   object-fit: cover;
-  filter: blur(25px) brightness(.48);
-  transform: scale(1.08);
-  transform-origin: bottom center;
+  filter: blur(6.25px) brightness(.48);
+  transform: scale(4);
+  transform-origin: bottom left;
   pointer-events: none;
 }
 .portfolio-story-panel h3 {
