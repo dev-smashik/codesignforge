@@ -365,6 +365,26 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
       suppressContentEditableWarning
       dangerouslySetInnerHTML={{ __html: initialValue }}
       onInput={(event) => onChange(event.currentTarget.innerHTML)}
+      onPaste={(event) => {
+        if (variant === "policy") return;
+        const html = event.clipboardData.getData("text/html");
+        if (!html) return;
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const headings = Array.from(doc.body.querySelectorAll("h1"));
+        if (!headings.length) return;
+        for (const heading of headings.reverse()) {
+          if (heading.querySelector("p,h2,h3,ul,ol,table,blockquote,pre")) {
+            heading.replaceWith(...Array.from(heading.childNodes));
+          } else if ((heading.textContent?.trim().length ?? 0) > 100) {
+            const paragraph = doc.createElement("p");
+            paragraph.append(...Array.from(heading.childNodes));
+            heading.replaceWith(paragraph);
+          }
+        }
+        event.preventDefault();
+        document.execCommand("insertHTML", false, doc.body.innerHTML);
+        if (editorRef.current) onChange(editorRef.current.innerHTML);
+      }}
       onBlur={(event) => onChange(event.currentTarget.innerHTML)}
       onClick={(event) => {
         // Clicking an image selects it, so the alt-text button has a target.
