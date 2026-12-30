@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Trash2 } from "lucide-react";
-import { projectSectionSpecs, resolveProjectSections, sectionImageGuidance, type ProjectSection } from "@/lib/project-sections";
+import { projectSectionSpecs, resolveProjectSections, sectionImageGuidance, sectionImageSpec, type ProjectImageSpec, type ProjectSection } from "@/lib/project-sections";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 
 export function ProjectSectionsEditor({ sections, blocks, onChange, imageUpload, onImageChange, teamMode = false }: {
@@ -10,7 +10,7 @@ export function ProjectSectionsEditor({ sections, blocks, onChange, imageUpload,
   blocks: { image: string; imageAlt: string }[];
   onChange: (sections: ProjectSection[]) => void;
   onImageChange?: (sectionId: string, slot: number, src: string) => void;
-  imageUpload: (src: string, guidance: string, uploaded: (src: string) => void, removed: (src: string, deleted: boolean) => void) => ReactNode;
+  imageUpload: (src: string, guidance: string, uploaded: (src: string) => void, removed: (src: string, deleted: boolean) => void, spec: ProjectImageSpec & { label: string }) => ReactNode;
   teamMode?: boolean;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -47,8 +47,8 @@ export function ProjectSectionsEditor({ sections, blocks, onChange, imageUpload,
             </div>)}
             {spec.cards > 0 && <button type="button" className="rounded-md border border-border px-3 py-2 text-sm" onClick={() => update(index, { cards: [...section.cards, { heading: "", body: "", bullets: [] }] })}>Add card</button>}
             {section.images.map((image, slot) => <div key={slot} className="space-y-2 rounded-md border border-border p-3">
-              <h6 className="text-sm font-semibold">Image {slot + 1}</h6>
-              {imageUpload(image.src, sectionImageGuidance(section.id, slot), (src) => setImage(slot, { src }), (_src, deleted) => { if (deleted) { /* deletion is reflected in the field */ } setImage(slot, { src: "" }); })}
+              {!teamMode && <h6 className="text-sm font-semibold">Image {slot + 1}</h6>}
+              {imageUpload(image.src, sectionImageGuidance(section.id, slot), (src) => setImage(slot, { src }), (_src, deleted) => { if (deleted) { /* deletion is reflected in the field */ } setImage(slot, { src: "" }); }, { ...sectionImageSpec(section.id, slot), label: `${spec.label} · Image ${slot + 1}` })}
               <label className="block text-sm">Image alt text<input className={input} value={image.alt} onChange={(e) => setImage(slot, { alt: e.target.value })} /></label>
             </div>)}
           </>}

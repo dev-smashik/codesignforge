@@ -92,11 +92,22 @@ export function createBlankProjectOverview() {
   };
 }
 
+export type ProjectImageSpec = { width: number; height: number; mobile: string };
+
+export const projectCoverSpec: ProjectImageSpec = { width: 1264, height: 624, mobile: "16:9" };
+export const projectHeroSpec: ProjectImageSpec = { width: 2560, height: 1160, mobile: "4:3" };
+
+export function sectionImageSpec(section: string, index: number): ProjectImageSpec {
+  if (section === "testimonial") return { width: 832, height: 960, mobile: "4:3" };
+  if (section === "research" && index === 0) return { width: 960, height: 576, mobile: "4:3" };
+  const paired = section === "problems" || section === "outcome"
+    || (section === "solutions" && index > 0)
+    || (section === "research" && index > 1)
+    || (section === "designSystem" && index > 0 && index < 3);
+  return paired ? { width: 1264, height: 1160, mobile: "4:3" } : { ...projectHeroSpec };
+}
+
 export function sectionImageGuidance(section: string, index: number) {
-  if (section === "testimonial") return "Recommended 832 × 960 px portrait. The image fills the portrait frame on desktop and a 4:3 frame on mobile. Keep the subject centered.";
-  if (section === "research" && index === 0) return "Recommended 960 × 576 px for the research findings image. On mobile it is displayed in a 4:3 frame. Keep important details near the center.";
-  const paired = (section === "problems" || section === "outcome") || (section === "solutions" && index > 0) || (section === "research" && index > 1) || (section === "designSystem" && index > 0 && index < 3);
-  return paired
-    ? "Recommended 1264 × 1160 px. On mobile the image is displayed in a 4:3 frame. Keep important details near the center."
-    : "Recommended 2560 × 1160 px. On mobile the image is displayed in a 4:3 frame. Keep important details near the center.";
+  const spec = sectionImageSpec(section, index);
+  return `Recommended ${spec.width} × ${spec.height} px. Mobile frame ${spec.mobile}. Keep important details centered.`;
 }
