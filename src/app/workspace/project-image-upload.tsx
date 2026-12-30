@@ -52,8 +52,8 @@ export function ProjectImageUpload({ label, src, spec, onChange, onUpload }: {
 
   return <div className="ws-project-upload">
     <div className="ws-project-upload-guide"><strong>{label}</strong>
-      <span>Recommended {spec.width.toLocaleString("en-US")} × {spec.height.toLocaleString("en-US")} px</span>
-      <small>Mobile frame {spec.mobile}. Keep important details centered.</small>
+      <span>Recommended upload · {spec.width.toLocaleString("en-US")} × {spec.height.toLocaleString("en-US")} px</span>
+      <small>Figma frame · {spec.width / 2} × {spec.height / 2} px. Mobile · {spec.mobile}.</small>
     </div>
     <label className="workspace-label">Image URL
       <WorkspaceInput value={src} onChange={e => { setDimensions(null); onChange(e.target.value); }} />
