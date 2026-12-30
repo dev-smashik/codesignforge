@@ -22,14 +22,6 @@ export function ProjectSectionsEditor({ sections, blocks, onChange, imageUpload,
     {resolved.map((section, index) => {
       const spec = projectSectionSpecs[index];
       const isOpen = expanded === section.id;
-      const imageSizes = section.images.reduce<{ size: string; slots: number[] }[]>((groups, _, slot) => {
-        const frame = sectionImageSpec(section.id, slot);
-        const size = `${frame.width.toLocaleString("en-US")} × ${frame.height.toLocaleString("en-US")} px`;
-        const group = groups.find(item => item.size === size);
-        if (group) group.slots.push(slot + 1);
-        else groups.push({ size, slots: [slot + 1] });
-        return groups;
-      }, []);
       const setImage = (slot: number, patch: Partial<{ src: string; alt: string }>) => {
         if (patch.src !== undefined && onImageChange) { onImageChange(section.id, slot, patch.src); return; }
         update(index, { images: section.images.map((image, i) => i === slot ? { ...image, ...patch } : image) });
@@ -55,9 +47,6 @@ export function ProjectSectionsEditor({ sections, blocks, onChange, imageUpload,
               </div><button type="button" className="rounded-md border border-destructive/30 p-2 text-destructive hover:bg-destructive/10" aria-label={`Delete card ${slot + 1}`} onClick={() => update(index, { cards: section.cards.filter((_, i) => i !== slot) })}><Trash2 size={16} /></button>
             </div>)}
             {spec.cards > 0 && <button type="button" className="rounded-md border border-border px-3 py-2 text-sm" onClick={() => update(index, { cards: [...section.cards, { heading: "", body: "", bullets: [] }] })}>Add card</button>}
-            {teamMode && imageSizes.length > 0 && <div className="ws-section-image-sizes"><strong>Recommended image sizes</strong>
-              {imageSizes.map(({ size, slots }) => <small key={size}>Image{slots.length > 1 ? "s" : ""} {slots.join(", ")} · {size}</small>)}
-            </div>}
             {section.images.map((image, slot) => <div key={slot} className="space-y-2 rounded-md border border-border p-3">
               {!teamMode && <h6 className="text-sm font-semibold">Image {slot + 1}</h6>}
               {imageUpload(image.src, sectionImageGuidance(section.id, slot), (src) => setImage(slot, { src }), (_src, deleted) => { if (deleted) { /* deletion is reflected in the field */ } setImage(slot, { src: "" }); }, { ...sectionImageSpec(section.id, slot), label: `${spec.label} · Image ${slot + 1}` })}

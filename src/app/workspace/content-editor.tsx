@@ -112,7 +112,7 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
                 ? { ...s, images: s.images.map((image, i) => i === slot ? { ...image, src } : image) } : s) } };
             })}
             imageUpload={(src, _guidance, uploaded, _removed, spec) => <ProjectImageUpload
-              label={spec.label} src={src} spec={spec} onChange={uploaded} onUpload={uploadProjectImage} hideSize />} />
+              label={spec.label} src={src} spec={spec} onChange={uploaded} onUpload={uploadProjectImage} />} />
         </div></details>}
       <div className="ws-editor-actions"><span role="status">{dirty ? "Unsaved changes" : "No unsaved changes"}</span><div className="tw-actions"><WorkspaceButton disabled={busy || uploads > 0}>Save draft</WorkspaceButton>{canSubmit && <WorkspaceButton type="button" disabled={busy || uploads > 0} className="tw-secondary" onClick={() => { if (formRef.current?.reportValidity()) void save(true); }}>Save & submit</WorkspaceButton>}</div></div>
     </form>

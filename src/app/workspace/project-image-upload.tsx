@@ -19,13 +19,12 @@ async function readDimensions(file: File): Promise<Dimensions> {
   } finally { URL.revokeObjectURL(url); }
 }
 
-export function ProjectImageUpload({ label, src, spec, onChange, onUpload, hideSize = false }: {
+export function ProjectImageUpload({ label, src, spec, onChange, onUpload }: {
   label: string;
   src: string;
   spec: ProjectImageSpec;
   onChange: (src: string) => void;
   onUpload: (file: File) => Promise<string>;
-  hideSize?: boolean;
 }) {
   const [dimensions, setDimensions] = useState<(Dimensions & { src: string }) | null>(null);
   const [busy, setBusy] = useState(false);
@@ -56,7 +55,7 @@ export function ProjectImageUpload({ label, src, spec, onChange, onUpload, hideS
 
   return <div className="ws-project-upload">
     <div className="ws-project-upload-guide"><strong>{label}</strong>
-      {!hideSize && <span>Recommended · {spec.width.toLocaleString("en-US")} × {spec.height.toLocaleString("en-US")} px</span>}
+      <span>Image size · {(spec.width / 2).toLocaleString("en-US")} × {(spec.height / 2).toLocaleString("en-US")} px</span>
     </div>
     {src && /^(\/(?![\/\\])|https:\/\/)/i.test(src) && <div className="ws-project-preview-frame" style={{ aspectRatio: `${spec.width} / ${spec.height}` }}>
       <img key={src} src={src} alt={`${label} frame preview`}
@@ -67,7 +66,6 @@ export function ProjectImageUpload({ label, src, spec, onChange, onUpload, hideS
     {actual && <p className={`ws-image-status ${mismatch ? "ws-image-status-warning" : tooSmall ? "ws-image-status-low" : "ws-image-status-ready"}`} role="status">
       {mismatch || tooSmall ? <AlertTriangle size={16} aria-hidden="true" /> : <CheckCircle2 size={16} aria-hidden="true" />}
       {mismatch ? "May crop in this frame" : tooSmall ? "Low resolution" : "Ready"}
-      <small>{isVector ? "SVG" : `${actual.width.toLocaleString("en-US")} × ${actual.height.toLocaleString("en-US")} px`}</small>
     </p>}
     <div className="ws-upload-controls">
       <label className="ws-upload-button"><ImagePlus size={16} aria-hidden="true" />{busy ? "Uploading…" : src ? "Replace image" : "Upload image"}
