@@ -138,7 +138,7 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
       </div></details>}
       {(resource !== "projects" || step === "content") && <details className="ws-editor-section" open><summary>Content</summary><div className="ws-editor-fields">
       {resource !== "blogs" && <div><span className="tw-field-label">Description</span><RichTextEditor teamResource={resource} value={display(values.description)} onChange={v => set("description", v)} /></div>}
-      {resource === "blogs" && <div><span className="tw-field-label">Article body</span><RichTextEditor teamResource="blogs" value={display(values.bodyHtml)} onChange={v => set("bodyHtml", v)} /></div>}
+      {resource === "blogs" && <div><span className="tw-field-label">Article body</span><RichTextEditor compact teamResource="blogs" value={display(values.bodyHtml)} onChange={v => set("bodyHtml", v)} /></div>}
       {resource === "services" && <WorkspaceLabel>Features (one per line)<WorkspaceTextarea value={Array.isArray(values.bullets) ? values.bullets.join("\n") : ""} onChange={e => set("bullets", e.target.value.split("\n"))} /></WorkspaceLabel>}
       </div></details>}
       {(resource !== "projects" || step === "media") && <details className="ws-editor-section" open><summary>Images & media</summary><div className="ws-editor-fields">

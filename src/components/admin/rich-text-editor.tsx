@@ -28,7 +28,7 @@ function payloadError(payload: { [key: string]: unknown }, fallback: string) {
   return typeof payload.error === "string" ? payload.error : fallback;
 }
 
-export function RichTextEditor({ value, onChange, label = "Rich text editor", variant = "default", teamResource }: { value: string; onChange: (value: string) => void; label?: string; variant?: "default" | "policy"; teamResource?: "projects" | "blogs" | "services" }) {
+export function RichTextEditor({ value, onChange, label = "Rich text editor", variant = "default", teamResource, compact = false }: { value: string; onChange: (value: string) => void; label?: string; variant?: "default" | "policy"; teamResource?: "projects" | "blogs" | "services"; compact?: boolean }) {
   const editorRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -39,6 +39,19 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
   const [initialValue] = useState(value);
   const [imageStatus, setImageStatus] = useState("");
   const [mobileEditing, setMobileEditing] = useState(false);
+  const [view, setView] = useState<"write" | "preview">("write");
+  const [previewSize, setPreviewSize] = useState<"desktop" | "mobile">("desktop");
+  const [outline, setOutline] = useState<string[]>([]);
+  const previewRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!compact) return;
+    const doc = new DOMParser().parseFromString(value, "text/html");
+    setOutline(Array.from(doc.querySelectorAll("h2,h3"), el => el.textContent?.trim() || "Untitled heading"));
+  }, [value, compact]);
+  const goToHeading = (index: number) => {
+    const root = view === "preview" ? previewRef.current : editorRef.current;
+    root?.querySelectorAll("h2,h3")[index]?.scrollIntoView({ block: "center", behavior: "smooth" });
+  };
   const [anchorHeight, setAnchorHeight] = useState(0);
   useEffect(() => {
     const trackSelection = () => {
@@ -311,9 +324,28 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
     imageInputRef.current?.click();
   };
 
-  return <div className="rte-anchor" style={mobileEditing ? { height: anchorHeight } : undefined}><div ref={containerRef} className={`rte-container rounded-lg border border-input bg-background shadow-sm focus-within:ring-2 focus-within:ring-ring${mobileEditing ? " rte-editing" : ""}`}>
+  return <div className="rte-anchor" style={mobileEditing ? { height: anchorHeight } : undefined}><div ref={containerRef} className={`rte-container rounded-lg border border-input bg-background shadow-sm focus-within:ring-2 focus-within:ring-ring${mobileEditing ? " rte-editing" : ""}${compact ? " rte-compact" : ""}`}>
     {mobileEditing && <div className="rte-mobile-header"><strong>{label}</strong><button type="button" aria-label="Close mobile editor" onClick={() => { editorRef.current?.blur(); setMobileEditing(false); }}><X size={18} /> Done</button></div>}
-    <p className="rte-guidance border-b border-border px-3 py-2 text-xs text-muted-foreground">For images inserted into this text, use about 1,600 px wide × 900 px high. Large images scale to fit the content column.</p>
+    {compact && <div className="rte-view-bar">
+      <div className="rte-view-tabs" aria-label="Editor view">
+        <button type="button" aria-pressed={view === "write"} onClick={() => setView("write")}>Write</button>
+        <button type="button" aria-pressed={view === "preview"} onClick={() => setView("preview")}>Preview</button>
+      </div>
+      {view === "preview" && <div className="rte-view-tabs">
+        <button type="button" aria-pressed={previewSize === "desktop"} onClick={() => setPreviewSize("desktop")}>Desktop</button>
+        <button type="button" aria-pressed={previewSize === "mobile"} onClick={() => setPreviewSize("mobile")}>Mobile</button>
+      </div>}
+      {outline.length > 0 && <details className="rte-outline"><summary>Article outline</summary><div>{outline.map((heading, i) => <button key={i} type="button" onClick={e => { goToHeading(i); e.currentTarget.closest("details")?.removeAttribute("open"); }}>{heading}</button>)}</div></details>}
+    </div>}
+    {!compact && <p className="rte-guidance border-b border-border px-3 py-2 text-xs text-muted-foreground">For images inserted into this text, use about 1,600 px wide × 900 px high. Large images scale to fit the content column.</p>}
+    {compact && view === "write" && <div className="rte-toolbar rte-compact-tools">
+      {toolbarButton("B", "bold")}{toolbarButton("I", "italic")}
+      {toolbarButton("H2", "formatBlock", "<h2>")}{toolbarButton("H3", "formatBlock", "<h3>")}
+      {toolbarButton("• List", "insertUnorderedList")}
+      <button type="button" aria-label="Add link" onMouseDown={saveSelection} onClick={() => { const href = window.prompt("Link URL"); if (href && restoreSelection()) format("createLink", href); }}><ToolbarLabel icon={Link}>Link</ToolbarLabel></button>
+      <button type="button" aria-label="Insert image" onMouseDown={e => e.preventDefault()} onClick={openImagePicker}><ToolbarLabel icon={ImagePlus}>Image</ToolbarLabel></button>
+    </div>}
+    <details className="rte-more" open={compact ? undefined : true} hidden={compact && view !== "write"}><summary hidden={!compact}>More formatting</summary>
     {/* Sticks below the 64px admin header so the formatting menu stays reachable while scrolling a long article. */}
     <div role="toolbar" aria-label="Description formatting" className="rte-toolbar sticky top-16 z-10 flex flex-wrap gap-1.5 border-b border-border bg-background p-2 shadow-sm">
       <div className="rte-toolbar-row">
@@ -348,7 +380,7 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
       <button type="button" title="Edit alt text of the selected image" aria-label="Image alt" onMouseDown={(event) => event.preventDefault()} onClick={editImageAlt} className="rounded-md border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-accent"><ToolbarLabel icon={Image}>Image alt</ToolbarLabel></button>
       </div>
       <input ref={imageInputRef} className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => { void uploadAndInsertImage(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} />
-    </div>
+    </div></details>
     {imageStatus && <p role="status" className={`border-b border-border px-3 py-2 text-xs ${imageStatus.includes("inserted") ? "text-emerald-600" : imageStatus.includes("Uploading") ? "text-muted-foreground" : "text-destructive"}`}>{imageStatus}</p>}
     <div
       ref={editorRef}
@@ -356,6 +388,7 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
       // so what you write looks exactly like what you get.
       className={`admin-rich-editor min-h-48 overflow-x-auto rounded-b-lg bg-white px-4 py-3 text-neutral-900 outline-none${variant === "policy" ? " policy-rich-editor" : " blog-article-body"}`}
       contentEditable
+      hidden={compact && view === "preview"}
       onFocus={() => {
         if (!mobileEditing && window.matchMedia("(max-width: 767px)").matches) {
           setAnchorHeight(containerRef.current?.offsetHeight ?? 0);
@@ -398,5 +431,6 @@ export function RichTextEditor({ value, onChange, label = "Rich text editor", va
       }}
       aria-label={label}
     />
+    {compact && view === "preview" && <div className="rte-preview-area"><div ref={previewRef} className={`blog-article-body rte-article-preview ${previewSize === "mobile" ? "rte-preview-mobile" : ""}`} dangerouslySetInnerHTML={{ __html: value }} /></div>}
   </div></div>;
 }
