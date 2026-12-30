@@ -1,6 +1,6 @@
 "use client";
 
-import { projectSectionSpecs, resolveProjectSections, type ProjectSection, type SectionImage } from "@/lib/project-sections";
+import { projectSectionSpecs, resolveProjectSections, sectionImageSpec, type ProjectSection, type SectionImage } from "@/lib/project-sections";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
 
 function SectionMedia({ image, label }: { image?: SectionImage; label: string }) {
@@ -16,7 +16,10 @@ export function ProjectSectionContent({ sections, details }: { sections: Project
     {resolved.map((section, index) => {
       const spec = projectSectionSpecs[index];
       if (!section.enabled) return null;
-      const images = section.images.map((image, slot) => <figure className="project-section-media" key={slot}><SectionMedia image={image} label={`${spec.label} image ${slot + 1}`} /></figure>);
+      const images = section.images.map((image, slot) => {
+        const frame = sectionImageSpec(section.id, slot);
+        return <figure className="project-section-media" key={slot} style={{ aspectRatio: `${frame.width} / ${frame.height}` }}><SectionMedia image={image} label={`${spec.label} image ${slot + 1}`} /></figure>;
+      });
       const cards = section.cards.filter((card) => card.heading || card.body || card.bullets.some(Boolean));
       const copy = <div className="project-section-copy">
         <p className="project-overview-eyebrow"><span aria-hidden="true" />{spec.label}</p>

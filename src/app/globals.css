@@ -2381,7 +2381,7 @@ a.blog-tag:hover { border-color:var(--brand-primary, #ff3c00);color:var(--brand-
 .project-section-body { color:#404040;font:400 20px/1.5 var(--font-inter-tight),sans-serif; }
 .project-section-body p { margin:0 0 12px; }
 .project-section-gallery { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:64px; }
-.project-section-media { position:relative;min-width:0;overflow:hidden;margin:0;aspect-ratio:632/580;border-radius:16px;background:#d9d9d9; }
+.project-section-media { position:relative;align-self:start;min-width:0;overflow:hidden;margin:0;aspect-ratio:632/580;border-radius:16px;background:#d9d9d9; }
 .project-section-image,.project-section-image-empty { display:block;width:100%;height:100%; }
 .project-section-image { object-fit:cover;object-position:center; }
 .project-section-layout--solutions .project-section-media:first-child,.project-section-layout--research .project-section-media:first-child,.project-section-layout--designSystem .project-section-media:first-child,.project-section-layout--designSystem .project-section-media:last-child,.project-section-layout--visualDesign .project-section-media,.project-section-layout--testimonial .project-section-media,.project-section-layout--closing .project-section-media { grid-column:1/-1;aspect-ratio:1280/580; }
@@ -2396,7 +2396,7 @@ a.blog-tag:hover { border-color:var(--brand-primary, #ff3c00);color:var(--brand-
 .project-section-number { color:#555;font-size:16px; }
 .project-section-attribution { margin:24px 0 0;font-weight:600; }
 .project-section-layout--closing .project-section-gallery { margin-top:0; }
-.project-section-research-findings { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);align-items:start;gap:48px;margin-top:64px; }
+.project-section-research-findings { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,478px);align-items:start;gap:48px;margin-top:64px; }
 .project-section-research-findings .project-section-cards { grid-template-columns:1fr;margin-top:0; }
 .project-section-research-findings .project-section-media { grid-column:auto;aspect-ratio:480/288; }
 .project-section-gallery--research .project-section-media:first-child { grid-column:1/-1;aspect-ratio:1280/580; }
@@ -2411,8 +2411,8 @@ a.blog-tag:hover { border-color:var(--brand-primary, #ff3c00);color:var(--brand-
 .project-section-cards--solutions article,.project-section-cards--problems article { min-height:160px; }
 .project-section-copy h2,.project-section-copy .project-section-body { font-family:var(--project-body-font),sans-serif; }
 .project-section-copy { grid-template-columns:200px minmax(0,848px); }
-.project-section-quote { display:grid;grid-template-columns:minmax(0,416px) minmax(0,1fr);gap:60px;margin:0;padding:32px;border-radius:16px;background:#fff; }
-.project-section-quote .project-section-media { aspect-ratio:416/480; }
+.project-section-quote { display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:60px;margin:0;padding:32px;border-radius:16px;background:#fff; }
+.project-section-quote .project-section-media { aspect-ratio:1/1; }
 .project-section-quote>div { display:flex;flex-direction:column;gap:24px; }
 .project-section-quote-text { font:400 32px/1.25 var(--project-heading-font),sans-serif;color:#404040; }
 .project-section-quote-text p { margin:0; }
@@ -2731,4 +2731,30 @@ a.blog-tag:hover { border-color:var(--brand-primary, #ff3c00);color:var(--brand-
   .portfolio-story-panel { padding: 20px 20px 22px; }
   .portfolio-story-link { min-height: 42px; padding-inline: 16px; font-size: 16px; }
   .portfolio-story-controls { padding-inline: 18px; }
+}
+
+/* Project artwork follows the Figma frame proportions at every viewport. */
+.project-section-media { height:auto; }
+.project-section-media .project-section-image { position:absolute;inset:0; }
+.project-overview-page .project-overview-feature-placeholder,
+.project-overview-page .project-overview-placeholder,
+.project-overview-page .project-overview-outcome-placeholder {
+  height:auto;aspect-ratio:1280/580;
+}
+.project-overview-page .project-overview-panel--paired .project-overview-placeholder,
+.project-overview-page .project-overview-outcome-placeholder { aspect-ratio:632/580; }
+.project-overview-page .project-overview-visual-design .project-overview-placeholder,
+.project-overview-page .project-overview-testimonial-placeholder { height:auto;aspect-ratio:1; }
+.project-overview-page .project-overview-research-findings .project-overview-placeholder { aspect-ratio:478/288; }
+.project-overview-page .project-overview-project-quote { grid-template-columns:minmax(0,420px) minmax(0,1fr); }
+.project-overview-page .project-overview-research-findings { grid-template-columns:minmax(0,1fr) minmax(0,478px); }
+.project-overview-page .project-overview-panels .project-overview-panel .project-overview-placeholder { height:auto;aspect-ratio:1280/580; }
+.project-overview-page .project-overview-panels .project-overview-panel--paired .project-overview-placeholder { aspect-ratio:632/580; }
+.project-overview-page .project-overview-panels .project-overview-visual-design .project-overview-placeholder { aspect-ratio:1; }
+.project-overview-page .project-overview-panels .project-overview-research-findings .project-overview-panel .project-overview-placeholder { aspect-ratio:478/288; }
+@media(max-width:760px) {
+  .project-overview-page .project-overview-panel--image { height:auto;aspect-ratio:auto; }
+  .project-overview-page .project-overview-project-quote,
+  .project-overview-page .project-overview-research-findings { grid-template-columns:1fr; }
+  .project-overview-page .project-overview-image-pair { gap:16px; }
 }

@@ -95,16 +95,17 @@ export function createBlankProjectOverview() {
 export type ProjectImageSpec = { width: number; height: number; mobile: string };
 
 export const projectCoverSpec: ProjectImageSpec = { width: 1264, height: 624, mobile: "16:9" };
-export const projectHeroSpec: ProjectImageSpec = { width: 2560, height: 1160, mobile: "4:3" };
+export const projectHeroSpec: ProjectImageSpec = { width: 2560, height: 1160, mobile: "same as desktop (64:29)" };
 
 export function sectionImageSpec(section: string, index: number): ProjectImageSpec {
-  if (section === "testimonial") return { width: 832, height: 960, mobile: "4:3" };
-  if (section === "research" && index === 0) return { width: 960, height: 576, mobile: "4:3" };
+  if (section === "testimonial") return { width: 840, height: 840, mobile: "same as desktop (1:1)" };
+  if (section === "visualDesign") return { width: 2560, height: 2560, mobile: "same as desktop (1:1)" };
+  if (section === "research" && index === 0) return { width: 956, height: 576, mobile: "same as desktop (478:288)" };
   const paired = section === "problems" || section === "outcome"
     || (section === "solutions" && index > 0)
     || (section === "research" && index > 1)
     || (section === "designSystem" && index > 0 && index < 3);
-  return paired ? { width: 1264, height: 1160, mobile: "4:3" } : { ...projectHeroSpec };
+  return paired ? { width: 1264, height: 1160, mobile: "same as desktop (158:145)" } : { ...projectHeroSpec };
 }
 
 export function sectionImageGuidance(section: string, index: number) {
