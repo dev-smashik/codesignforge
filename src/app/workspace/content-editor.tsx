@@ -23,8 +23,8 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
   const [busy, setBusy] = useState(false);
   const [uploads, setUploads] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
-  const savedValues = useRef(JSON.stringify(values));
-  const dirty = JSON.stringify(values) !== savedValues.current;
+  const [savedValues, setSavedValues] = useState(() => JSON.stringify(values));
+  const dirty = JSON.stringify(values) !== savedValues;
   useEffect(() => {
     onDirtyChange(dirty);
     if (!dirty) return;
@@ -45,7 +45,7 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
       const proposed = { ...values };
       const result = await api<{ revision: Revision }>("revisions", { action: "save", resource, operation, recordId: record?.id || revision?.recordId, revisionId: draftId, proposed });
       setDraftId(result.revision.id);
-      savedValues.current = JSON.stringify(proposed);
+      setSavedValues(JSON.stringify(proposed));
       onDirtyChange(false);
       if (submit) await api("revisions", { action: "submit", id: result.revision.id });
       await onSaved(); notify(submit ? "Submitted for review." : "Draft saved.");
@@ -112,7 +112,7 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
                 ? { ...s, images: s.images.map((image, i) => i === slot ? { ...image, src } : image) } : s) } };
             })}
             imageUpload={(src, _guidance, uploaded, _removed, spec) => <ProjectImageUpload
-              label={spec.label} src={src} spec={spec} onChange={uploaded} onUpload={uploadProjectImage} />} />
+              label={spec.label} src={src} spec={spec} onChange={uploaded} onUpload={uploadProjectImage} hideSize />} />
         </div></details>}
       <div className="ws-editor-actions"><span role="status">{dirty ? "Unsaved changes" : "No unsaved changes"}</span><div className="tw-actions"><WorkspaceButton disabled={busy || uploads > 0}>Save draft</WorkspaceButton>{canSubmit && <WorkspaceButton type="button" disabled={busy || uploads > 0} className="tw-secondary" onClick={() => { if (formRef.current?.reportValidity()) void save(true); }}>Save & submit</WorkspaceButton>}</div></div>
     </form>
