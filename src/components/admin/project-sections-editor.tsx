@@ -5,33 +5,35 @@ import { Trash2 } from "lucide-react";
 import { projectSectionSpecs, resolveProjectSections, sectionImageGuidance, sectionImageSpec, type ProjectImageSpec, type ProjectSection } from "@/lib/project-sections";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 
-export function ProjectSectionsEditor({ sections, blocks, onChange, imageUpload, onImageChange, teamMode = false }: {
+export function ProjectSectionsEditor({ sections, blocks, onChange, imageUpload, onImageChange, teamMode = false, selectedSection }: {
   sections?: ProjectSection[];
   blocks: { image: string; imageAlt: string }[];
   onChange: (sections: ProjectSection[]) => void;
   onImageChange?: (sectionId: string, slot: number, src: string) => void;
   imageUpload: (src: string, guidance: string, uploaded: (src: string) => void, removed: (src: string, deleted: boolean) => void, spec: ProjectImageSpec & { label: string }) => ReactNode;
   teamMode?: boolean;
+  selectedSection?: string;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const resolved = resolveProjectSections(sections, blocks);
   const update = (index: number, patch: Partial<ProjectSection>) => onChange(resolved.map((section, i) => i === index ? { ...section, ...patch } : section));
   const input = "mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground";
   return <div className="space-y-4">
-    <div><h5 className="text-base font-semibold">Project Overview sections</h5><p className="mt-1 text-xs text-muted-foreground">Sections follow the public page order. {teamMode ? "Submit your edits for approval." : "Edit content, upload images and save the project to publish."}</p></div>
+    {!selectedSection && <div><h5 className="text-base font-semibold">Project Overview sections</h5><p className="mt-1 text-xs text-muted-foreground">Sections follow the public page order. {teamMode ? "Submit your edits for approval." : "Edit content, upload images and save the project to publish."}</p></div>}
     {resolved.map((section, index) => {
+      if (selectedSection && section.id !== selectedSection) return null;
       const spec = projectSectionSpecs[index];
-      const isOpen = expanded === section.id;
+      const isOpen = selectedSection ? true : expanded === section.id;
       const setImage = (slot: number, patch: Partial<{ src: string; alt: string }>) => {
         if (patch.src !== undefined && onImageChange) { onImageChange(section.id, slot, patch.src); return; }
         update(index, { images: section.images.map((image, i) => i === slot ? { ...image, ...patch } : image) });
       };
       const setCard = (slot: number, patch: Partial<{ heading: string; body: string; bullets: string[] }>) => update(index, { cards: section.cards.map((card, i) => i === slot ? { ...card, ...patch } : card) });
       return <section key={section.id} className="rounded-lg border border-border bg-background">
-        <button type="button" aria-expanded={isOpen} onClick={() => setExpanded(isOpen ? null : section.id)} className="flex w-full items-center justify-between gap-3 p-3 text-left md:px-4">
+        {!selectedSection && <button type="button" aria-expanded={isOpen} onClick={() => setExpanded(isOpen ? null : section.id)} className="flex w-full items-center justify-between gap-3 p-3 text-left md:px-4">
           <span className="text-sm font-semibold">{String(index + 1).padStart(2, "0")} · {spec.label}</span>
           <span className="flex items-center gap-3">{teamMode && section.enabled && section.images.length > 0 && <small className="ws-section-progress">{section.images.filter(image => image.src).length}/{section.images.length} images</small>}<span aria-hidden="true">{isOpen ? "−" : "+"}</span></span>
-        </button>
+        </button>}
         {isOpen && <div className="space-y-4 border-t border-border p-4">
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={section.enabled} onChange={(e) => update(index, { enabled: e.target.checked })} /> Show section on page</label>
           {section.enabled && <>
