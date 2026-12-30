@@ -9,72 +9,14 @@ import { TestimonialsSection } from "@/components/home/home-page";
 import { SiteContentProvider } from "@/components/home/site-content-provider";
 import { ServiceContact, ServiceFooter } from "@/components/services/service-page";
 import type { SiteContent } from "@/lib/site-content";
-import { googleFontsStylesheet, projectOverviewHref, resolveProjectOverview, toolIconFor, type OverviewProject } from "@/lib/project-overview";
+import { googleFontsStylesheet, projectOverviewHref, resolveProjectOverview, type OverviewProject } from "@/lib/project-overview";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
 import { ProjectSectionContent } from "@/components/projects/project-section-content";
 import { FaqAccordion } from "@/components/ui/faq-accordion";
 import { projectFaqItems } from "@/lib/marketing-faqs";
-import { HeroGradientBars } from "@/components/ui/hero-gradient-bars";
+import { ProjectOverviewHero, ProjectOverviewArtwork } from "@/components/projects/project-overview-hero";
 
 type Project = SiteContent["projectsPage"]["items"][number] & OverviewProject;
-
-function DetailHero({ project }: { project: Project }) {
-  const overview = resolveProjectOverview(project.overview);
-  const category = project.tags?.length ? project.tags.join(" · ") : project.category;
-  const behanceUrl = /^https:\/\//i.test(overview.behanceUrl) ? overview.behanceUrl : "";
-  const liveUrl = /^https:\/\//i.test(overview.liveUrl) || /^#[\w-]+$/.test(overview.liveUrl) ? overview.liveUrl : "";
-  const toolNames = overview.tools.split(",").map((tool) => tool.trim()).filter(Boolean);
-  const meta = [
-    ["Client", overview.client],
-    ["Duration", overview.duration],
-  ] as const;
-
-  return <section className="project-overview-hero" aria-labelledby="project-overview-title">
-    <HeroGradientBars />
-    <div className="project-overview-hero-content">
-      <div className="project-overview-heading-row">
-        <h1 id="project-overview-title">{project.title}</h1>
-        <div className="project-overview-intro">
-          <div className="project-overview-lede" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(project.description) }} />
-          <div className="project-overview-actions">
-            {behanceUrl && <a className="project-overview-action project-overview-action--primary" href={behanceUrl} target="_blank" rel="noreferrer">Behance Preview <img src="/assets/project-overview/arrow-right.svg" alt="" aria-hidden="true" /></a>}
-            {liveUrl && <a className="project-overview-action project-overview-action--secondary" href={liveUrl} {...(liveUrl.startsWith("https://") ? { target: "_blank", rel: "noreferrer" } : {})}>Live Preview <img src="/assets/project-overview/eye.svg" alt="" aria-hidden="true" /></a>}
-          </div>
-        </div>
-      </div>
-      <dl className="project-overview-meta">
-        {meta.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-        <div><dt>Categories</dt><dd>{category}</dd></div>
-        <div>
-          <dt>Tools</dt>
-          <dd>
-            {toolNames.length ? (
-              <ul className="project-overview-tools">
-                {toolNames.map((tool) => {
-                  const badge = toolIconFor(tool, overview.toolIcons);
-                  return <li key={tool} title={tool} style={{ background: badge.bg, color: badge.color }}>
-                    {badge.image
-                      // eslint-disable-next-line @next/next/no-img-element
-                      ? <img src={badge.image} alt={tool} loading="lazy" />
-                      : badge.label}
-                  </li>;
-                })}
-              </ul>
-            ) : "—"}
-          </dd>
-        </div>
-      </dl>
-    </div>
-  </section>;
-}
-
-function OverviewArtwork({ project }: { project: Project }) {
-  const overview = resolveProjectOverview(project.overview);
-  const image = /^(\/(?![\/\\])|https:\/\/)/i.test(overview.heroImage) ? overview.heroImage : "";
-  return <section className="project-overview-feature" aria-label="Featured project interface">
-    <div className="project-overview-feature-placeholder">{image && <Image src={image} alt={overview.heroImageAlt || project.title} fill sizes="(max-width: 760px) 92vw, 1280px" style={{ objectFit: "cover" }} unoptimized />}</div>
-  </section>;
-}
 
 function ProjectStoryIntro({ project }: { project: Project }) {
   const overview = resolveProjectOverview(project.overview);
@@ -255,8 +197,8 @@ function ProjectOverviewContent({ project, content }: { project: Project; conten
     <link rel="stylesheet" href={googleFontsStylesheet(overview.headingFont, overview.bodyFont)} />
     <HomeNavbar page="service-detail" />
     <main className="project-overview-page" style={{ "--project-heading-font": `"${overview.headingFont}"`, "--project-body-font": `"${overview.bodyFont}"` } as CSSProperties}>
-      <DetailHero project={project} />
-      <OverviewArtwork project={project} />
+      <ProjectOverviewHero project={project} />
+      <ProjectOverviewArtwork project={project} />
       {Array.isArray(project.overview?.sections)
         ? <ProjectSectionContent sections={project.overview.sections} details={[["Industry", overview.industry], ["Services", project.tags?.length ? project.tags.join(" · ") : project.category], ["Duration", overview.duration], ["Year", overview.year || "2026"]]} />
         : <><ProjectStoryIntro project={project} /><ProjectStoryPanels /></>}
