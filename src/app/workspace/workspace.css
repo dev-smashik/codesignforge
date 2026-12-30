@@ -325,3 +325,37 @@
 
 .ws-status-rejected { background: #fff1f0; color: #a32222; border-color: #f0c6c3; }
 .tw-review > .tw-actions { margin-top: 12px; }
+
+.ws-project-upload, .ws-image-checklist {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+}
+.ws-project-upload-guide { display: grid; gap: 3px; }
+.ws-project-upload-guide span { font-size: 14px; color: var(--foreground); font-weight: 550; }
+.ws-project-upload-guide small, .ws-upload-controls small, .ws-project-upload > small { color: var(--muted-foreground); font-size: 12px; }
+.ws-upload-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ws-upload-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 36px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px;
+  background: #f7f8fa; color: var(--foreground); cursor: pointer; font-weight: 550;
+}
+.ws-upload-button:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
+.ws-project-upload-preview { display: block; max-width: 100%; width: min(100%, 320px); max-height: 200px; object-fit: contain; border-radius: 8px; background: #f0f1f4; }
+.ws-image-warning { padding: 9px 12px; border-radius: 8px; background: #fff7e5; color: #854d0e !important; font-size: 12px; }
+.ws-image-checklist > summary { cursor: pointer; font-weight: 650; }
+.ws-image-checklist ul { padding-left: 20px; margin: 6px 0; }
+.ws-image-checklist li { margin: 5px 0; overflow-wrap: anywhere; }
+.ws-image-checklist small { color: var(--muted-foreground); }
+@media (max-width: 540px) {
+  .ws-project-upload, .ws-image-checklist { padding: 10px; }
+  .ws-upload-controls small { flex-basis: 100%; }
+}
+
+@media (max-width: 767px) {
+  .tw .rte-toolbar { position: static; }
+}

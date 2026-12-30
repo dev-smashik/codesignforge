@@ -5,7 +5,9 @@ import { Card as WorkspaceCard } from "@/components/ui/card";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { ProjectSectionsEditor } from "@/components/admin/project-sections-editor";
-import { createBlankProjectOverview, resolveProjectSections, type ProjectSection } from "@/lib/project-sections";
+import { createBlankProjectOverview, projectCoverSpec, projectHeroSpec, resolveProjectSections, type ProjectSection } from "@/lib/project-sections";
+import { ProjectImageUpload } from "./project-image-upload";
+import { ProjectImageChecklist } from "./project-image-checklist";
 import { api, display, upload, type RecordData, type Resource, type Revision } from "./shared";
 
 const empty: Record<Resource, RecordData> = {
@@ -57,6 +59,15 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
     try { const result = await upload("media", file, resource); set(imageKey, result.url); notify("Image uploaded."); }
     catch (e) { notify("Error: " + (e instanceof Error ? e.message : "Upload failed.")); } finally { setUploads(n => n - 1); }
   }
+  async function uploadProjectImage(file: File) {
+    setUploads(n => n + 1);
+    try { return (await upload("media", file, "projects")).url || ""; }
+    finally { setUploads(n => n - 1); }
+  }
+  const projectSections = resource === "projects" ? resolveProjectSections(
+    Array.isArray(overview.sections) ? overview.sections as ProjectSection[] : undefined,
+    Array.isArray(overview.blocks) ? overview.blocks as { image: string; imageAlt: string }[] : []
+  ) : [];
   const field = (key: string, label: string, required = false) => <WorkspaceLabel>{label}<WorkspaceInput required={required} value={display(values[key])} onChange={e => set(key, e.target.value)} /></WorkspaceLabel>;
   const submitForm = (e: FormEvent) => { e.preventDefault(); void save(false); };
   return <WorkspaceCard className="tw-card"><div className="tw-between"><div><div className="tw-eyebrow">{resource} / {operation}</div><h2>{operation === "create" ? "New content" : "Edit content"}</h2></div><WorkspaceButton className="tw-secondary" onClick={() => onClose()}>Close</WorkspaceButton></div>
@@ -73,24 +84,23 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
       {resource === "services" && <WorkspaceLabel>Features (one per line)<WorkspaceTextarea value={Array.isArray(values.bullets) ? values.bullets.join("\n") : ""} onChange={e => set("bullets", e.target.value.split("\n"))} /></WorkspaceLabel>}
       </div></details>
       <details className="ws-editor-section" open><summary>Images & media</summary><div className="ws-editor-fields">
-      {field(imageKey, "Image URL")}
+      {resource === "projects" ? <>
+        <ProjectImageChecklist sections={projectSections} cover={display(values.image)} hero={display(overview.heroImage)} />
+        <ProjectImageUpload label="Project card cover" src={display(values.image)} spec={projectCoverSpec}
+          onChange={src => set("image", src)} onUpload={uploadProjectImage} />
+      </> : <>{field(imageKey, "Image URL")}
       <WorkspaceLabel>Upload image (JPEG, PNG or WebP, max 3 MB)<WorkspaceInput type="file" accept="image/jpeg,image/png,image/webp" onChange={e => void imageFile(e.target.files?.[0])} /></WorkspaceLabel>
-      {display(values[imageKey]) && <img className="tw-preview" src={display(values[imageKey])} alt="Content preview" />}
+      {display(values[imageKey]) && <img className="tw-preview" src={display(values[imageKey])} alt="Content preview" />}</>}
       {resource !== "blogs" && field("imageAlt", "Image alt text")}
       </div></details>
       {resource === "blogs" && <details className="ws-editor-section"><summary>SEO settings</summary><div className="ws-editor-fields">{field("seoTitle", "SEO title")}{field("metaDescription", "Meta description")}</div></details>}
       {resource === "projects" && <details className="tw-project-details"><summary>Project Overview sections</summary>
         <div className="tw-stack">
-          {(["client", "duration", "industry", "year", "tools", "behanceUrl", "liveUrl", "heroImage", "heroImageAlt", "headingFont", "bodyFont"] as const).map(key =>
+          {(["client", "duration", "industry", "year", "tools", "behanceUrl", "liveUrl", "heroImageAlt", "headingFont", "bodyFont"] as const).map(key =>
             <WorkspaceLabel key={key}>{({ client: "Client", duration: "Duration", industry: "Industry", year: "Year", tools: "Tools (comma separated)", behanceUrl: "Behance URL", liveUrl: "Live preview URL", heroImage: "Hero image URL", heroImageAlt: "Hero image alt text", headingFont: "Heading font", bodyFont: "Body font" })[key]}
               <WorkspaceInput value={display(overview[key])} onChange={e => setOverview({ [key]: e.target.value })} /></WorkspaceLabel>)}
-          <WorkspaceLabel>Upload hero image<WorkspaceInput type="file" accept="image/jpeg,image/png,image/webp" onChange={async e => {
-            const file = e.target.files?.[0]; if (!file) return;
-            setUploads(n => n + 1);
-            try { const result = await upload("media", file, "projects"); setOverview({ heroImage: result.url }); notify("Hero image uploaded."); }
-            catch (err) { notify("Error: " + (err instanceof Error ? err.message : "Upload failed.")); }
-            finally { setUploads(n => n - 1); }
-          }} /></WorkspaceLabel>
+          <ProjectImageUpload label="Project overview artwork" src={display(overview.heroImage)} spec={projectHeroSpec}
+            onChange={src => setOverview({ heroImage: src })} onUpload={uploadProjectImage} />
           <ProjectSectionsEditor teamMode sections={Array.isArray(overview.sections) ? overview.sections as ProjectSection[] : undefined}
             blocks={Array.isArray(overview.blocks) ? overview.blocks as { image: string; imageAlt: string }[] : []}
             onChange={sections => setOverview({ sections })}
@@ -101,17 +111,8 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
               return { ...v, overview: { ...current, sections: sections.map(s => s.id === sectionId
                 ? { ...s, images: s.images.map((image, i) => i === slot ? { ...image, src } : image) } : s) } };
             })}
-            imageUpload={(src, guidance, uploaded, removed) => <div className="tw-stack"><small>{guidance}</small>
-              <WorkspaceInput aria-label="Image URL" value={src} onChange={e => uploaded(e.target.value)} />
-              <WorkspaceInput aria-label="Upload section image" type="file" accept="image/jpeg,image/png,image/webp" onChange={async e => {
-                const file = e.target.files?.[0]; if (!file) return;
-                setUploads(n => n + 1);
-                try { const result = await upload("media", file, "projects"); uploaded(result.url || ""); notify("Image uploaded."); }
-                catch (err) { notify("Error: " + (err instanceof Error ? err.message : "Upload failed.")); }
-                finally { setUploads(n => n - 1); }
-              }} />
-              {src && <WorkspaceButton type="button" className="tw-secondary" onClick={() => removed(src, false)}>Clear image</WorkspaceButton>}
-            </div>} />
+            imageUpload={(src, _guidance, uploaded, _removed, spec) => <ProjectImageUpload
+              label={spec.label} src={src} spec={spec} onChange={uploaded} onUpload={uploadProjectImage} />} />
         </div></details>}
       <div className="ws-editor-actions"><span role="status">{dirty ? "Unsaved changes" : "No unsaved changes"}</span><div className="tw-actions"><WorkspaceButton disabled={busy || uploads > 0}>Save draft</WorkspaceButton>{canSubmit && <WorkspaceButton type="button" disabled={busy || uploads > 0} className="tw-secondary" onClick={() => { if (formRef.current?.reportValidity()) void save(true); }}>Save & submit</WorkspaceButton>}</div></div>
     </form>
