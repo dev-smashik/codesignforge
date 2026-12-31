@@ -11,10 +11,11 @@ export async function api<T = { ok: boolean }>(path: string, body?: unknown): Pr
   if (!response.ok) throw new Error(result.error || "Request failed.");
   return result as T;
 }
-export async function upload(path: string, file: File, resource?: Resource) {
+export async function upload(path: string, file: File, resource?: Resource, purpose?: "project-artwork") {
   const form = new FormData();
   form.set("image", file);
   if (resource) form.set("resource", resource);
+  if (purpose) form.set("purpose", purpose);
   const response = await fetch("/api/team/" + path, { method: "POST", body: form });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || "Upload failed.");

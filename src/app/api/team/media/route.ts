@@ -11,17 +11,19 @@ export async function POST(request: Request) {
   if (!sameOrigin(request)) return fail("Forbidden.", 403);
   const actor = await getTeamActor();
   if (!actor) return fail("Sign in required.", 401);
-  if (Number(request.headers.get("content-length") || 0) > 4_000_000) return fail("Image too large.", 413);
+  if (Number(request.headers.get("content-length") || 0) > 11_000_000) return fail("Image too large.", 413);
   try {
-    const form = await readLimitedForm(request, 4_000_000);
+    const form = await readLimitedForm(request, 11_000_000);
     const resource = String(form.get("resource") ?? "");
     if (!TEAM_RESOURCES.some((r) => r === resource) || !(can(actor, resource + ".create") || can(actor, resource + ".update"))) return fail("Permission denied.", 403);
     const file = form.get("image");
-    if (!(file instanceof File) || !file.size || file.size > 3_000_000) return fail("Choose an image under 3 MB.", 400);
+    const artwork = resource === "projects" && form.get("purpose") === "project-artwork";
+    const maxBytes = artwork ? 10_000_000 : 3_000_000;
+    if (!(file instanceof File) || !file.size || file.size > maxBytes) return fail(`Choose an image under ${artwork ? 10 : 3} MB.`, 400);
     const image = sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 30_000_000 });
     const meta = await image.metadata();
     if (!["jpeg", "png", "webp"].includes(meta.format ?? "")) return fail("Use JPEG, PNG or WebP.", 400);
-    const data = await image.rotate().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true }).webp({ quality: 85 }).toBuffer();
+    const data = await image.rotate().resize({ width: artwork ? 2560 : 2400, height: artwork ? 16000 : 2400, fit: "inside", withoutEnlargement: true }).webp({ quality: 85 }).toBuffer();
     const id = randomUUID();
     await prisma.teamAsset.create({ data: { id, ownerId: actor.id, resource, mimeType: "image/webp", data } });
     // Only discard old uploads that no saved revision references.

@@ -60,6 +60,13 @@ const overviewSchema = z.object({
   toolIcons: z.array(z.object({ name: short, label: short, bg: short, color: short, image: mediaPath }).passthrough()).max(40).optional(),
   blocks: z.array(z.object({ id: short.optional(), heading: short.optional(), body: z.string().max(200000).optional(), image: mediaPath.optional(), imageAlt: short.optional(), layout: short.optional() }).passthrough()).max(100).optional(),
   sections: z.array(sectionSchema).max(20).optional(),
+  studioBlocks: z.array(z.object({
+    id: short, type: z.enum(["image", "grid", "text", "video", "section"]),
+    images: z.array(z.object({ src: mediaPath, alt: short })).max(3).optional(),
+    heading: short.optional(), body: z.string().max(200000).optional(),
+    url: z.string().max(1000).optional(), sectionId: short.optional(),
+  })).max(100).optional(),
+  studioSpacing: z.number().int().min(0).max(64).optional(),
 }).passthrough();
 const project = z.object({ title: z.string().trim().min(3).max(200), description: z.string().max(200000), category: short, tags: z.array(z.string().max(100)).max(30), image: mediaPath, imageAlt: short, slug: z.string().trim().max(120).optional(), overview: overviewSchema.optional() });
 const service = z.object({ title: z.string().trim().min(3).max(200), description: z.string().max(200000), bullets: z.array(z.string().max(300)).max(40), imageSrc: mediaPath, imageAlt: short });
@@ -82,6 +89,9 @@ export function validateRecord(resource: TeamResource, value: unknown): ContentR
         const b = object(block);
         return { ...b, body: sanitizeRichTextHtml(String(b.body ?? "")) };
       });
+      if (Array.isArray(overview.studioBlocks)) overview.studioBlocks = overview.studioBlocks.map(block => ({
+        ...block, body: sanitizeRichTextHtml(block.body ?? ""),
+      }));
       for (const key of ["behanceUrl", "liveUrl", "heroImage"]) {
         const url = overview[key];
         if (typeof url === "string" && url && !/^(https?:\/\/|\/(?!\/)|#)/i.test(url)) throw new WorkflowError("Use a valid project link or local path.");

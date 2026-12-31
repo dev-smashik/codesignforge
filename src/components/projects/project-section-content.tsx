@@ -10,11 +10,12 @@ function SectionMedia({ image, label }: { image?: SectionImage; label: string })
   return <img src={image.src} alt={image.alt || label} loading="lazy" className="project-section-image" />;
 }
 
-export function ProjectSectionContent({ sections, details }: { sections: ProjectSection[]; details: string[][] }) {
+export function ProjectSectionContent({ sections, details, sectionId }: { sections: ProjectSection[]; details: string[][]; sectionId?: string }) {
   const resolved = resolveProjectSections(sections);
   return <div className="project-section-content">
     {resolved.map((section, index) => {
       const spec = projectSectionSpecs[index];
+      if (sectionId && section.id !== sectionId) return null;
       if (!section.enabled) return null;
       const images = section.images.map((image, slot) => {
         const frame = sectionImageSpec(section.id, slot);

@@ -1,5 +1,6 @@
 import type { ProjectSection } from "@/lib/project-sections";
 import type { FaqItem } from "@/lib/marketing-faqs";
+import type { StudioBlock } from "@/lib/project-studio";
 
 export type ProjectOverviewBlock = {
   id: string;
@@ -34,6 +35,8 @@ export type ProjectOverviewData = {
   bodyFont: string;
   blocks: ProjectOverviewBlock[];
   sections?: ProjectSection[];
+  studioBlocks?: StudioBlock[];
+  studioSpacing?: number;
 };
 
 const TOOL_BADGES: Record<string, { label: string; bg: string; color: string }> = {
