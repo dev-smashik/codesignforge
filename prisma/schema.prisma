@@ -198,6 +198,17 @@ model TeamSession {
   @@map("team_sessions")
 }
 
+model WorkspacePresence {
+  memberId     String
+  tabId        String
+  lastSeenAt   DateTime @db.Timestamptz(3)
+  lastActiveAt DateTime @db.Timestamptz(3)
+  visible      Boolean  @default(false)
+  @@id([memberId, tabId])
+  @@index([lastSeenAt])
+  @@map("workspace_presence")
+}
+
 model TeamResetToken {
   tokenHash String @id
   memberId String
