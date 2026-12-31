@@ -9,6 +9,8 @@ import { createBlankProjectOverview, projectCoverSpec, projectHeroSpec, projectS
 import { ProjectDraftPreview } from "./project-draft-preview";
 import { ProjectImageUpload } from "./project-image-upload";
 import { ProjectImageChecklist } from "./project-image-checklist";
+import { ProjectStudioEditor } from "./project-studio-editor";
+import type { StudioBlock } from "@/lib/project-studio";
 import { api, display, upload, type RecordData, type Resource, type Revision } from "./shared";
 
 const empty: Record<Resource, RecordData> = {
@@ -24,7 +26,12 @@ const projectSteps = [
 export function ContentEditor({ resource, record, revision, canSubmit, onClose, onSaved, notify, onDirtyChange }: {
   resource: Resource; record?: RecordData; revision?: Revision; canSubmit: boolean; onClose: (saved?: boolean) => void; onSaved: () => Promise<void>; notify: (s: string) => void; onDirtyChange: (dirty: boolean) => void;
 }) {
-  const [values, setValues] = useState<RecordData>({ ...empty[resource], ...(revision?.proposed || record || {}) });
+  const [values, setValues] = useState<RecordData>(() => {
+    const initial = { ...empty[resource], ...(revision?.proposed || record || {}) };
+    if (resource === "projects" && !record && !revision) initial.overview = { ...createBlankProjectOverview(), studioBlocks: [] };
+    return initial;
+  });
+  const [studioOpen, setStudioOpen] = useState(resource === "projects" && Array.isArray((values.overview as RecordData | undefined)?.studioBlocks));
   const [draftId, setDraftId] = useState(revision?.id);
   const [busy, setBusy] = useState(false);
   const [uploads, setUploads] = useState(0);
@@ -90,6 +97,27 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
     Array.isArray(overview.sections) ? overview.sections as ProjectSection[] : undefined,
     Array.isArray(overview.blocks) ? overview.blocks as { image: string; imageAlt: string }[] : []
   ) : [];
+  const studioBlocks = Array.isArray(overview.studioBlocks) ? overview.studioBlocks as StudioBlock[] : [];
+  function openStudio() {
+    if (!Array.isArray(overview.studioBlocks)) {
+      const hasSections = Array.isArray(overview.sections);
+      if (!hasSections && !window.confirm("Convert this legacy project to Studio? Its current layout may change. Review the preview before submitting.")) return;
+      const legacy = Array.isArray(overview.blocks) ? overview.blocks as { image?: string; imageAlt?: string; heading?: string; body?: string }[] : [];
+      const blocks: StudioBlock[] = hasSections
+        ? projectSections.filter(s => s.enabled).map(s => ({ id: crypto.randomUUID(), type: "section", sectionId: s.id }))
+        : legacy.flatMap(b => [
+          ...(b.heading || b.body ? [{ id: crypto.randomUUID(), type: "text" as const, heading: b.heading, body: b.body }] : []),
+          ...(b.image ? [{ id: crypto.randomUUID(), type: "image" as const, images: [{ src: b.image, alt: b.imageAlt || "" }] }] : []),
+        ]);
+      setOverview({ studioBlocks: blocks, ...(hasSections ? {} : { sections: projectSections }) });
+    }
+    setStudioOpen(true);
+  }
+  async function uploadStudio(file: File, artwork: boolean) {
+    setUploads(n => n + 1);
+    try { return (await upload("media", file, "projects", artwork ? "project-artwork" : undefined)).url || ""; }
+    finally { setUploads(n => n - 1); }
+  }
   const field = (key: string, label: string, required = false) => <WorkspaceLabel>{label}<WorkspaceInput required={required} value={display(values[key])} onChange={e => set(key, e.target.value)} /></WorkspaceLabel>;
   const submitForm = (e: FormEvent) => {
     e.preventDefault();
@@ -116,11 +144,24 @@ export function ContentEditor({ resource, record, revision, canSubmit, onClose, 
   }
   function submitProject() {
     if (resource === "projects" && display(values.title).trim().length < 3) {
-      goToStep("basic"); notify("Error: Enter a project title with at least 3 characters."); return;
+      if (!studioOpen) goToStep("basic"); notify("Error: Enter a project title with at least 3 characters in Settings."); return;
     }
     if (formRef.current?.reportValidity()) void save(true);
   }
-  return <WorkspaceCard className="tw-card"><div className="tw-between"><div><div className="tw-eyebrow">{resource} / {operation}</div><h2>{operation === "create" ? "New content" : "Edit content"}</h2></div><div className="tw-actions">{resource === "projects" && <WorkspaceButton type="button" className="tw-secondary" onClick={() => setPreview(true)}>Preview project</WorkspaceButton>}<WorkspaceButton type="button" className="tw-secondary" disabled={busy || uploads > 0} onClick={() => onClose()}>Close</WorkspaceButton></div></div>
+  if (resource === "projects" && studioOpen) return <WorkspaceCard className="tw-card">
+    <div className="tw-between"><div><div className="tw-eyebrow">Projects / Studio</div><h2>Project Studio</h2></div>
+      <div className="tw-actions"><WorkspaceButton type="button" className="tw-secondary" onClick={() => setPreview(true)}>Preview project</WorkspaceButton>
+        <WorkspaceButton type="button" className="tw-secondary" disabled={busy || uploads > 0} onClick={() => onClose()}>Close</WorkspaceButton></div></div>
+    <form ref={formRef} className="tw-form" onSubmit={submitForm}>
+      <ProjectStudioEditor values={values} overview={overview} sections={projectSections} blocks={studioBlocks} setField={set} setOverview={setOverview}
+        uploadArtwork={file => uploadStudio(file, true)} uploadCover={file => uploadStudio(file, false)} />
+      <div className="ws-editor-actions"><span role="status">{busy ? "Saving…" : uploads ? "Uploading…" : autoError && dirty ? `Autosave failed · ${autoError}` : dirty ? "Unsaved changes" : "Draft up to date"}</span>
+        <div className="tw-actions"><WorkspaceButton type="button" disabled={busy || uploads > 0} onClick={() => { if (display(values.title).trim().length < 3) { notify("Add a project title in Settings first."); return; } void save(false); }}>Save draft</WorkspaceButton>
+          {canSubmit && <WorkspaceButton type="button" className="tw-secondary" disabled={busy || uploads > 0} onClick={submitProject}>Submit for review</WorkspaceButton>}</div></div>
+    </form>
+    {preview && <ProjectDraftPreview values={values} overview={overview} sections={projectSections} onClose={() => setPreview(false)} />}
+  </WorkspaceCard>;
+  return <WorkspaceCard className="tw-card"><div className="tw-between"><div><div className="tw-eyebrow">{resource} / {operation}</div><h2>{operation === "create" ? "New content" : "Edit content"}</h2></div><div className="tw-actions">{resource === "projects" && <WorkspaceButton type="button" className="tw-secondary" onClick={openStudio}>Open Project Studio</WorkspaceButton>}{resource === "projects" && <WorkspaceButton type="button" className="tw-secondary" onClick={() => setPreview(true)}>Preview project</WorkspaceButton>}<WorkspaceButton type="button" className="tw-secondary" disabled={busy || uploads > 0} onClick={() => onClose()}>Close</WorkspaceButton></div></div>
     <form ref={formRef} className="tw-form" onSubmit={submitForm}>
       {resource === "projects" && <div className="ws-project-editor">
         <nav className="ws-project-nav" aria-label="Project editor sections"><strong>Sections</strong>

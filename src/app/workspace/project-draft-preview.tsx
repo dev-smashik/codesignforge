@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { createPortal } from "react-dom";
 import { ProjectOverviewHero, ProjectOverviewArtwork } from "@/components/projects/project-overview-hero";
 import { ProjectSectionContent } from "@/components/projects/project-section-content";
+import { ProjectStudioContent } from "@/components/projects/project-studio-content";
 import { googleFontsStylesheet, resolveProjectOverview, type ProjectOverviewData } from "@/lib/project-overview";
 import type { ProjectSection } from "@/lib/project-sections";
 import { display, type RecordData } from "./shared";
@@ -16,7 +17,7 @@ export function ProjectDraftPreview({ values, overview, sections, onClose }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const prepared = useRef(new WeakSet<Document>());
-  const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
+  const [device, setDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
   const [frameDocument, setFrameDocument] = useState<Document | null>(null);
   const project = {
     title: display(values.title) || "Untitled project",
@@ -55,6 +56,7 @@ export function ProjectDraftPreview({ values, overview, sections, onClose }: {
   return <dialog ref={dialog} className="ws-draft-preview workspace-theme" onCancel={onClose} aria-label="Project draft preview">
     <header><div><strong>Project draft preview</strong><small>Changes remain unpublished.</small></div>
       <div className="ws-preview-actions"><button type="button" aria-pressed={device === "desktop"} onClick={() => setDevice("desktop")}>Desktop</button>
+        <button type="button" aria-pressed={device === "tablet"} onClick={() => setDevice("tablet")}>Tablet</button>
         <button type="button" aria-pressed={device === "mobile"} onClick={() => setDevice("mobile")}>Mobile</button>
         <button type="button" onClick={onClose}>Close</button></div>
     </header>
@@ -71,7 +73,9 @@ export function ProjectDraftPreview({ values, overview, sections, onClose }: {
           }}>
           <ProjectOverviewHero project={project} />
           <ProjectOverviewArtwork project={project} />
-          <ProjectSectionContent sections={sections} details={[["Industry", resolved.industry], ["Services", project.tags.join(" · ") || project.category], ["Duration", resolved.duration], ["Year", resolved.year || ""]]} />
+          {Array.isArray(resolved.studioBlocks)
+            ? <ProjectStudioContent blocks={resolved.studioBlocks} spacing={resolved.studioSpacing} sections={sections} details={[["Industry", resolved.industry], ["Services", project.tags.join(" · ") || project.category], ["Duration", resolved.duration], ["Year", resolved.year || ""]]} />
+            : <ProjectSectionContent sections={sections} details={[["Industry", resolved.industry], ["Services", project.tags.join(" · ") || project.category], ["Duration", resolved.duration], ["Year", resolved.year || ""]]} />}
         </main>, frameDocument.body
       )}
     </div>
