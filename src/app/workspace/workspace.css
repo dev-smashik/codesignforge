@@ -479,6 +479,17 @@
 .ws-preview-frame { display:block; width:100%; height:100%; margin:auto; border:0; border-radius:6px; background:#f8fafc; }
 .ws-preview-frame--mobile { width:min(390px, 100%); }
 .ws-preview-frame--tablet { width:min(768px, 100%); }
+.ws-account > span.ws-account-avatar { position:relative; display:inline-flex; overflow:visible; flex-shrink:0; }
+.ws-account .ws-presence-dot { position:absolute; right:-1px; bottom:-1px; width:11px; height:11px; border:2px solid white; border-radius:50%; }
+.ws-presence { display:inline-flex; align-items:center; gap:6px; width:fit-content; font-size:12px; font-weight:600; white-space:nowrap; }
+.ws-presence > span { width:8px; height:8px; border-radius:50%; background:currentColor; }
+.ws-presence--online { color:#16834b; }
+.ws-presence--idle { color:#a66b08; }
+.ws-presence--offline,.ws-presence--unknown { color:#71717a; }
+.ws-presence-dot--online { background:#22a461; }
+.ws-presence-dot--idle { background:#e5a32b; }
+.ws-presence-dot--offline,.ws-presence-dot--unknown { background:#a1a1aa; }
+@media (max-width:540px) { .ws-account > span.ws-account-avatar { display:inline-flex; } }
 @media (max-width:900px) {
   .tw .tw-form:has(> .ws-project-editor) { grid-template-columns:minmax(0,1fr); }
   .ws-project-editor, .ws-project-step-content { grid-column:1; grid-row:auto; }

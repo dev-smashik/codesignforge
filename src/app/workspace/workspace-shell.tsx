@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { PresenceBadge } from "./workspace-presence";
+import type { Presence } from "@/lib/workspace-presence";
 
 const entries: Record<string, { label: string; icon: typeof Activity; description: string }> = {
   overview: { label: "Overview", icon: LayoutDashboard, description: "Your workspace at a glance." },
@@ -24,9 +26,10 @@ const groups = [
   { label: "Account", items: ["team", "activity", "profile"] },
 ];
 
-export function WorkspaceShell({ tab, tabs, navigate, reviewCount, name, avatar, owner, logout, switchAccount, editing, children }: {
+export function WorkspaceShell({ tab, tabs, navigate, reviewCount, name, avatar, presence, presenceAvailable, owner, logout, switchAccount, editing, children }: {
   tab: string; tabs: string[]; navigate: (tab: string) => void; reviewCount: number; name: string; avatar?: string;
   owner: boolean; logout: () => void; switchAccount: () => void; editing: boolean; children: ReactNode;
+  presence?: Presence; presenceAvailable: boolean;
 }) {
   const current = entries[tab] || entries.overview;
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -57,9 +60,9 @@ export function WorkspaceShell({ tab, tabs, navigate, reviewCount, name, avatar,
           <span>Workspace</span><span aria-hidden="true" className="ws-crumb-divider">/</span><strong>{editing ? "Content editor" : current.label}</strong>
         </div>
         <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" className="ws-account" aria-label="Account menu">
-          <Avatar><AvatarImage src={avatar || undefined} alt="" /><AvatarFallback>{name.trim().slice(0, 2).toUpperCase()}</AvatarFallback></Avatar>
+          <span className="ws-account-avatar"><Avatar><AvatarImage src={avatar || undefined} alt="" /><AvatarFallback>{name.trim().slice(0, 2).toUpperCase()}</AvatarFallback></Avatar><span className={`ws-presence-dot ws-presence-dot--${presenceAvailable ? presence?.status || "offline" : "unknown"}`} /></span>
           <span>{name}</span><ChevronDown size={16} /></Button></DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="workspace-theme ws-menu"><DropdownMenuLabel>{name}</DropdownMenuLabel><DropdownMenuSeparator />
+          <DropdownMenuContent align="end" className="workspace-theme ws-menu"><DropdownMenuLabel>{name} <PresenceBadge value={presence} available={presenceAvailable} /></DropdownMenuLabel><DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => navigate("profile")}><Settings2 /> Profile & security</DropdownMenuItem>
             {owner && <><DropdownMenuItem onSelect={logout}><ExternalLink /> Main admin</DropdownMenuItem>
               <DropdownMenuItem onSelect={switchAccount}><ArrowLeftRight /> Switch account</DropdownMenuItem></>}

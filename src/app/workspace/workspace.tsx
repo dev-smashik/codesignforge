@@ -12,6 +12,7 @@ import { TeamManager } from "./team-manager";
 import { ContentEditor } from "./content-editor";
 import { WorkspaceShell } from "./workspace-shell";
 import { ReviewChanges } from "./review-changes";
+import { useWorkspacePresence } from "./workspace-presence";
 
 
 
@@ -36,6 +37,7 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
   const [contentSearch, setContentSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [activityFilter, setActivityFilter] = useState("all");
+  const { presence, available } = useWorkspacePresence(Boolean(data && !linkMode));
   const notify = useCallback((s: string) => setNotice(s), []);
   const load = useCallback(async () => {
     const id = ++requestId.current;
@@ -96,7 +98,7 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
       catch (e) { notify(e instanceof Error ? e.message : "Could not switch accounts."); }
   };
   return <WorkspaceShell tab={tab} tabs={tabs} navigate={go} reviewCount={reviewCount} name={data.member?.name || data.actor.name}
-    avatar={data.member?.avatar} owner={data.actor.owner} logout={() => void logout()} switchAccount={() => setConfirmation({
+    avatar={data.member?.avatar} presence={presence[data.actor.id]} presenceAvailable={available} owner={data.actor.owner} logout={() => void logout()} switchAccount={() => setConfirmation({
       title: "Switch account?", description: "You will be signed out of the main admin account.", label: "Switch account", run: () => void switchAccount()
     })} editing={Boolean(editor)}>
     <div className="tw-main">
@@ -140,7 +142,7 @@ export function Workspace({ mode, token }: { mode?: "activate" | "reset"; token?
           })}>Restore previous version</WorkspaceButton>}
           </div></div>)}
       </WorkspaceCard>}
-      {tab === "team" && data.actor.owner && <TeamManager notify={notify} />}
+      {tab === "team" && data.actor.owner && <TeamManager notify={notify} presence={presence} presenceAvailable={available} />}
       {tab === "profile" && <Profile data={data} refresh={refresh} notify={notify} />}
       {tab === "activity" && <WorkspaceCard className="tw-card"><h2>Activity log</h2><div className="ws-list-filters"><label>Action <select value={activityFilter} onChange={e => setActivityFilter(e.target.value)}><option value="all">All actions</option>{[...new Set(data.audit.map(a => a.action))].map(a => <option key={a} value={a}>{titleCase(a.replace(/[._]/g, " "))}</option>)}</select></label></div>{data.audit.filter(a => activityFilter === "all" || a.action === activityFilter).map(a => <ActivityEntry key={a.id} event={a} name={data.names[a.actorId] || a.actorId} />)}</WorkspaceCard>}
       </>}

@@ -4,9 +4,11 @@ import { Card as WorkspaceCard } from "@/components/ui/card";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api, titleCase, type Member, type Role } from "./shared";
+import { PresenceBadge } from "./workspace-presence";
+import type { Presence, PresenceMap } from "@/lib/workspace-presence";
 
 type TeamData = { members: Member[]; roles: Role[]; permissions: string[] };
-export function TeamManager({ notify }: { notify: (s: string) => void }) {
+export function TeamManager({ notify, presence, presenceAvailable }: { notify: (s: string) => void; presence: PresenceMap; presenceAvailable: boolean }) {
   const [data, setData] = useState<TeamData | null>(null);
   const [email, setEmail] = useState("");
   const [roleId, setRoleId] = useState("");
@@ -35,9 +37,10 @@ export function TeamManager({ notify }: { notify: (s: string) => void }) {
         <WorkspaceButton disabled={busy}>Send invitation</WorkspaceButton>
       </form>
     </WorkspaceCard>
-    <WorkspaceCard className="tw-card"><h2>Members</h2>
+    <WorkspaceCard className="tw-card"><h2>Members</h2><p>Presence updates every 25 seconds while the workspace is open.</p>
+      <div className="tw-row"><strong>Main Admin</strong><PresenceBadge value={presence.owner} available={presenceAvailable} /></div>
       {!data.members.length && <p>No invited members yet.</p>}
-      {data.members.map(m => <MemberRow key={m.id + m.status + m.roleId} member={m} roles={data.roles} busy={busy} act={act} />)}
+      {data.members.map(m => <MemberRow key={m.id + m.status + m.roleId} member={m} roles={data.roles} busy={busy} act={act} presence={presence[m.id]} presenceAvailable={presenceAvailable} />)}
     </WorkspaceCard>
     <WorkspaceCard className="tw-card"><div className="tw-between"><h2>Roles & permissions</h2><WorkspaceButton onClick={() => setEditing({ id: "", name: "", permissions: [] })}>New role</WorkspaceButton></div>
       <div className="tw-stack">{data.roles.map(r => <div className="tw-row" key={r.id}><div><strong>{r.name}</strong><small>{r.permissions.length} permissions</small></div><WorkspaceButton className="tw-secondary" onClick={() => setEditing({ ...r, permissions: [...r.permissions] })}>Edit role</WorkspaceButton></div>)}</div>
@@ -57,11 +60,13 @@ export function TeamManager({ notify }: { notify: (s: string) => void }) {
     </WorkspaceCard>
   </div>;
 }
-function MemberRow({ member: m, roles, busy, act }: { member: Member; roles: Role[]; busy: boolean; act: (body: unknown, message: string) => Promise<boolean> }) {
+function MemberRow({ member: m, roles, busy, act, presence, presenceAvailable }: { member: Member; roles: Role[]; busy: boolean; act: (body: unknown, message: string) => Promise<boolean>; presence?: Presence; presenceAvailable: boolean }) {
   const [roleId, setRole] = useState(m.roleId || "");
   const [resetOpen, setResetOpen] = useState(false);
   return <div className="tw-member"><div className="tw-row"><div><strong>{m.name || m.email}</strong><small>{m.email} · {m.status}</small></div>
+    <PresenceBadge value={presence} available={presenceAvailable} />
     {m.avatar && <img className="tw-avatar" src={m.avatar} alt="" />}</div>
+    {presence?.lastActiveAt && <small>Last active {new Date(presence.lastActiveAt).toLocaleString()}</small>}
     <div className="tw-actions ws-member-controls"><WorkspaceSelect label={"Role for " + m.email} value={roleId} onChange={setRole} options={roles.map(r => ({ value: r.id, label: r.name }))} />
       <WorkspaceButton disabled={busy || roleId === (m.roleId || "")} className="tw-secondary" onClick={() => act({ action: "member", id: m.id, roleId, status: m.status }, "Member updated.")}>Save role</WorkspaceButton>
       <details className="ws-member-more"><summary>More actions</summary><div className="tw-actions">
