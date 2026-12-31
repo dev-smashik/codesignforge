@@ -19,8 +19,12 @@ import { DEFAULT_BRAND_PRIMARY, normalizeBrandPrimary } from "@/lib/brand-colors
 import { defaultProjectOverview, projectOverviewFontOptions, toolIconFor, type ProjectToolIcon } from "@/lib/project-overview";
 import { getServiceDetailCopy, serviceSlug, type ServiceDetailCopy, type ServiceRecord } from "@/lib/service-detail-content";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
-import { ProjectSectionsEditor } from "@/components/admin/project-sections-editor";
-import { createBlankProjectOverview } from "@/lib/project-sections";
+import { createBlankProjectOverview, resolveProjectSections } from "@/lib/project-sections";
+import { prepareProjectStudio } from "@/lib/project-studio-conversion";
+import type { StudioBlock } from "@/lib/project-studio";
+import { ProjectStudioEditor } from "../workspace/project-studio-editor";
+import { ProjectDraftPreview } from "../workspace/project-draft-preview";
+import "../workspace/workspace.css";
 import { isLegacyPortfolioDemo, portfolioCards, type PortfolioCard } from "@/lib/portfolio-cards";
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
@@ -490,9 +494,18 @@ function ServicesImagesEditor({ value, path, onChange, onImageDeleted }: { value
 
 function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted }: { project: { [key: string]: JsonValue }; projectPath: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void; onImageDeleted: (src: string) => void }) {
   const baseOverview = defaultProjectOverview as unknown as { [key: string]: JsonValue };
-  const overview = { ...baseOverview, ...(isObject(project.overview) ? project.overview : {}) };
-  const blocks = Array.isArray(overview.blocks) ? overview.blocks.filter(isObject) : [];
-  const updateOverview = (patch: { [key: string]: JsonValue }) => onChange([...projectPath, "overview"], { ...overview, ...patch });
+  const overview = prepareProjectStudio({ ...baseOverview, ...(isObject(project.overview) ? project.overview : {}) });
+  const [preview, setPreview] = useState(false);
+  const sections = resolveProjectSections(overview.sections as import("@/lib/project-sections").ProjectSection[] | undefined);
+  async function uploadStudioImage(file: File, artwork: boolean) {
+    const form = new FormData(); form.set("image", file);
+    if (artwork) form.set("purpose", "project-artwork");
+    const response = await fetch("/api/admin/image", { method: "POST", body: form });
+    const result = await readApiPayload(response);
+    if (!response.ok) throw new Error(payloadError(result, "Image upload failed."));
+    return String(result.src ?? "");
+  }
+  const updateOverview = (patch: { [key: string]: JsonValue }) => onChange([...projectPath, "overview"], { ...overview, ...patch } as JsonValue);
   const setOverview = (key: string, nextValue: JsonValue) => updateOverview({ [key]: nextValue });
   const projectFaqs = projectFaqItems(project as unknown as OverviewProject);
   const updateProjectFaq = (index: number, key: "question" | "answer", value: string) => {
@@ -533,6 +546,16 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
   };
 
   return <section className="space-y-5 rounded-xl border-2 border-primary/20 bg-primary/[0.025] p-4 md:p-5">
+    <div className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><div><h4 className="font-semibold">Project Studio</h4><p className="text-xs text-muted-foreground">Edit the project canvas. Save changes in the admin to publish.</p></div>
+      <button type="button" className="rounded-md border border-border px-3 py-2 text-sm" onClick={() => setPreview(true)}>Preview draft</button></div>
+      <div className="tw workspace-theme"><ProjectStudioEditor teamMode={false} values={project} overview={overview} sections={sections}
+        blocks={Array.isArray(overview.studioBlocks) ? overview.studioBlocks as StudioBlock[] : []}
+        setField={(key, value) => onChange([...projectPath, key], value as JsonValue)}
+        setOverview={patch => updateOverview(patch as { [key: string]: JsonValue })}
+        uploadArtwork={file => uploadStudioImage(file, true)} uploadCover={file => uploadStudioImage(file, false)} /></div>
+      {preview && <ProjectDraftPreview values={project} overview={overview} sections={sections} onClose={() => setPreview(false)} />}
+    </div>
+    <details className="space-y-5"><summary className="cursor-pointer font-semibold">Advanced project settings</summary>
     <div><h4 className="text-base font-semibold">Project Overview · Hero (Step 1)</h4><p className="mt-1 text-xs leading-5 text-muted-foreground">Manage the project hero shown at the top of each overview page. Title and description are edited above; this section controls preview links, client metadata, tools, and the cover image. Save changes to publish.</p></div>
     <div className="grid gap-4 sm:grid-cols-2">
       <label className="block text-sm font-medium">Page URL slug<Input className={inputClass} value={String(project.slug ?? project.id ?? "")} onChange={(event) => onChange([...projectPath, "slug"], event.target.value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, ""))} placeholder="my-project-case-study" /></label>
@@ -589,12 +612,7 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
       </div>)}
       <button type="button" className="rounded-md border border-border px-3 py-2 text-xs" onClick={() => setOverview("faqs", [...projectFaqs, { question: "", answer: "" }])}>Add question</button>
     </div>
-    <ProjectSectionsEditor
-      sections={Array.isArray(overview.sections) ? overview.sections as unknown as import("@/lib/project-sections").ProjectSection[] : undefined}
-      blocks={blocks.map((block) => ({ image: String(block.image ?? ""), imageAlt: String(block.imageAlt ?? "") }))}
-      onChange={(sections) => setOverview("sections", sections as unknown as JsonValue)}
-      imageUpload={(src, guidance, uploaded, removed) => <ImageUpload src={src} guidance={guidance} onUploaded={uploaded} onDeleted={(oldSrc, deleted) => { if (deleted) onImageDeleted(oldSrc); removed(oldSrc, deleted); }} />}
-    />
+    </details>
   </section>;
 }
 
@@ -602,6 +620,15 @@ function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: J
   const data = isObject(value) ? value : {};
   const filters = Array.isArray(data.filters) ? data.filters.filter((item): item is string => typeof item === "string") : [];
   const projects = Array.isArray(data.items) ? data.items.filter(isObject) : [];
+  const legacyCount = projects.filter(project => !isObject(project.overview) || !Array.isArray(project.overview.studioBlocks)).length;
+  const convertLegacyProjects = () => {
+    const next = projects.map(project => {
+      if (isObject(project.overview) && Array.isArray(project.overview.studioBlocks)) return project;
+      const overview = prepareProjectStudio({ ...defaultProjectOverview, ...(isObject(project.overview) ? project.overview : {}) });
+      return { ...project, overview: overview as unknown as JsonValue };
+    });
+    onChange([...path, "items"], next);
+  };
   const [newFilter, setNewFilter] = useState("");
   const [projectQuery, setProjectQuery] = useState("");
   const projectListRef = useRef<HTMLDivElement>(null);
@@ -625,7 +652,7 @@ function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: J
       tags: ["UI/UX Design"],
       image: "",
       imageAlt: "New project preview",
-      overview: createBlankProjectOverview() as unknown as JsonValue,
+      overview: { ...createBlankProjectOverview(), studioBlocks: [] } as unknown as JsonValue,
     }]);
   };
   const moveProject = (index: number, delta: number) => {
@@ -660,6 +687,10 @@ function ProjectPageEditor({ value, path, onChange, onImageDeleted }: { value: J
       </div>
     </details>
 
+    {legacyCount > 0 && <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 p-4">
+      <div><p className="text-sm font-semibold">Move existing projects to Studio</p><p className="mt-1 text-xs text-muted-foreground">{legacyCount} legacy project{legacyCount === 1 ? "" : "s"}. Convert to editable blocks, review each draft, then save changes to publish.</p></div>
+      <button type="button" onClick={convertLegacyProjects} className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Convert all to Studio</button>
+    </div>}
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3"><div><h3 className="font-semibold">Projects ({projects.length})</h3><p className="mt-1 text-xs text-muted-foreground">Search for a project, then expand only the one you want to edit.</p></div><div className="flex flex-wrap items-center gap-2"><button type="button" onClick={() => projectListRef.current?.querySelectorAll<HTMLDetailsElement>("details[data-admin-project]").forEach((item) => { item.open = true; })} className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Expand all</button><button type="button" onClick={() => projectListRef.current?.querySelectorAll<HTMLDetailsElement>("details[data-admin-project]").forEach((item) => { item.open = false; })} className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent">Collapse all</button><button type="button" onClick={addProject} className="rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">Add project</button></div></div>
       <Input className={inputClass} value={projectQuery} onChange={(event) => setProjectQuery(event.target.value)} placeholder="Search title, category, client, or tag…" aria-label="Search projects" />

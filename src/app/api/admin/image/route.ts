@@ -39,6 +39,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Choose a valid image file." }, { status: 400 });
   }
   const file = form.get("image");
+  const artwork = form.get("purpose") === "project-artwork";
   if (!(file instanceof File) || file.size === 0) return NextResponse.json({ error: "Choose an image file first." }, { status: 400 });
   if (file.size > MAX_IMAGE_BYTES) return NextResponse.json({ error: "Image must be 10 MB or smaller." }, { status: 413 });
 
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
     try {
       const converted = await decode(bytes)
         .rotate() // apply EXIF orientation before dropping the metadata
-        .resize({ width: MAX_DIMENSION, height: MAX_DIMENSION, fit: "inside", withoutEnlargement: true })
+        .resize({ width: MAX_DIMENSION, height: artwork ? 16000 : MAX_DIMENSION, fit: "inside", withoutEnlargement: true })
         .webp({ quality: WEBP_QUALITY })
         .toBuffer();
       storedBytes = new Uint8Array(converted);

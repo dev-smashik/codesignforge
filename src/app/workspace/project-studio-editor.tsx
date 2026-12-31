@@ -9,17 +9,19 @@ import { studioVideoEmbed, type StudioBlock } from "@/lib/project-studio";
 import { display, type RecordData } from "./shared";
 import { ProjectImageUpload } from "./project-image-upload";
 import { projectCoverSpec, projectHeroSpec } from "@/lib/project-sections";
+import { clientUuid } from "@/lib/client-uuid";
 
 const choices: { type: Exclude<StudioBlock["type"], "section">; label: string; icon: LucideIcon }[] = [
   { type: "image", label: "Image", icon: ImageIcon }, { type: "text", label: "Text", icon: FileText },
   { type: "grid", label: "Image grid", icon: Images }, { type: "video", label: "Video", icon: Clapperboard },
 ];
-const makeId = () => crypto.randomUUID();
+const makeId = clientUuid;
 
-export function ProjectStudioEditor({ values, overview, sections, blocks, setField, setOverview, uploadArtwork, uploadCover }: {
+export function ProjectStudioEditor({ values, overview, sections, blocks, setField, setOverview, uploadArtwork, uploadCover, teamMode = true }: {
   values: RecordData; overview: RecordData; sections: ProjectSection[]; blocks: StudioBlock[];
   setField: (key: string, value: unknown) => void; setOverview: (patch: RecordData) => void;
   uploadArtwork: (file: File) => Promise<string>; uploadCover: (file: File) => Promise<string>;
+  teamMode?: boolean;
 }) {
   const [selected, setSelected] = useState("");
   const [panel, setPanel] = useState<"settings" | "styles" | "sections" | null>(null);
@@ -69,7 +71,7 @@ export function ProjectStudioEditor({ values, overview, sections, blocks, setFie
         <div className="studio-fields">
           {field("title", "Project title", values, setField)}{field("slug", "URL slug", values, setField)}
           {field("category", "Category", values, setField)}
-          <label className="studio-field">Description<textarea value={display(values.description)} onChange={e => setField("description", e.target.value)} /></label>
+          <div className="studio-field">Description<RichTextEditor compact teamResource={teamMode ? "projects" : undefined} value={display(values.description)} onChange={v => setField("description", v)} /></div>
           {field("tags", "Tags (comma separated)", values, (_k, v) => setField("tags", v.split(",").map(s => s.trimStart())))}
           {([["client", "Client"], ["duration", "Duration"], ["industry", "Industry"], ["year", "Year"], ["tools", "Tools"], ["behanceUrl", "Behance URL"], ["liveUrl", "Live preview URL"], ["headingFont", "Heading font"], ["bodyFont", "Body font"]] as const).map(([key, label]) =>
             <div key={key}>{field(key, label, overview, (k, v) => setOverview({ [k]: v }))}</div>)}
@@ -119,11 +121,11 @@ export function ProjectStudioEditor({ values, overview, sections, blocks, setFie
             {block.type === "grid" && block.images?.length === 2 && <button type="button" onClick={() => patch(block.id, { images: [...(block.images || []), { src: "", alt: "" }] })}>Add third image</button>}
           </>}
           {block.type === "text" && <><label className="studio-field">Heading<input value={block.heading || ""} onChange={e => patch(block.id, { heading: e.target.value })} /></label>
-            <RichTextEditor compact teamResource="projects" value={block.body || ""} onChange={body => patch(block.id, { body })} /></>}
+            <RichTextEditor compact teamResource={teamMode ? "projects" : undefined} value={block.body || ""} onChange={body => patch(block.id, { body })} /></>}
           {block.type === "video" && <><label className="studio-field">Video title<input value={block.heading || ""} onChange={e => patch(block.id, { heading: e.target.value })} /></label>
             <label className="studio-field">YouTube or Vimeo URL<input value={block.url || ""} onChange={e => patch(block.id, { url: e.target.value })} /></label>
             {block.url && !studioVideoEmbed(block.url) && <small>Enter a supported HTTPS video link.</small>}</>}
-          {block.type === "section" && block.sectionId && <ProjectSectionsEditor teamMode selectedSection={block.sectionId} sections={sections} blocks={[]}
+          {block.type === "section" && block.sectionId && <ProjectSectionsEditor teamMode={teamMode} selectedSection={block.sectionId} sections={sections} blocks={[]}
             onChange={next => setOverview({ sections: next })} imageUpload={(src, _guidance, onChange, _removed, spec) =>
               <ProjectImageUpload label={spec.label} src={src} spec={spec} onChange={onChange} onUpload={uploadCover} />} />}
         </div>}
