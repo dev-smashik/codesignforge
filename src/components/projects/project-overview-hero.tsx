@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { resolveProjectOverview, toolIconFor, type OverviewProject } from "@/lib/project-overview";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
 import { HeroGradientBars } from "@/components/ui/hero-gradient-bars";
@@ -56,12 +55,3 @@ export function ProjectOverviewHero({ project }: { project: ProjectHeroInput }) 
     </div>
   </section>;
 }
-
-export function ProjectOverviewArtwork({ project }: { project: ProjectHeroInput }) {
-  const overview = resolveProjectOverview(project.overview);
-  const image = /^(\/(?![\/\\])|https:\/\/)/i.test(overview.heroImage) ? overview.heroImage : "";
-  return <section className="project-overview-feature" aria-label="Featured project interface">
-    <div className="project-overview-feature-placeholder">{image && <Image src={image} alt={overview.heroImageAlt || project.title} fill sizes="(max-width: 760px) 92vw, 1280px" style={{ objectFit: "cover" }} unoptimized />}</div>
-  </section>;
-}
-
