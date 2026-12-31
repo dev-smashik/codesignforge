@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { ProjectOverviewHero, ProjectOverviewArtwork } from "@/components/projects/project-overview-hero";
+import { ProjectOverviewHero } from "@/components/projects/project-overview-hero";
 import { ProjectSectionContent } from "@/components/projects/project-section-content";
 import { ProjectStudioContent } from "@/components/projects/project-studio-content";
 import { googleFontsStylesheet, resolveProjectOverview, type ProjectOverviewData } from "@/lib/project-overview";
@@ -72,7 +72,6 @@ export function ProjectDraftPreview({ values, overview, sections, onClose }: {
             if (href?.startsWith("#")) frameDocument.getElementById(href.slice(1))?.scrollIntoView();
           }}>
           <ProjectOverviewHero project={project} />
-          <ProjectOverviewArtwork project={project} />
           {Array.isArray(resolved.studioBlocks)
             ? <ProjectStudioContent blocks={resolved.studioBlocks} spacing={resolved.studioSpacing} sections={sections} details={[["Industry", resolved.industry], ["Services", project.tags.join(" · ") || project.category], ["Duration", resolved.duration], ["Year", resolved.year || ""]]} />
             : <ProjectSectionContent sections={sections} details={[["Industry", resolved.industry], ["Services", project.tags.join(" · ") || project.category], ["Duration", resolved.duration], ["Year", resolved.year || ""]]} />}

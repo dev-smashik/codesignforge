@@ -8,7 +8,7 @@ import { projectSectionSpecs, type ProjectSection } from "@/lib/project-sections
 import { studioVideoEmbed, type StudioBlock } from "@/lib/project-studio";
 import { display, type RecordData } from "./shared";
 import { ProjectImageUpload } from "./project-image-upload";
-import { projectCoverSpec, projectHeroSpec } from "@/lib/project-sections";
+import { projectCoverSpec } from "@/lib/project-sections";
 import { clientUuid } from "@/lib/client-uuid";
 
 const choices: { type: Exclude<StudioBlock["type"], "section">; label: string; icon: LucideIcon }[] = [
@@ -77,8 +77,6 @@ export function ProjectStudioEditor({ values, overview, sections, blocks, setFie
             <div key={key}>{field(key, label, overview, (k, v) => setOverview({ [k]: v }))}</div>)}
           <ProjectImageUpload label="Project card cover" src={display(values.image)} spec={projectCoverSpec} onChange={v => setField("image", v)} onUpload={uploadCover} />
           {field("imageAlt", "Cover alt text", values, setField)}
-          <ProjectImageUpload label="Overview artwork" src={display(overview.heroImage)} spec={projectHeroSpec} onChange={v => setOverview({ heroImage: v })} onUpload={uploadCover} />
-          {field("heroImageAlt", "Artwork alt text", overview, (k, v) => setOverview({ [k]: v }))}
         </div>
       </section>}
       {panel === "styles" && <section className="studio-panel"><header><h3>Canvas styles</h3><button type="button" onClick={() => setPanel(null)}>Close</button></header>

@@ -14,7 +14,7 @@ import { sanitizeRichTextHtml } from "@/lib/rich-text";
 import { ProjectSectionContent } from "@/components/projects/project-section-content";
 import { FaqAccordion } from "@/components/ui/faq-accordion";
 import { projectFaqItems } from "@/lib/marketing-faqs";
-import { ProjectOverviewHero, ProjectOverviewArtwork } from "@/components/projects/project-overview-hero";
+import { ProjectOverviewHero } from "@/components/projects/project-overview-hero";
 import { ProjectStudioContent } from "@/components/projects/project-studio-content";
 
 type Project = SiteContent["projectsPage"]["items"][number] & OverviewProject;
@@ -199,7 +199,6 @@ function ProjectOverviewContent({ project, content }: { project: Project; conten
     <HomeNavbar page="service-detail" />
     <main className="project-overview-page" style={{ "--project-heading-font": `"${overview.headingFont}"`, "--project-body-font": `"${overview.bodyFont}"` } as CSSProperties}>
       <ProjectOverviewHero project={project} />
-      <ProjectOverviewArtwork project={project} />
       {Array.isArray(overview.studioBlocks)
         ? <ProjectStudioContent blocks={overview.studioBlocks} spacing={overview.studioSpacing} sections={overview.sections || []} details={[["Industry", overview.industry], ["Services", project.tags?.length ? project.tags.join(" · ") : project.category], ["Duration", overview.duration], ["Year", overview.year || ""]]} />
         : Array.isArray(project.overview?.sections)

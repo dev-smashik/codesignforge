@@ -597,8 +597,6 @@ function ProjectOverviewEditor({ project, projectPath, onChange, onImageDeleted 
         </div>;
       }) : <p className="text-xs text-muted-foreground">Add tools in the field above to customize their icons.</p>}
     </div>
-    <div><p className="text-sm font-medium">Overview cover image</p><ImageUpload src={String(overview.heroImage ?? "")} guidance={imageDimensionGuidance([...projectPath, "overview", "heroImage"])} onUploaded={(src) => setOverview("heroImage", src)} onDeleted={(src, deleted) => { if (deleted) onImageDeleted(src); else setOverview("heroImage", ""); }} /></div>
-    <label className="block text-sm font-medium">Cover image alt text<Input className={inputClass} value={String(overview.heroImageAlt ?? "")} onChange={(event) => setOverview("heroImageAlt", event.target.value)} /></label>
     <div className="space-y-3 rounded-lg border border-border bg-background p-3">
       <div><h5 className="text-sm font-semibold">Google Fonts</h5><p className="mt-1 text-xs text-muted-foreground">Choose a Google Font or enter another family name from fonts.google.com. The public overview loads the selected families.</p></div>
       {(["headingFont", "bodyFont"] as const).map((fontKey) => <label key={fontKey} className="block text-sm font-medium">{fontKey === "headingFont" ? "Heading font" : "Body font"}<input list={`project-google-fonts-${fontKey}`} className={inputClass} value={String(overview[fontKey] ?? "Inter Tight")} onChange={(event) => setOverview(fontKey, event.target.value)} placeholder="Type a Google Font name" /><datalist id={`project-google-fonts-${fontKey}`}>{projectOverviewFontOptions.map((font) => <option value={font} key={font} />)}</datalist></label>)}
