@@ -44,6 +44,38 @@ model RevokedAdminToken {
   @@map("revoked_admin_tokens")
 }
 
+model AdminLoginEvent {
+  id        String   @id @default(cuid())
+  tokenHash String?  @unique
+  ipAddress String   @db.VarChar(45)
+  userAgent String   @db.VarChar(512)
+  device    String   @db.VarChar(120)
+  location  String   @default("") @db.VarChar(160)
+  status    String   @db.VarChar(24)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime? @db.Timestamptz(3)
+  lastSeenAt DateTime? @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  @@index([createdAt])
+  @@index([ipAddress, createdAt])
+  @@map("admin_login_events")
+}
+
+model AdminBlockedIp {
+  ipAddress String   @id @db.VarChar(45)
+  note      String   @default("") @db.VarChar(200)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@map("admin_blocked_ips")
+}
+
+model AdminSecuritySetting {
+  id                 String   @id @db.VarChar(32)
+  notifyOnLogin      Boolean  @default(false)
+  notificationEmail  String   @default("hello@codesignforge.com") @db.VarChar(254)
+  updatedAt          DateTime @updatedAt @db.Timestamptz(3)
+  @@map("admin_security_settings")
+}
+
 model VideoAsset {
   id        String   @id @db.VarChar(36)
   fileName  String   @db.VarChar(120)

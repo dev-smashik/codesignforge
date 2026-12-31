@@ -4,12 +4,17 @@ import { createAdminSession, createPendingSecondFactor, passwordIsValid } from "
 import { isTotpEnabled } from "@/lib/admin-2fa";
 import { clientIp } from "@/lib/audit-log";
 import { checkNotificationRateLimit } from "@/lib/notification-rate-limit";
+import { isAdminIpBlocked, recordAdminLoginAttempt, registerAdminLogin } from "@/lib/admin-login-security";
 
 const bodySchema = z.object({ password: z.string().min(1).max(256) });
 
 export async function POST(request: Request) {
   const ipAddress = clientIp(request);
   try {
+    if (await isAdminIpBlocked(ipAddress)) {
+      await recordAdminLoginAttempt(request, "blocked");
+      return NextResponse.json({ error: "Sign-in is unavailable from this network." }, { status: 403 });
+    }
     let raw: unknown;
     try { raw = await request.json(); } catch { raw = null; }
     const body = bodySchema.safeParse(raw);
@@ -26,6 +31,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Too many login attempts. Please wait a little and try again." }, { status: 429 });
     }
     if (!passwordIsValid(body.data.password)) {
+      await recordAdminLoginAttempt(request, "failed");
       console.warn(`[admin] failed login attempt ip=${ipAddress}`);
       return NextResponse.json({ error: "The password is incorrect." }, { status: 401 });
     }
@@ -36,7 +42,8 @@ export async function POST(request: Request) {
       console.info(`[admin] password accepted, awaiting second factor ip=${ipAddress}`);
       return NextResponse.json({ ok: true, requiresTotp: true });
     }
-    await createAdminSession();
+    const token = await createAdminSession();
+    await registerAdminLogin(request, token);
     console.info(`[admin] successful login ip=${ipAddress}`);
     return NextResponse.json({ ok: true });
   } catch (error) {

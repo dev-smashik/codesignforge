@@ -1,7 +1,9 @@
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { adminTokenHash, isAdminIpBlocked } from "@/lib/admin-login-security";
 
 const COOKIE = "codesign-admin-session";
 const MAX_AGE = 60 * 60 * 12; // absolute session cap: 12 hours from login
@@ -35,8 +37,10 @@ export async function createAdminSession() {
   const issued = Math.floor(Date.now() / 1000);
   const expires = Math.min(issued + MAX_AGE, issued + IDLE_WINDOW);
   const payload = `admin:${issued}:${expires}`;
+  const token = `${payload}.${signature(payload)}`;
   const jar = await cookies();
-  jar.set(COOKIE, `${payload}.${signature(payload)}`, cookieOptions(expires - issued));
+  jar.set(COOKIE, token, cookieOptions(expires - issued));
+  return token;
 }
 
 function verifyTokenValue(value: string | undefined): { issued: number; expires: number } | null {
@@ -58,11 +62,12 @@ function verifyTokenValue(value: string | undefined): { issued: number; expires:
   return valid ? { issued, expires } : null;
 }
 
-async function slideSession(verified: { issued: number; expires: number }) {
+async function slideSession(verified: { issued: number; expires: number }, token: string) {
   const now = Math.floor(Date.now() / 1000);
   if (verified.expires - now >= IDLE_WINDOW / 2) return;
   const newExpires = Math.min(verified.issued + MAX_AGE, now + IDLE_WINDOW);
   if (newExpires <= verified.expires) return;
+  await prisma.adminLoginEvent.updateMany({ where: { tokenHash: adminTokenHash(token), status: "active" }, data: { expiresAt: new Date(newExpires * 1000) } });
   const payload = `admin:${verified.issued}:${newExpires}`;
   try {
     const jar = await cookies();
@@ -88,6 +93,7 @@ export async function destroyAdminSession() {
         create: { tokenHash: tokenHash(value), expiresAt: new Date(verified.expires * 1000) },
         update: {},
       });
+      await prisma.adminLoginEvent.updateMany({ where: { tokenHash: adminTokenHash(value) }, data: { status: "revoked", revokedAt: new Date() } });
       await prisma.revokedAdminToken.deleteMany({ where: { expiresAt: { lt: new Date() } } });
     } catch {
       // Revocation is best-effort here; the cookie is deleted regardless and
@@ -98,16 +104,39 @@ export async function destroyAdminSession() {
 }
 
 export async function isAdminSessionValid() {
-  const value = (await cookies()).get(COOKIE)?.value;
+  const jar = await cookies();
+  const value = jar.get(COOKIE)?.value;
   const verified = verifyTokenValue(value);
   if (!verified) return false;
   try {
     const revoked = await prisma.revokedAdminToken.findUnique({ where: { tokenHash: tokenHash(value as string) } });
     if (revoked) return false;
+    const login = await prisma.adminLoginEvent.findUnique({ where: { tokenHash: adminTokenHash(value as string) }, select: { ipAddress: true } });
+    if (login && await isAdminIpBlocked(login.ipAddress)) {
+      await prisma.$transaction([
+        prisma.revokedAdminToken.upsert({ where: { tokenHash: tokenHash(value as string) }, create: { tokenHash: tokenHash(value as string), expiresAt: new Date(verified.expires * 1000) }, update: {} }),
+        prisma.adminLoginEvent.updateMany({ where: { ipAddress: login.ipAddress, status: "active" }, data: { status: "revoked", revokedAt: new Date() } }),
+      ]);
+      jar.delete(COOKIE);
+      return false;
+    }
+    const requestHeaders = await headers();
+    const realIp = requestHeaders.get("x-real-ip")?.trim();
+    const forwarded = requestHeaders.get("x-forwarded-for")?.split(",").map(part => part.trim()).filter(Boolean).at(-1);
+    const currentIp = realIp || forwarded || "unknown";
+    if (currentIp !== "unknown" && await isAdminIpBlocked(currentIp)) {
+      await prisma.$transaction([
+        prisma.revokedAdminToken.upsert({ where: { tokenHash: tokenHash(value as string) }, create: { tokenHash: tokenHash(value as string), expiresAt: new Date(verified.expires * 1000) }, update: {} }),
+        prisma.adminLoginEvent.updateMany({ where: { tokenHash: adminTokenHash(value as string) }, data: { status: "revoked", revokedAt: new Date() } }),
+      ]);
+      jar.delete(COOKIE);
+      return false;
+    }
+    await prisma.adminLoginEvent.updateMany({ where: { tokenHash: adminTokenHash(value as string), status: "active" }, data: { lastSeenAt: new Date() } });
   } catch {
     return false;
   }
-  await slideSession(verified);
+  await slideSession(verified, value as string);
   return true;
 }
 
