@@ -8,6 +8,8 @@ import { useCallback, useEffect, useState } from "react";
 
 type Status = { enabled: boolean; setupPending: boolean; recoveryCodesRemaining: number };
 type Setup = { secret: string; otpauthUrl: string; qrCodeDataUrl: string };
+type LoginEvent = { id: string; ipAddress: string; device: string; location: string; status: string; createdAt: string; lastSeenAt: string | null; tokenHash: string | null };
+type SecurityData = { settings: { notifyOnLogin: boolean; notificationEmail: string }; events: LoginEvent[]; blockedIps: { ipAddress: string; note: string; createdAt: string }[]; currentSessionId: string };
 
 async function postAction(action: string, code?: string) {
   const res = await fetch("/api/admin/2fa", {
@@ -28,10 +30,20 @@ export function SecurityClient() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [security, setSecurity] = useState<SecurityData | null>(null);
+  const [blockIp, setBlockIp] = useState("");
+  const [blockNote, setBlockNote] = useState("");
+  const [notifyOnLogin, setNotifyOnLogin] = useState(false);
+  const [notificationEmail, setNotificationEmail] = useState("hello@codesignforge.com");
 
   const load = useCallback(async () => {
     const res = await fetch("/api/admin/2fa");
     if (res.ok) setStatus(await res.json());
+    const securityResponse = await fetch("/api/admin/security", { cache: "no-store" });
+    if (securityResponse.ok) {
+      const result = await securityResponse.json() as SecurityData;
+      setSecurity(result); setNotifyOnLogin(result.settings.notifyOnLogin); setNotificationEmail(result.settings.notificationEmail);
+    }
   }, []);
 
   useEffect(() => { void load(); }, [load]);
@@ -40,6 +52,14 @@ export function SecurityClient() {
     setBusy(true); setError(""); setMessage("");
     try { await fn(); } catch (e) { setError(e instanceof Error ? e.message : "Request failed."); }
     finally { setBusy(false); }
+  }
+  async function securityAction(body: unknown) {
+    await act(async () => {
+      const response = await fetch("/api/admin/security", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error ?? "Security update failed.");
+      await load(); setMessage("Security settings updated.");
+    });
   }
 
   const startSetup = () => act(async () => {
@@ -78,6 +98,27 @@ export function SecurityClient() {
         {message && <p role="status" className="rounded-md bg-green-100 px-3 py-2 text-sm text-green-900">{message}</p>}
 
         {!status && <p className="text-sm text-muted-foreground">Loading…</p>}
+
+        {security && <>
+          <section className="rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6">
+            <h2 className="text-base font-semibold">Login email alerts</h2><p className="mt-1 text-sm text-muted-foreground">Get an email after each successful admin sign-in with its IP and device details.</p>
+            <label className="mt-4 flex items-center gap-3 text-sm"><input type="checkbox" checked={notifyOnLogin} onChange={event => setNotifyOnLogin(event.target.checked)} />Email me after a successful login</label>
+            <label className="mt-4 grid gap-1 text-sm font-medium">Notification email<Input type="email" value={notificationEmail} onChange={event => setNotificationEmail(event.target.value)} /></label>
+            <Button disabled={busy} className="mt-4" onClick={() => void securityAction({ action: "settings", notifyOnLogin, notificationEmail })}>Save alert settings</Button>
+          </section>
+          <section className="rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-base font-semibold">IP block list</h2><p className="mt-1 text-sm text-muted-foreground">Blocked addresses cannot start a new admin login.</p></div><Button variant="outline" disabled={busy} onClick={() => void securityAction({ action: "revoke-others" })}>Sign out other devices</Button></div>
+            <form className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]" onSubmit={event => { event.preventDefault(); void securityAction({ action: "block", ipAddress: blockIp, note: blockNote }).then(() => { setBlockIp(""); setBlockNote(""); }); }}>
+              <Input aria-label="IP address to block" value={blockIp} onChange={event => setBlockIp(event.target.value)} placeholder="IPv4 or IPv6 address" required />
+              <Input aria-label="Reason for block" value={blockNote} onChange={event => setBlockNote(event.target.value)} placeholder="Reason (optional)" />
+              <Button disabled={busy}>Block IP</Button>
+            </form>
+            <div className="mt-4 divide-y divide-border">{security.blockedIps.map(item => <div key={item.ipAddress} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><strong className="font-mono text-sm">{item.ipAddress}</strong>{item.note && <p className="text-xs text-muted-foreground">{item.note}</p>}</div><Button variant="outline" size="sm" disabled={busy} onClick={() => void securityAction({ action: "unblock", ipAddress: item.ipAddress })}>Unblock</Button></div>)}{!security.blockedIps.length && <p className="py-3 text-sm text-muted-foreground">No blocked IP addresses.</p>}</div>
+          </section>
+          <section className="rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6"><h2 className="text-base font-semibold">Recent login activity</h2><p className="mt-1 text-sm text-muted-foreground">Recent successful, failed, and blocked attempts.</p>
+            <div className="mt-3 divide-y divide-border">{security.events.map(event => <article key={event.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><strong className="text-sm">{event.device}</strong><span className="rounded-full bg-muted px-2 py-0.5 text-xs">{event.status}</span></div><p className="mt-1 text-xs text-muted-foreground">{event.ipAddress}{event.location ? ` · ${event.location}` : ""}</p><p className="text-xs text-muted-foreground">{new Date(event.createdAt).toLocaleString()}{event.lastSeenAt ? ` · Last active ${new Date(event.lastSeenAt).toLocaleString()}` : ""}</p></div>{event.status === "active" && event.tokenHash !== security.currentSessionId && <Button variant="outline" size="sm" disabled={busy} onClick={() => void securityAction({ action: "revoke", id: event.id })}>Sign out</Button>}</article>)}{!security.events.length && <p className="py-3 text-sm text-muted-foreground">No login activity recorded yet.</p>}</div>
+          </section>
+        </>}
 
         {status && !status.enabled && !setup && (
           <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
