@@ -180,10 +180,18 @@ function CaseStudiesSection() {
 
 const whyCardColors = ["#BAE5FF", "#E1FFB9", "#FFCD51", "#FFB4B3", "#BEB3FF", "#FFE4B3"];
 
-function renderHeroHeadline(heading: string, emphasis: string[]) {
+function renderHeroHeadlineLine(heading: string, emphasis: string[]) {
   if (!emphasis.length) return heading;
   const pattern = new RegExp(`(${emphasis.map((item) => item.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).sort((a, b) => b.length - a.length).join("|")})`, "gi");
   return heading.split(pattern).map((part, index) => emphasis.some((item) => item.toLowerCase() === part.toLowerCase()) ? <em key={`${part}-${index}`}>{part}</em> : part);
+}
+
+function renderHeroHeadline(heading: string, emphasis: string[]) {
+  return heading.split(/\r?\n/).map((line, index) => (
+    <span className="hero-heading-line" key={`line-${index}`}>
+      {line ? renderHeroHeadlineLine(line, emphasis) : "\u00a0"}
+    </span>
+  ));
 }
 
 function WhyIcon({ index, color }: { index: number; color: string }) {

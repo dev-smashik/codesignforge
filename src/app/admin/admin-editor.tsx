@@ -858,6 +858,35 @@ function FieldEditor({ value, path, onChange, allowImageUpload = true, onImageDe
   </div>;
 }
 
+function HeroHeadingEditor({ heading, onChange }: { heading: string; onChange: (value: string) => void }) {
+  const lines = heading.split(/\r?\n/);
+  const updateLine = (index: number, value: string) => onChange(lines.map((line, lineIndex) => lineIndex === index ? value : line).join("\n"));
+  const moveLine = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= lines.length) return;
+    const next = [...lines];
+    [next[index], next[target]] = [next[target], next[index]];
+    onChange(next.join("\n"));
+  };
+  const removeLine = (index: number) => onChange(lines.length === 1 ? "" : lines.filter((_, lineIndex) => lineIndex !== index).join("\n"));
+
+  return <section className="space-y-3 rounded-lg border border-border/70 bg-muted/15 p-3">
+    <div className="flex flex-wrap items-end justify-between gap-2">
+      <div><h3 className="text-sm font-semibold">Heading lines</h3><p className="mt-1 text-xs leading-5 text-muted-foreground">Each field is one line in the hero. Long lines wrap naturally on mobile. Use Heading Emphasis below to style selected words.</p></div>
+      <button type="button" className="rounded-md border border-border px-3 py-1.5 text-xs font-medium hover:bg-accent" onClick={() => onChange([...lines, ""].join("\n"))}>Add line</button>
+    </div>
+    <div className="space-y-2">{lines.map((line, index) => <div key={index} className="flex min-w-0 items-center gap-2 rounded-md border border-border/70 bg-background p-2">
+      <span className="w-12 shrink-0 text-xs font-medium text-muted-foreground">Line {index + 1}</span>
+      <Input className="min-w-0 flex-1" aria-label={`Hero heading line ${index + 1}`} value={line} onChange={(event) => updateLine(index, event.target.value)} placeholder="Write this line" />
+      <div className="flex shrink-0 gap-1">
+        <button type="button" aria-label={`Move line ${index + 1} up`} title="Move up" disabled={index === 0} onClick={() => moveLine(index, -1)} className="grid size-8 place-items-center rounded-md border border-border text-sm hover:bg-accent disabled:opacity-40">↑</button>
+        <button type="button" aria-label={`Move line ${index + 1} down`} title="Move down" disabled={index === lines.length - 1} onClick={() => moveLine(index, 1)} className="grid size-8 place-items-center rounded-md border border-border text-sm hover:bg-accent disabled:opacity-40">↓</button>
+        <button type="button" aria-label={`Remove line ${index + 1}`} title="Remove line" disabled={lines.length === 1} onClick={() => removeLine(index)} className="grid size-8 place-items-center rounded-md border border-destructive/30 text-destructive hover:bg-destructive/10 disabled:opacity-40">×</button>
+      </div>
+    </div>)}</div>
+  </section>;
+}
+
 function ServiceDetailsEditor({ value, services, path, onChange }: { value: JsonValue; services: ServiceRecord[]; path: (string | number)[]; onChange: (path: (string | number)[], value: JsonValue) => void }) {
   const options = services.filter((service, index) => services.findIndex((candidate) => serviceSlug(candidate.title) === serviceSlug(service.title)) === index);
   const [selectedSlug, setSelectedSlug] = useState(() => serviceSlug(options[0]?.title ?? ""));
@@ -1022,7 +1051,10 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
             <RichTextEditor variant="policy" label="Terms and Conditions rich text editor" value={String(activeValue ?? "")} onChange={(html) => updateAtPath(["termsConditions"], html)} />
           </div>}
           <div className="space-y-5">{activeSection.id === "globalContact" && <p className="rounded-md border border-border bg-muted/30 p-3 text-xs text-muted-foreground">The homepage contact section and shared form settings are managed here. Form labels, options and buttons update across all pages after saving.</p>}{["aboutPage.contact", "servicePage.contact"].includes(activeSection.id) && <p className="rounded-md border border-border bg-muted/30 p-3 text-xs text-muted-foreground">Edit shared form fields under Global components → Contact form.</p>}{activeSection.id === "faq.pricing" && <p className="rounded-md border border-border bg-muted/30 p-3 text-xs text-muted-foreground">Use {"{{starterPrice}}"}, {"{{professionalPrice}}"} and {"{{businessPrice}}"} to insert the current monthly prices automatically.</p>}
-          {(activeSection.id === "caseStudies" || activeSection.id === "servicePage.caseStudies") && isObject(activeValue as JsonValue) && activeValue ? <>
+          {activeSection.id === "hero" && isObject(activeValue as JsonValue) && activeValue ? <>
+            <HeroHeadingEditor heading={String((activeValue as Record<string, JsonValue>).heading ?? "")} onChange={(heading) => updateAtPath(["hero", "heading"], heading)} />
+            <FieldEditor value={Object.fromEntries(Object.entries(activeValue as Record<string, JsonValue>).filter(([key]) => key !== "heading"))} path={activeSection.path} onChange={updateAtPath} allowImageUpload onImageDeleted={clearDeletedImageReferences} />
+          </> : (activeSection.id === "caseStudies" || activeSection.id === "servicePage.caseStudies") && isObject(activeValue as JsonValue) && activeValue ? <>
             <FeaturedProjectPicker projects={featuredProjects} records={(isObject(content) && isObject(content.projectsPage) && Array.isArray(content.projectsPage.items) ? content.projectsPage.items.filter(isObject) : []) as unknown as OverviewProject[]} value={Array.isArray((activeValue as Record<string, JsonValue>).featuredProjectIds) ? featuredIds((activeValue as Record<string, JsonValue>).featuredProjectIds) : null} onChange={ids => updateAtPath([...activeSection.path, "featuredProjectIds"], ids)} />
             <FieldEditor value={Object.fromEntries(Object.entries(activeValue as Record<string, JsonValue>).filter(([key]) => key !== "items" && key !== "featuredProjectIds"))} path={activeSection.path} onChange={updateAtPath} />
           </> : activeSection.id === "projectsPage.gallery"
