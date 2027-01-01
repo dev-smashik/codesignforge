@@ -178,10 +178,10 @@ const servicePageFaqs = [
 ];
 
 const defaultHomeAboutBento = {
-  eyebrow: "Inside Codesign Forge",
-  heading: "A close-knit team for ambitious digital products.",
-  description: "Strategy, design and engineering come together to turn thoughtful ideas into products built to grow.",
-  teamTitle: "People behind the work",
+  eyebrow: "",
+  heading: "",
+  description: "",
+  teamTitle: "Get to know our team",
   teamActionLabel: "Meet the team",
   teamActionHref: "/about",
   teamMembers: [
@@ -189,27 +189,32 @@ const defaultHomeAboutBento = {
     { name: "Sheikh Muhammad Ashik", role: "Co-Founder & CTO", imageUrl: "/assets/about/team/ashik.png", imageAlt: "Sheikh Muhammad Ashik" },
     { name: "Yasir Abed Rabbu", role: "Co-Founder & CDO", imageUrl: "/assets/about/team/yasir.png", imageAlt: "Yasir Abed Rabbu" },
   ],
-  approachEyebrow: "How we work",
-  statValue: "One team",
-  statLabel: "From first idea to launch",
-  statDescription: "Product strategy, design and engineering working together through the full journey.",
-  toolsTitle: "Tools and platforms",
-  tools: [
+  statValue: "10+",
+  statLabel: "Products launched",
+  statDescription: "We design and build websites and digital products that help businesses grow.",
+  partners: [
+    { name: "Screen Skinz", imageUrl: "/assets/trusted/a1a6d.png", imageAlt: "Screen Skinz" },
+    { name: "siteassist", imageUrl: "/assets/trusted/07dbc.svg", imageAlt: "siteassist" },
+    { name: "aarsis", imageUrl: "/assets/trusted/729dd.svg", imageAlt: "aarsis" },
+    { name: "Elutropia", imageUrl: "/assets/trusted/ba915.png", imageAlt: "Elutropia" },
+  ],
+  testimonialBrand: "Khantrast",
+  testimonialQuote: "They quickly understood our requirements and turned our ideas into a practical solution. Highly recommended!",
+  testimonialAuthor: "Arbaz Khan",
+  testimonialRole: "Founder",
+  testimonialImage: "",
+  testimonialImageAlt: "",
+  technologiesTitle: "Technologies we use",
+  technologies: [
     { name: "Figma", imageUrl: "", imageAlt: "Figma" },
     { name: "React", imageUrl: "", imageAlt: "React" },
     { name: "Next.js", imageUrl: "", imageAlt: "Next.js" },
+    { name: "AWS", imageUrl: "", imageAlt: "AWS" },
+    { name: "Firebase", imageUrl: "", imageAlt: "Firebase" },
     { name: "Webflow", imageUrl: "", imageAlt: "Webflow" },
     { name: "Framer", imageUrl: "", imageAlt: "Framer" },
     { name: "Adobe", imageUrl: "", imageAlt: "Adobe" },
   ],
-  testimonialBrand: "siteassist",
-  testimonialQuote: "Working with Codesign Forge was smooth and efficient. They understood our vision and delivered exactly what we needed.",
-  testimonialAuthor: "Rohidul Islam",
-  testimonialRole: "Founder",
-  testimonialImage: "/assets/testimonials/c39de.png",
-  testimonialImageAlt: "Rohidul Islam, Founder at siteassist",
-  capabilitiesTitle: "What we bring together",
-  capabilities: ["Product strategy", "UX research", "UI/UX design", "Web & app development", "Brand identity", "Webflow & Framer"],
 };
 
 export const defaultSiteContent = {
