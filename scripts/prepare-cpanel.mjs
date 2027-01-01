@@ -70,6 +70,8 @@ const deploymentPackage = {
   version: sourcePackage.version,
   private: true,
   engines: sourcePackage.engines,
+  allowScripts: sourcePackage.allowScripts,
+  overrides: sourcePackage.overrides,
   scripts: {
     start: "node server.js",
     postinstall: "node ./node_modules/prisma/build/index.js generate --config=prisma7.config.ts",
