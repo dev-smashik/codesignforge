@@ -188,10 +188,14 @@ function renderHeroHeadlineLine(heading: string, emphasis: string[]) {
 
 function renderHeroHeadline(heading: string, emphasis: string[]) {
   return heading.split(/\r?\n/).map((line, index) => (
-    <span className="hero-heading-line" key={`line-${index}`}>
+    <span className="hero-copy-line" key={`line-${index}`}>
       {line ? renderHeroHeadlineLine(line, emphasis) : "\u00a0"}
     </span>
   ));
+}
+
+function renderHeroDescription(description: string) {
+  return description.split(/\r?\n/).map((line, index) => <span className="hero-copy-line" key={`line-${index}`}>{line || "\u00a0"}</span>);
 }
 
 function WhyIcon({ index, color }: { index: number; color: string }) {
@@ -744,7 +748,7 @@ function HomePageContent() {
             <h1>{renderHeroHeadline(content.hero.heading, content.hero.headingEmphasis)}</h1>
           </div>
           <div className="hero-details">
-            <p>{content.hero.description}</p>
+            <p>{renderHeroDescription(content.hero.description)}</p>
             <HeroAction label={content.hero.action} />
           </div>
         </div>

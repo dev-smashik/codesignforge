@@ -858,8 +858,8 @@ function FieldEditor({ value, path, onChange, allowImageUpload = true, onImageDe
   </div>;
 }
 
-function HeroHeadingEditor({ heading, onChange }: { heading: string; onChange: (value: string) => void }) {
-  const lines = heading.split(/\r?\n/);
+function HeroLinesEditor({ label, guidance, value, onChange }: { label: string; guidance: string; value: string; onChange: (value: string) => void }) {
+  const lines = value.split(/\r?\n/);
   const updateLine = (index: number, value: string) => onChange(lines.map((line, lineIndex) => lineIndex === index ? value : line).join("\n"));
   const moveLine = (index: number, direction: -1 | 1) => {
     const target = index + direction;
@@ -872,7 +872,7 @@ function HeroHeadingEditor({ heading, onChange }: { heading: string; onChange: (
 
   return <section className="space-y-3 rounded-lg border border-border/70 bg-muted/15 p-3">
     <div className="flex flex-wrap items-end justify-between gap-2">
-      <div><h3 className="text-sm font-semibold">Heading lines</h3><p className="mt-1 text-xs leading-5 text-muted-foreground">Each field is one line in the hero. Long lines wrap naturally on mobile. Use Heading Emphasis below to style selected words.</p></div>
+      <div><h3 className="text-sm font-semibold">{label}</h3><p className="mt-1 text-xs leading-5 text-muted-foreground">{guidance}</p></div>
       <button type="button" className="rounded-md border border-border px-3 py-1.5 text-xs font-medium hover:bg-accent" onClick={() => onChange([...lines, ""].join("\n"))}>Add line</button>
     </div>
     <div className="space-y-2">{lines.map((line, index) => <div key={index} className="flex min-w-0 items-center gap-2 rounded-md border border-border/70 bg-background p-2">
@@ -1052,8 +1052,9 @@ export function AdminEditor({ initialContent }: { initialContent: SiteContent })
           </div>}
           <div className="space-y-5">{activeSection.id === "globalContact" && <p className="rounded-md border border-border bg-muted/30 p-3 text-xs text-muted-foreground">The homepage contact section and shared form settings are managed here. Form labels, options and buttons update across all pages after saving.</p>}{["aboutPage.contact", "servicePage.contact"].includes(activeSection.id) && <p className="rounded-md border border-border bg-muted/30 p-3 text-xs text-muted-foreground">Edit shared form fields under Global components → Contact form.</p>}{activeSection.id === "faq.pricing" && <p className="rounded-md border border-border bg-muted/30 p-3 text-xs text-muted-foreground">Use {"{{starterPrice}}"}, {"{{professionalPrice}}"} and {"{{businessPrice}}"} to insert the current monthly prices automatically.</p>}
           {activeSection.id === "hero" && isObject(activeValue as JsonValue) && activeValue ? <>
-            <HeroHeadingEditor heading={String((activeValue as Record<string, JsonValue>).heading ?? "")} onChange={(heading) => updateAtPath(["hero", "heading"], heading)} />
-            <FieldEditor value={Object.fromEntries(Object.entries(activeValue as Record<string, JsonValue>).filter(([key]) => key !== "heading"))} path={activeSection.path} onChange={updateAtPath} allowImageUpload onImageDeleted={clearDeletedImageReferences} />
+            <HeroLinesEditor label="Heading lines" guidance="Each field is one line in the hero. Long lines wrap naturally on mobile. Use Heading Emphasis below to style selected words." value={String((activeValue as Record<string, JsonValue>).heading ?? "")} onChange={(heading) => updateAtPath(["hero", "heading"], heading)} />
+            <HeroLinesEditor label="Description lines" guidance="Each field is one line in the hero description. Long lines wrap naturally on smaller screens." value={String((activeValue as Record<string, JsonValue>).description ?? "")} onChange={(description) => updateAtPath(["hero", "description"], description)} />
+            <FieldEditor value={Object.fromEntries(Object.entries(activeValue as Record<string, JsonValue>).filter(([key]) => key !== "heading" && key !== "description"))} path={activeSection.path} onChange={updateAtPath} allowImageUpload onImageDeleted={clearDeletedImageReferences} />
           </> : (activeSection.id === "caseStudies" || activeSection.id === "servicePage.caseStudies") && isObject(activeValue as JsonValue) && activeValue ? <>
             <FeaturedProjectPicker projects={featuredProjects} records={(isObject(content) && isObject(content.projectsPage) && Array.isArray(content.projectsPage.items) ? content.projectsPage.items.filter(isObject) : []) as unknown as OverviewProject[]} value={Array.isArray((activeValue as Record<string, JsonValue>).featuredProjectIds) ? featuredIds((activeValue as Record<string, JsonValue>).featuredProjectIds) : null} onChange={ids => updateAtPath([...activeSection.path, "featuredProjectIds"], ids)} />
             <FieldEditor value={Object.fromEntries(Object.entries(activeValue as Record<string, JsonValue>).filter(([key]) => key !== "items" && key !== "featuredProjectIds"))} path={activeSection.path} onChange={updateAtPath} />
