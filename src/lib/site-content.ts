@@ -177,46 +177,6 @@ const servicePageFaqs = [
   { question: "What happens after launch?", answer: "We can stay on to monitor how the product is working, make improvements, and support your team as the business grows." },
 ];
 
-const defaultHomeAboutBento = {
-  eyebrow: "",
-  heading: "",
-  description: "",
-  teamTitle: "Get to know our team",
-  teamActionLabel: "Meet the team",
-  teamActionHref: "/about",
-  teamMembers: [
-    { name: "Md. Imran Hossain", role: "Co-Founder & CEO", imageUrl: "/assets/about/team/imran.png", imageAlt: "Md. Imran Hossain" },
-    { name: "Sheikh Muhammad Ashik", role: "Co-Founder & CTO", imageUrl: "/assets/about/team/ashik.png", imageAlt: "Sheikh Muhammad Ashik" },
-    { name: "Yasir Abed Rabbu", role: "Co-Founder & CDO", imageUrl: "/assets/about/team/yasir.png", imageAlt: "Yasir Abed Rabbu" },
-  ],
-  statValue: "10+",
-  statLabel: "Products launched",
-  statDescription: "We design and build websites and digital products that help businesses grow.",
-  partners: [
-    { name: "Screen Skinz", imageUrl: "/assets/trusted/a1a6d.png", imageAlt: "Screen Skinz" },
-    { name: "siteassist", imageUrl: "/assets/trusted/07dbc.svg", imageAlt: "siteassist" },
-    { name: "aarsis", imageUrl: "/assets/trusted/729dd.svg", imageAlt: "aarsis" },
-    { name: "Elutropia", imageUrl: "/assets/trusted/ba915.png", imageAlt: "Elutropia" },
-  ],
-  testimonialBrand: "Khantrast",
-  testimonialQuote: "They quickly understood our requirements and turned our ideas into a practical solution. Highly recommended!",
-  testimonialAuthor: "Arbaz Khan",
-  testimonialRole: "Founder",
-  testimonialImage: "",
-  testimonialImageAlt: "",
-  technologiesTitle: "Technologies we use",
-  technologies: [
-    { name: "Figma", imageUrl: "", imageAlt: "Figma" },
-    { name: "React", imageUrl: "", imageAlt: "React" },
-    { name: "Next.js", imageUrl: "", imageAlt: "Next.js" },
-    { name: "AWS", imageUrl: "", imageAlt: "AWS" },
-    { name: "Firebase", imageUrl: "", imageAlt: "Firebase" },
-    { name: "Webflow", imageUrl: "", imageAlt: "Webflow" },
-    { name: "Framer", imageUrl: "", imageAlt: "Framer" },
-    { name: "Adobe", imageUrl: "", imageAlt: "Adobe" },
-  ],
-};
-
 export const defaultSiteContent = {
   marketingFaqs,
   brandColors: { primary: "#ff3c00" },
@@ -243,7 +203,7 @@ export const defaultSiteContent = {
   process: { heading:'How a project runs', description:'Twelve weeks from kickoff to launch for most products, with a fixed quote after week two.', steps:projectSteps.map(([timeframe,title,description])=>({timeframe,title,description})) },
   cta: { heading:'Get a Dedicated SaaS Design & Development Team Without the Cost of Hiring In House.', description:'We bring designers and engineers together to design, build, and launch exceptional SaaS products faster and more efficiently.', button:'See pricing & availability', socialLabel:'We are available on socials', socials:[{label:'Facebook',src:'/assets/cta/61f43.svg',href:'https://www.facebook.com/CoDesignForge'},{label:'Instagram',src:'/assets/cta/98f84.svg',href:'https://www.instagram.com/codesignforge/'},{label:'X',src:'/assets/cta/f5ae5.svg',href:'https://x.com/CoDesignForge'},{label:'LinkedIn',src:'/assets/cta/ce7cf.svg',href:'https://www.linkedin.com/company/codesignforge'}], artPieces:Array.from({length:30},(_,index)=>`/assets/immersive-motion/piece-${String(index+1).padStart(2,'0')}.webp`) },
   video: { title:'Intro Video', playLabel:'Play introduction video', src:'' },
-  about: { eyebrow:'About Us', heading:'We don’t just build digital products. We build what moves businesses forward.', paragraphs:['Great digital products go beyond beautiful interfaces. They solve real problems, create meaningful experiences, and help businesses grow.','At Codesign Forge, we bring strategy, creative design, and modern engineering together to turn ambitious ideas into exceptional digital products.','From SaaS platforms and web applications to AI-powered solutions, we focus on building technology that is intuitive, scalable, and designed for real world impact.','We believe great work comes from understanding the people behind every product, challenging conventional thinking, and paying attention to the details that make a difference.','Thoughtful by design. Intelligent by engineering. Built for what’s next.'], smallImage:'/assets/about/7989a.png', smallImageAlt:'Designer at a computer', largeImage:'/assets/about/66694.png', largeImageAlt:'Codesign Forge team at work', button:'Know more about us', showcase:{banner:{image:'/assets/about/showcase/design.webp',imageAlt:'Abstract cyan light gradient',heading:'Codesign Forge',headingMuted:'brings together strategy, design, and engineering.',description:'We create digital experiences that connect thoughtful design with reliable engineering, helping businesses turn ambitious ideas into products built to grow.',actionLabel:'Learn More',actionHref:'/about'},title:'About Us',description:'Codesign Forge brings strategy, design, and engineering together to create digital products that help ambitious businesses grow.',image:'/assets/about/showcase/feature.webp',imageAlt:'Abstract teal gradient',cards:[{title:'Accelerate Growth',description:'Our solutions drive innovation, efficiency, and measurable impact for businesses.',image:'/assets/about/showcase/growth.webp',imageAlt:'Abstract violet arc on a dark background',actionLabel:'Learn More',actionHref:'/about'},{title:'Future-Ready Design',description:'Intuitive, scalable designs for modern businesses combining aesthetics and functionality.',image:'/assets/about/showcase/design.webp',imageAlt:'Abstract cyan light gradient',actionLabel:'',actionHref:''}],bento:defaultHomeAboutBento} },
+  about: { eyebrow:'About Us', heading:'We don’t just build digital products. We build what moves businesses forward.', paragraphs:['Great digital products go beyond beautiful interfaces. They solve real problems, create meaningful experiences, and help businesses grow.','At Codesign Forge, we bring strategy, creative design, and modern engineering together to turn ambitious ideas into exceptional digital products.','From SaaS platforms and web applications to AI-powered solutions, we focus on building technology that is intuitive, scalable, and designed for real world impact.','We believe great work comes from understanding the people behind every product, challenging conventional thinking, and paying attention to the details that make a difference.','Thoughtful by design. Intelligent by engineering. Built for what’s next.'], smallImage:'/assets/about/7989a.png', smallImageAlt:'Designer at a computer', largeImage:'/assets/about/66694.png', largeImageAlt:'Codesign Forge team at work', button:'Know more about us', showcase:{banner:{image:'/assets/about/showcase/design.webp',imageAlt:'Abstract cyan light gradient',heading:'Codesign Forge',headingMuted:'brings together strategy, design, and engineering.',description:'We create digital experiences that connect thoughtful design with reliable engineering, helping businesses turn ambitious ideas into products built to grow.',actionLabel:'Learn More',actionHref:'/about'},title:'About Us',description:'Codesign Forge brings strategy, design, and engineering together to create digital products that help ambitious businesses grow.',image:'/assets/about/showcase/feature.webp',imageAlt:'Abstract teal gradient',cards:[{title:'Accelerate Growth',description:'Our solutions drive innovation, efficiency, and measurable impact for businesses.',image:'/assets/about/showcase/growth.webp',imageAlt:'Abstract violet arc on a dark background',actionLabel:'Learn More',actionHref:'/about'},{title:'Future-Ready Design',description:'Intuitive, scalable designs for modern businesses combining aesthetics and functionality.',image:'/assets/about/showcase/design.webp',imageAlt:'Abstract cyan light gradient',actionLabel:'',actionHref:''}]} },
   aboutPage: {
     seo: { title:'About Us | Codesign Forge', description:'Meet the creative designers and developers behind Codesign Forge and learn how we turn bold ideas into meaningful digital experiences.' },
     hero: { eyebrow:'About Us', heading:'Designing Digital Experiences That Move Businesses Forward.', description:'We are a creative digital agency passionate about transforming ideas into meaningful digital experiences.', action:'Explore Our Work', actionHref:'/projects', image:'', imageAlt:'Codesign Forge team' },

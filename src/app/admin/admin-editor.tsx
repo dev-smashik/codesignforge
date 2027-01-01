@@ -42,7 +42,7 @@ const sectionGroups: { id: string; label: string; sections: EditorSection[] }[] 
     { id: "process", label: "Project process", path: ["process"], group: "home" },
     { id: "cta", label: "CTA & socials", path: ["cta"], group: "home" },
     { id: "video", label: "Intro video", path: ["video"], group: "home" },
-    { id: "about", label: "About us / Bento grid", path: ["about", "showcase", "bento"], group: "home" },
+    { id: "about", label: "About us", path: ["about", "showcase"], group: "home" },
     { id: "caseStudies", label: "Case studies", path: ["caseStudies"], group: "home" },
     { id: "why", label: "Why choose us", path: ["why"], group: "home" },
     { id: "testimonials", label: "Testimonials", path: ["testimonials"], group: "home" },
@@ -211,9 +211,6 @@ function imageDimensionGuidance(path: (string | number)[]): string {
   const value = path.map(String).join(".").toLowerCase();
   if (value.includes("about.showcase.banner")) return "Recommended upload: 2,400 × 1,000 px (landscape). The banner crops to a wide desktop frame and a 240 px tall mobile frame.";
   if (value.includes("about.showcase.cards")) return "Recommended upload: 1,600 × 900 px (16:9 landscape). Images fill the frame with a centered crop. The second card has text over the image.";
-  if (value.includes("about.showcase.bento.teammembers") || value.includes("about.showcase.bento.testimonialimage")) return "Recommended upload: 640 × 640 px (square). The responsive Bento card crops to a square frame; keep the person centered.";
-  if (value.includes("about.showcase.bento.partners")) return "Recommended upload: 360 × 160 px (transparent PNG or SVG). The logo sits in a compact horizontal strip; keep its full wordmark visible.";
-  if (value.includes("about.showcase.bento.technologies")) return "Optional mark: 128 × 128 px square SVG or transparent PNG. The technology name stays visible if no image is uploaded.";
   if (value.includes("about.showcase")) return "Recommended upload: 1,200 × 1,600 px (portrait). The image fills the frame with a centered crop. Keep important details near the center.";
   if (value.includes("brandmark")) return "Recommended upload: 512 px wide × 512 px high (square PNG with transparent background).";
   if (value.includes("wordmarkmobile")) return "Recommended upload: 1,280 px wide × 240 px high (transparent PNG).";
