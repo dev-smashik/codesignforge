@@ -14,6 +14,7 @@ export function ScrollExpandingVideo({ title, src, playLabel }: ScrollExpandingV
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const [startInset, setStartInset] = useState({ vertical: 17, horizontal: 10 });
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -23,18 +24,23 @@ export function ScrollExpandingVideo({ title, src, playLabel }: ScrollExpandingV
   const clipPath = useTransform(
     scrollYProgress,
     [0, 0.34, 1],
-    [
-      `inset(${startInset.vertical}% ${startInset.horizontal}% round 24px)`,
-      "inset(0% 0% round 0px)",
-      "inset(0% 0% round 0px)",
-    ],
+    isMobile
+      ? ["inset(0% round 16px)", "inset(0% round 16px)", "inset(0% round 16px)"]
+      : [
+          `inset(${startInset.vertical}% ${startInset.horizontal}% round 24px)`,
+          "inset(0% 0% round 0px)",
+          "inset(0% 0% round 0px)",
+        ],
   );
-  const titleOpacity = useTransform(scrollYProgress, [0, 0.14, 0.27], [1, 0.5, 0]);
+  const mobileScale = useTransform(scrollYProgress, [0, 0.34, 1], [0.84, 1, 1]);
+  const backgroundDim = useTransform(scrollYProgress, [0, 0.34, 1], [0, 0.92, 0.92]);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 760px)");
-    const updateInset = () =>
+    const updateInset = () => {
+      setIsMobile(media.matches);
       setStartInset(media.matches ? { vertical: 25, horizontal: 5 } : { vertical: 17, horizontal: 10 });
+    };
     updateInset();
     media.addEventListener("change", updateInset);
     return () => media.removeEventListener("change", updateInset);
@@ -114,10 +120,14 @@ export function ScrollExpandingVideo({ title, src, playLabel }: ScrollExpandingV
   return (
     <section ref={sectionRef} className="scroll-video-section" aria-label={title}>
       <div className="scroll-video-sticky">
-        <motion.h2 className="scroll-video-title" style={{ opacity: titleOpacity }}>
-          {title}
-        </motion.h2>
-        <motion.div className="scroll-video-frame" style={{ clipPath }}>
+        <motion.div className="scroll-video-dim" style={{ opacity: isMobile ? 0 : backgroundDim }} aria-hidden="true" />
+        <motion.div
+          className="scroll-video-frame"
+          style={{
+            clipPath: isMobile ? "inset(0% round 16px)" : clipPath,
+            scale: isMobile ? 1 : mobileScale,
+          }}
+        >
           {src ? (
             <video
               ref={videoRef}
