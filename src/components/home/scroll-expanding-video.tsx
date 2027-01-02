@@ -84,6 +84,14 @@ export function ScrollExpandingVideo({ title, src, playLabel }: ScrollExpandingV
     }
   };
 
+  const restartMuted = (event: React.SyntheticEvent<HTMLVideoElement>) => {
+    const video = event.currentTarget;
+    video.muted = true;
+    setMuted(true);
+    video.currentTime = 0;
+    void video.play().catch(() => setPlaying(false));
+  };
+
   return (
     <section ref={sectionRef} className="scroll-video-section" aria-label={title}>
       <div className="scroll-video-sticky">
@@ -103,6 +111,7 @@ export function ScrollExpandingVideo({ title, src, playLabel }: ScrollExpandingV
               aria-label={playLabel}
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
+              onEnded={restartMuted}
               onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
             />
           ) : (
