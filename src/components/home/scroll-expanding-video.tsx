@@ -45,6 +45,25 @@ export function ScrollExpandingVideo({ title, src, playLabel }: ScrollExpandingV
     const video = videoRef.current;
     if (!section || !video || !src) return;
 
+    const preloadObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        video.preload = "auto";
+        video.load();
+        preloadObserver.disconnect();
+      },
+      { rootMargin: "900px 0px" },
+    );
+
+    preloadObserver.observe(section);
+    return () => preloadObserver.disconnect();
+  }, [src]);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const video = videoRef.current;
+    if (!section || !video || !src) return;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
