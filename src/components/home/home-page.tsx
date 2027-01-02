@@ -16,6 +16,7 @@ import { SignalSubmitButton } from "@/components/home/signal-submit-button";
 import { FeaturedProjectCards } from "@/components/ui/featured-project-cards";
 import { featuredProjectCards } from "@/lib/featured-projects";
 import { HeroGradientBars } from "@/components/ui/hero-gradient-bars";
+import { ProcessStepper } from "@/components/ui/process-stepper-line-art";
 import { SiteContentProvider, useSiteContent } from "@/components/home/site-content-provider";
 import { FaqAccordion } from "@/components/ui/faq-accordion";
 import type { SiteContent } from "@/lib/site-content";
@@ -578,20 +579,19 @@ function ServicesOverview() {
         <ServiceAccordion active={active} onActiveChange={selectService} />
       </div>
       </div>
-      <div className="project-process">
-        <div className="project-process-header">
-          <h2>{content.process.heading}</h2>
-          <p>{content.process.description}</p>
-        </div>
-        <div className="project-process-timeline">
-          {content.process.steps.map(({ timeframe, title, description }) => <article className="project-process-step" key={title}>
-            <div><span>{timeframe}</span><h3>{title}</h3></div>
-            <p>{description}</p>
-          </article>)}
-        </div>
-      </div>
     </div>
   </section>;
+}
+
+function ProjectProcessOverview() {
+  const content = useSiteContent();
+  return <ProcessStepper
+    heading={content.process.heading}
+    headingMuted=""
+    description={content.process.description}
+    steps={content.process.steps.map(({ title, description }) => ({ title, description }))}
+    className="project-process-stepper"
+  />;
 }
 
 export function ContactForm({ hideSubject = false, hideEmail = false }: { hideSubject?: boolean; hideEmail?: boolean } = {}) {
@@ -772,6 +772,8 @@ function HomePageContent() {
     <PortfolioOrbit />
 
     <ServicesOverview />
+
+    <ProjectProcessOverview />
 
     <LazyVisible><ImmersiveMotionCTA /></LazyVisible>
 
