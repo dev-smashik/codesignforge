@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { HomeNavbar } from "@/components/home/home-navbar";
 import { HomeAboutShowcase } from "@/components/home/home-about-showcase";
+import { ScrollExpandingVideo } from "@/components/home/scroll-expanding-video";
 import { AnimatedLightStroke } from "@/components/home/animated-light-stroke";
 import { ProjectGallery } from "@/components/home/project-gallery";
 import { IntroSection } from "@/components/home/intro-section";
@@ -777,7 +778,7 @@ function HomePageContent() {
 
     <LazyVisible><ImmersiveMotionCTA /></LazyVisible>
 
-    <section className="video-section"><h2>{content.video.title}</h2>{content.video.src ? <video className="intro-video-player" src={content.video.src} controls playsInline preload="metadata" aria-label={content.video.playLabel} /> : <button aria-label={content.video.playLabel} className="play-button" type="button">▶</button>}</section>
+    <ScrollExpandingVideo title={content.video.title} src={content.video.src} playLabel={content.video.playLabel} />
 
     <HomeAboutShowcase content={content.about.showcase} />
 
